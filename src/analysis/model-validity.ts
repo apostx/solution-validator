@@ -19,6 +19,7 @@ export function checkModelValidity(model: SolutionModel): Finding[] {
     ...checkNetworkReferences(model),
     ...checkEncryptionKeys(model),
     ...checkAuthenticators(model),
+    ...checkReplicas(model),
     ...checkIntents(model),
   ];
 }
@@ -251,6 +252,42 @@ function checkAuthenticators(model: SolutionModel): Finding[] {
         id,
       }),
     );
+  });
+  return findings;
+}
+
+/** A copy of a component, named by `replicas` or `replicaOf`, must be of the same type. */
+function checkReplicas(model: SolutionModel): Finding[] {
+  const findings: Finding[] = [];
+  model.components.forEach((component, index) => {
+    const redundancy = model.getType(component)?.traits.redundancy;
+    const named: { property: string; id: unknown; at: string }[] = [];
+    if (redundancy?.replicas) {
+      const property = redundancy.replicas.property;
+      const value = component.properties?.[property];
+      if (Array.isArray(value)) {
+        value.forEach((id, position) => {
+          named.push({ property, id, at: `/${position}` });
+        });
+      }
+    }
+    if (redundancy?.replicaOf) {
+      const property = redundancy.replicaOf.property;
+      named.push({ property, id: component.properties?.[property], at: "" });
+    }
+    for (const { property, id, at } of named) {
+      if (typeof id !== "string") continue;
+      const copy = model.getComponent(id);
+      // A missing id is reported by the property schemas.
+      if (!copy || (copy.type === component.type && copy.id !== component.id)) continue;
+      findings.push(
+        createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
+          path: `/components/${index}/properties/${property}${at}`,
+          expected: `another component of type ${component.type}`,
+          id,
+        }),
+      );
+    }
   });
   return findings;
 }

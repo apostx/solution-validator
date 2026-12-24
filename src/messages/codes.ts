@@ -607,6 +607,57 @@ export const EVIDENCE_CODES = {
     description:
       "A forwarder whose routes authorize their targets is not authorized on a target it does not route to.",
   },
+  REGION_REDUNDANT: {
+    template: "{component} survives the loss of a region ({availability}).",
+    description:
+      "The component is a global service, or it runs or keeps copies in two or more regions.",
+  },
+  NOT_REGION_REDUNDANT: {
+    template: "{component} and any copies of it are in one region.",
+    description: "The loss of that region stops the component.",
+  },
+  REGION_REDUNDANCY_UNKNOWN: {
+    template: "Whether {component} survives the loss of a region is not known.",
+    description: "The regions of the component or its copies are not known.",
+  },
+  REDUNDANT_TOGETHER: {
+    template: "Together, {components} run in {domains}.",
+    description: "The matching components together span two or more failure domains.",
+  },
+  NOT_REDUNDANT_TOGETHER: {
+    template: "Together, {components} run in {domains} only.",
+    description: "The matching components together are in fewer than two failure domains.",
+  },
+  REDUNDANCY_TOGETHER_UNKNOWN: {
+    template: "Whether {components} together span two failure domains is not known ({domains}).",
+    description: "Some failure domains of the matching components are not known.",
+  },
+  GLOBAL_SERVICE: {
+    template: "The provider runs {component} in many regions.",
+    description: "The component is a global service; the loss of one region does not stop it.",
+  },
+  REPLICA: {
+    template: "{component} keeps a copy in {replica} ({regions}).",
+    description:
+      "Another component holds a copy of the component, as a replica or replication target.",
+  },
+  REPLICA_REGIONS: {
+    template: "{component} keeps copies in {regions}.",
+    description: "The component replicates itself to these regions, as a multi-region table does.",
+  },
+  REGIONS: {
+    template: "{component} runs or keeps copies in {regions}.",
+    description: "The component, or copies of it, are in two or more regions.",
+  },
+  SINGLE_REGION: {
+    template: "{component} and any copies of it are in one region ({region}).",
+    description: "The component and its copies are all in one region.",
+  },
+  REGION_UNKNOWN: {
+    template: "The region of {component} is not known.",
+    description:
+      "A network or component has no region, so whether copies are in different regions cannot be decided.",
+  },
   AUTHENTICATION_REQUIRED: {
     template: "{component} requires callers to authenticate with {by}.",
     description:

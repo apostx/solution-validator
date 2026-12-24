@@ -523,6 +523,21 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "zone"
+                  },
+                  {
+                    "type": "string",
+                    "const": "region"
+                  }
+                ]
+              },
+              "together": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false

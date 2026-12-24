@@ -806,21 +806,90 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
       evidence: [createEvidence("ANALYSIS_MISSING", { analysis: "availability" })],
     };
   }
+  const region = requirement.level === "region";
+  // One component's view at the requested level: survives alone, its domains, and whether some
+  // of them are not known.
+  const views = matches.map((component) => {
+    const fact = context.availability?.get(component.id);
+    if (region) {
+      const regional = fact?.regional;
+      return {
+        component: component.id,
+        alone: regional?.availability === "global" || regional?.availability === "redundant",
+        availability: regional?.availability ?? "undecidable",
+        domains: regional?.regions ?? [],
+        unknown:
+          !regional ||
+          regional.availability === "undecidable" ||
+          (regional.availability === "single" && regional.regions.length === 0),
+      };
+    }
+    return {
+      component: component.id,
+      alone: fact?.availability === "managed" || fact?.availability === "redundant",
+      availability: fact?.availability ?? "undecidable",
+      domains: fact?.domains ?? [],
+      unknown:
+        !fact ||
+        fact.availability === "undecidable" ||
+        (fact.availability === "single" && fact.domains.length === 0),
+    };
+  });
+
+  if (requirement.together === true) {
+    const survivor = views.find((view) => view.alone);
+    const domains = sortedUnique(views.flatMap((view) => view.domains));
+    const components = views.map((view) => view.component).join(", ");
+    if (survivor || domains.length >= 2) {
+      return {
+        verdict: "pass",
+        evidence: [
+          survivor
+            ? createEvidence(region ? "REGION_REDUNDANT" : "REDUNDANT", {
+                component: survivor.component,
+                availability: survivor.availability,
+              })
+            : createEvidence("REDUNDANT_TOGETHER", { components, domains: domains.join(", ") }),
+        ],
+      };
+    }
+    const unknown = views.some((view) => view.unknown);
+    return {
+      verdict: unknown ? "undecidable" : "fail",
+      evidence: [
+        createEvidence(unknown ? "REDUNDANCY_TOGETHER_UNKNOWN" : "NOT_REDUNDANT_TOGETHER", {
+          components,
+          domains: domains.join(", ") || "one failure domain",
+        }),
+      ],
+    };
+  }
+
   const evidence: Evidence[] = [];
   const verdicts: Verdict[] = [];
-  for (const component of matches) {
-    const fact = context.availability.get(component.id);
-    if (fact?.availability === "managed" || fact?.availability === "redundant") {
+  for (const view of views) {
+    if (view.alone) {
       verdicts.push("pass");
       evidence.push(
-        createEvidence("REDUNDANT", { component: component.id, availability: fact.availability }),
+        createEvidence(region ? "REGION_REDUNDANT" : "REDUNDANT", {
+          component: view.component,
+          availability: view.availability,
+        }),
       );
-    } else if (fact?.availability === "single") {
+    } else if (view.availability === "single") {
       verdicts.push("fail");
-      evidence.push(createEvidence("NOT_REDUNDANT", { component: component.id }));
+      evidence.push(
+        createEvidence(region ? "NOT_REGION_REDUNDANT" : "NOT_REDUNDANT", {
+          component: view.component,
+        }),
+      );
     } else {
       verdicts.push("undecidable");
-      evidence.push(createEvidence("REDUNDANCY_UNKNOWN", { component: component.id }));
+      evidence.push(
+        createEvidence(region ? "REGION_REDUNDANCY_UNKNOWN" : "REDUNDANCY_UNKNOWN", {
+          component: view.component,
+        }),
+      );
     }
   }
   return { verdict: combineVerdicts(verdicts), evidence };

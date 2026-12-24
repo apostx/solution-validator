@@ -19,8 +19,10 @@ import { LevelName, Name, PropertyName } from "./ids";
  * - 6: `zone.ipv6AddressSpace` and `gateway.families`, for IPv6 at the detailed level.
  * - 7: the `encryption` trait: encryption at rest and customer-managed keys.
  * - 8: `endpoint.authentication` and the `authenticator` trait: callers that must sign in.
+ * - 9: `zone.region` and `redundancy.region`, `global`, `replicas`, `replicaOf` and
+ *   `replicaRegions`: regions as a second level of failure domains, and copies in them.
  */
-export const TRAIT_VOCABULARY_VERSION = 8;
+export const TRAIT_VOCABULARY_VERSION = 9;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -135,6 +137,11 @@ export const TraitParameters = {
        */
       failureDomain: Type.Optional(bindable(Type.String())),
       /**
+       * The region the zone is in, a failure domain one level above `failureDomain`, for zones
+       * such as networks. A zone without one is in the region of the zone it is placed in.
+       */
+      region: Type.Optional(bindable(Type.String())),
+      /**
        * The provider routes traffic between the internet and components in the zone that have a
        * public endpoint, without router or gateway components (as with public IP addresses in
        * Azure). Zones placed in it inherit it.
@@ -248,6 +255,19 @@ export const TraitParameters = {
        * is used instead of the failure domains of the zones it is placed in.
        */
       domains: Type.Optional(Binding),
+      /** The region of a component that is not placed in a zone, such as a storage bucket. */
+      region: Type.Optional(bindable(Type.String())),
+      /** The provider runs it in many regions, as for a content delivery network. */
+      global: Type.Optional(bindable(Type.Boolean())),
+      /**
+       * Array property with the ids of components that hold copies of this one, as with
+       * replication to another bucket. Unset: no copies.
+       */
+      replicas: Type.Optional(Binding),
+      /** Property with the id of the component this one is a copy of, as a read replica. */
+      replicaOf: Type.Optional(Binding),
+      /** Array property with regions that hold copies, as with multi-region tables. */
+      replicaRegions: Type.Optional(Binding),
     },
     closed,
   ),
@@ -369,6 +389,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("zone", "ipv6AddressSpace", t.zone.ipv6AddressSpace, { kind: "string" });
     add("zone", "failureDomain", t.zone.failureDomain, { kind: "string" });
     add("zone", "directInternet", t.zone.directInternet, { kind: "boolean" });
+    add("zone", "region", t.zone.region, { kind: "string" });
   }
   if (t.encryption) {
     add("encryption", "atRest", t.encryption.atRest, { kind: "boolean" });
@@ -378,6 +399,11 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("redundancy", "managed", t.redundancy.managed, { kind: "boolean" });
     add("redundancy", "spread", t.redundancy.spread, { kind: "boolean" });
     add("redundancy", "domains", t.redundancy.domains, { kind: "strings" });
+    add("redundancy", "region", t.redundancy.region, { kind: "string" });
+    add("redundancy", "global", t.redundancy.global, { kind: "boolean" });
+    add("redundancy", "replicas", t.redundancy.replicas, { kind: "references" });
+    add("redundancy", "replicaOf", t.redundancy.replicaOf, { kind: "reference" });
+    add("redundancy", "replicaRegions", t.redundancy.replicaRegions, { kind: "strings" });
   }
   if (t.gateway) {
     add("gateway", "direction", t.gateway.direction, { kind: "enum", values: GATEWAY_DIRECTIONS });
