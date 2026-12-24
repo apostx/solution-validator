@@ -13,11 +13,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -129,9 +129,9 @@
               ],
               "params": {
                 "path": "/components/1/properties/permissions/0/access",
-                "allowed": "read, write, read-write, invoke"
+                "allowed": "read, write, read-write, invoke, send, receive"
               },
-              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke."
+              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive."
             },
             {
               "code": "SCHEMA_UNKNOWN_FIELD",
@@ -408,11 +408,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -524,9 +524,9 @@
               ],
               "params": {
                 "path": "/components/1/properties/permissions/0/access",
-                "allowed": "read, write, read-write, invoke"
+                "allowed": "read, write, read-write, invoke, send, receive"
               },
-              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke."
+              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive."
             },
             {
               "code": "SCHEMA_UNKNOWN_FIELD",
@@ -803,11 +803,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -920,9 +920,9 @@
               ],
               "params": {
                 "path": "/components/1/properties/permissions/0/access",
-                "allowed": "read, write, read-write, invoke"
+                "allowed": "read, write, read-write, invoke, send, receive"
               },
-              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke."
+              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive."
             },
             {
               "code": "SCHEMA_UNKNOWN_FIELD",

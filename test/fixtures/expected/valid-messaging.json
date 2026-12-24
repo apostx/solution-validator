@@ -1,0 +1,3635 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 6,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.10.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.2"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i10",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 4
+                      },
+                      "message": "aws.s3 accepts write from aws.firehose (accepts rule 4)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sns",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sns accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 2
+                      },
+                      "message": "aws.sqs accepts send from aws.sns (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "aws.lambda accepts invoke from aws.sns (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kinesis",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.kinesis accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i9",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.kinesis",
+                        "purpose": "receive",
+                        "rule": 2
+                      },
+                      "message": "aws.kinesis accepts receive from aws.firehose (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 10,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i10",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 4
+                      },
+                      "message": "aws.s3 accepts write from aws.firehose (accepts rule 4)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archiver has a route to archive."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archive has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archiver's route to archive also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "api has a route to intake."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "intake has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "api's route to intake also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sns",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sns accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "intake",
+                        "to": "orders-topic"
+                      },
+                      "message": "orders-topic has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "intake",
+                        "to": "orders-topic",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "intake has send access to orders-topic, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 2
+                      },
+                      "message": "aws.sqs accepts send from aws.sns (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-topic has a route to orders-queue."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-queue has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-topic's route to orders-queue also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-queue has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders-queue",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "worker has receive access to orders-queue, which allows receive."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "worker has write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "aws.lambda accepts invoke from aws.sns (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "orders-topic has a route to audit."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "orders-topic's route to audit also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kinesis",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.kinesis accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "audit",
+                        "to": "audit-stream"
+                      },
+                      "message": "audit-stream has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "audit",
+                        "to": "audit-stream",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "audit has send access to audit-stream, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i9",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.kinesis",
+                        "purpose": "receive",
+                        "rule": 2
+                      },
+                      "message": "aws.kinesis accepts receive from aws.firehose (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "archiver",
+                        "to": "audit-stream"
+                      },
+                      "message": "audit-stream has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "archiver",
+                        "to": "audit-stream",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "archiver has receive access to audit-stream, which allows receive."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 10,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "archive",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "archive"
+                  },
+                  "message": "archive has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "archive"
+                  },
+                  "message": "archive does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "archiver",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "archiver"
+                  },
+                  "message": "archiver has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "archiver"
+                  },
+                  "message": "archiver does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "audit-stream",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit-stream"
+                  },
+                  "message": "audit-stream has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit-stream"
+                  },
+                  "message": "audit-stream does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "intake",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "intake"
+                  },
+                  "message": "intake has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "intake"
+                  },
+                  "message": "intake does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-queue",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-queue"
+                  },
+                  "message": "orders-queue has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-queue"
+                  },
+                  "message": "orders-queue does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-topic",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-topic"
+                  },
+                  "message": "orders-topic has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-topic"
+                  },
+                  "message": "orders-topic does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "archive",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "archive"
+                  },
+                  "message": "The provider runs archive across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "archiver",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "archiver"
+                  },
+                  "message": "The provider runs archiver across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit-stream",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit-stream"
+                  },
+                  "message": "The provider runs audit-stream across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "intake",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "intake"
+                  },
+                  "message": "The provider runs intake across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-queue",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-queue"
+                  },
+                  "message": "The provider runs orders-queue across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-topic",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-topic"
+                  },
+                  "message": "The provider runs orders-topic across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 6,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.10.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.2"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i10",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 4
+                      },
+                      "message": "aws.s3 accepts write from aws.firehose (accepts rule 4)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sns",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sns accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 2
+                      },
+                      "message": "aws.sqs accepts send from aws.sns (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "aws.lambda accepts invoke from aws.sns (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kinesis",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.kinesis accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i9",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.kinesis",
+                        "purpose": "receive",
+                        "rule": 2
+                      },
+                      "message": "aws.kinesis accepts receive from aws.firehose (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 10,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i10",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 4
+                      },
+                      "message": "aws.s3 accepts write from aws.firehose (accepts rule 4)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archiver has a route to archive."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archive has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archiver's route to archive also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "api has a route to intake."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "intake has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "api's route to intake also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sns",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sns accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "intake",
+                        "to": "orders-topic"
+                      },
+                      "message": "orders-topic has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "intake",
+                        "to": "orders-topic",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "intake has send access to orders-topic, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 2
+                      },
+                      "message": "aws.sqs accepts send from aws.sns (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-topic has a route to orders-queue."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-queue has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-topic's route to orders-queue also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-queue has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders-queue",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "worker has receive access to orders-queue, which allows receive."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "worker has write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "aws.lambda accepts invoke from aws.sns (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "orders-topic has a route to audit."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "orders-topic's route to audit also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kinesis",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.kinesis accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "audit",
+                        "to": "audit-stream"
+                      },
+                      "message": "audit-stream has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "audit",
+                        "to": "audit-stream",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "audit has send access to audit-stream, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i9",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.kinesis",
+                        "purpose": "receive",
+                        "rule": 2
+                      },
+                      "message": "aws.kinesis accepts receive from aws.firehose (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "archiver",
+                        "to": "audit-stream"
+                      },
+                      "message": "audit-stream has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "archiver",
+                        "to": "audit-stream",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "archiver has receive access to audit-stream, which allows receive."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 10,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "archive",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "archive"
+                  },
+                  "message": "archive has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "archive"
+                  },
+                  "message": "archive does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "archiver",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "archiver"
+                  },
+                  "message": "archiver has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "archiver"
+                  },
+                  "message": "archiver does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "audit-stream",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit-stream"
+                  },
+                  "message": "audit-stream has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit-stream"
+                  },
+                  "message": "audit-stream does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "intake",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "intake"
+                  },
+                  "message": "intake has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "intake"
+                  },
+                  "message": "intake does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-queue",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-queue"
+                  },
+                  "message": "orders-queue has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-queue"
+                  },
+                  "message": "orders-queue does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-topic",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-topic"
+                  },
+                  "message": "orders-topic has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-topic"
+                  },
+                  "message": "orders-topic does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "archive",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "archive"
+                  },
+                  "message": "The provider runs archive across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "archiver",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "archiver"
+                  },
+                  "message": "The provider runs archiver across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit-stream",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit-stream"
+                  },
+                  "message": "The provider runs audit-stream across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "intake",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "intake"
+                  },
+                  "message": "The provider runs intake across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-queue",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-queue"
+                  },
+                  "message": "The provider runs orders-queue across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-topic",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-topic"
+                  },
+                  "message": "The provider runs orders-topic across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 6,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.10.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.2"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i10",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 4
+                      },
+                      "message": "aws.s3 accepts write from aws.firehose (accepts rule 4)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sns",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sns accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 2
+                      },
+                      "message": "aws.sqs accepts send from aws.sns (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "aws.lambda accepts invoke from aws.sns (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kinesis",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.kinesis accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i9",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.kinesis",
+                        "purpose": "receive",
+                        "rule": 2
+                      },
+                      "message": "aws.kinesis accepts receive from aws.firehose (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 10,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i10",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 4
+                      },
+                      "message": "aws.s3 accepts write from aws.firehose (accepts rule 4)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archiver has a route to archive."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archive has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "archiver",
+                        "to": "archive"
+                      },
+                      "message": "archiver's route to archive also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "api has a route to intake."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "intake has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "intake"
+                      },
+                      "message": "api's route to intake also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sns",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sns accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "intake",
+                        "to": "orders-topic"
+                      },
+                      "message": "orders-topic has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "intake",
+                        "to": "orders-topic",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "intake has send access to orders-topic, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 2
+                      },
+                      "message": "aws.sqs accepts send from aws.sns (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-topic has a route to orders-queue."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-queue has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-topic's route to orders-queue also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders-queue"
+                      },
+                      "message": "orders-queue has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders-queue",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "worker has receive access to orders-queue, which allows receive."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "worker has write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.sns",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "aws.lambda accepts invoke from aws.sns (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "orders-topic has a route to audit."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "orders-topic",
+                        "to": "audit"
+                      },
+                      "message": "orders-topic's route to audit also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kinesis",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.kinesis accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "audit",
+                        "to": "audit-stream"
+                      },
+                      "message": "audit-stream has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "audit",
+                        "to": "audit-stream",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "audit has send access to audit-stream, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i9",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.firehose",
+                        "toType": "aws.kinesis",
+                        "purpose": "receive",
+                        "rule": 2
+                      },
+                      "message": "aws.kinesis accepts receive from aws.firehose (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "archiver",
+                        "to": "audit-stream"
+                      },
+                      "message": "audit-stream has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "archiver",
+                        "to": "audit-stream",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "archiver has receive access to audit-stream, which allows receive."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 10,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "archive",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "archive"
+                  },
+                  "message": "archive has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "archive"
+                  },
+                  "message": "archive does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "archiver",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "archiver"
+                  },
+                  "message": "archiver has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "archiver"
+                  },
+                  "message": "archiver does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "audit-stream",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit-stream"
+                  },
+                  "message": "audit-stream has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit-stream"
+                  },
+                  "message": "audit-stream does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "intake",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "intake"
+                  },
+                  "message": "intake has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "intake"
+                  },
+                  "message": "intake does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-queue",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-queue"
+                  },
+                  "message": "orders-queue has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-queue"
+                  },
+                  "message": "orders-queue does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-topic",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-topic"
+                  },
+                  "message": "orders-topic has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-topic"
+                  },
+                  "message": "orders-topic does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "archive",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "archive"
+                  },
+                  "message": "The provider runs archive across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "archiver",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "archiver"
+                  },
+                  "message": "The provider runs archiver across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit-stream",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit-stream"
+                  },
+                  "message": "The provider runs audit-stream across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "intake",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "intake"
+                  },
+                  "message": "The provider runs intake across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-queue",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-queue"
+                  },
+                  "message": "The provider runs orders-queue across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-topic",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-topic"
+                  },
+                  "message": "The provider runs orders-topic across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}

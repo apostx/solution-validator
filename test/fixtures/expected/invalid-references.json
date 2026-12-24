@@ -13,11 +13,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -155,9 +155,9 @@
               ],
               "params": {
                 "component": "queue",
-                "type": "aws.sqs"
+                "type": "aws.mq-broker"
               },
-              "message": "Component queue has the unknown type aws.sqs."
+              "message": "Component queue has the unknown type aws.mq-broker."
             },
             {
               "code": "ID_DUPLICATE",
@@ -457,11 +457,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -599,9 +599,9 @@
               ],
               "params": {
                 "component": "queue",
-                "type": "aws.sqs"
+                "type": "aws.mq-broker"
               },
-              "message": "Component queue has the unknown type aws.sqs."
+              "message": "Component queue has the unknown type aws.mq-broker."
             },
             {
               "code": "ID_DUPLICATE",
@@ -901,11 +901,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -1044,9 +1044,9 @@
               ],
               "params": {
                 "component": "queue",
-                "type": "aws.sqs"
+                "type": "aws.mq-broker"
               },
-              "message": "Component queue has the unknown type aws.sqs."
+              "message": "Component queue has the unknown type aws.mq-broker."
             },
             {
               "code": "ID_DUPLICATE",
