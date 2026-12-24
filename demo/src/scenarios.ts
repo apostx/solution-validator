@@ -3,6 +3,7 @@ import awsPack from "solution-validator/packs/aws";
 import azurePack from "solution-validator/packs/azure";
 import corePack from "solution-validator/packs/core";
 import onpremPack from "solution-validator/packs/onprem";
+import azureGlobalRouting from "./scenarios/azure-global-routing.json";
 import azureServerless from "./scenarios/azure-serverless.json";
 import azureWebTier from "./scenarios/azure-web-tier.json";
 import backups from "./scenarios/backups.json";
@@ -60,6 +61,7 @@ export const SCENARIOS: Scenario[] = [
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,
+  azureGlobalRouting as Scenario,
   onpremWebTier as Scenario,
   roleTags as Scenario,
 ];

@@ -1,0 +1,335 @@
+{
+  "id": "azure-global-routing",
+  "title": "Global routing with Traffic Manager and Front Door (Azure)",
+  "description": "api.example.com is an Azure DNS record for Traffic Manager, which sends users to API Management in West Europe and fails over to North Europe; it monitors every endpoint. Front Door serves the website and should fall back to a static site in a public blob container when the web app is down, but its health probes are off, so it keeps sending users to a failed app: turn healthProbes on (Properties tab).",
+  "packs": ["core", "azure"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "azure"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "label": "Users",
+        "meta": {
+          "position": {
+            "x": -520,
+            "y": 300
+          }
+        }
+      },
+      {
+        "id": "dns-api",
+        "type": "azure.dns-record",
+        "roles": ["api"],
+        "properties": {
+          "name": "api",
+          "targets": [
+            {
+              "target": "tm"
+            }
+          ]
+        },
+        "label": "api.example.com",
+        "meta": {
+          "position": {
+            "x": -260,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "tm",
+        "type": "azure.traffic-manager-profile",
+        "roles": ["shop"],
+        "properties": {
+          "priorityRouting": true,
+          "endpoints": [
+            {
+              "target": "apim-we"
+            },
+            {
+              "target": "apim-ne"
+            }
+          ]
+        },
+        "label": "Traffic Manager",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "apim-we",
+        "type": "azure.api-management",
+        "properties": {
+          "endpoint": "public",
+          "location": "westeurope",
+          "zoneRedundant": true,
+          "apis": [
+            {
+              "path": "/orders",
+              "backend": "orders-we"
+            }
+          ]
+        },
+        "label": "API (West Europe)",
+        "meta": {
+          "position": {
+            "x": 280,
+            "y": 30
+          }
+        }
+      },
+      {
+        "id": "apim-ne",
+        "type": "azure.api-management",
+        "properties": {
+          "endpoint": "public",
+          "location": "northeurope",
+          "zoneRedundant": true,
+          "apis": [
+            {
+              "path": "/orders",
+              "backend": "orders-ne"
+            }
+          ]
+        },
+        "label": "API (North Europe)",
+        "meta": {
+          "position": {
+            "x": 280,
+            "y": 210
+          }
+        }
+      },
+      {
+        "id": "orders-we",
+        "type": "azure.function-app",
+        "properties": {
+          "location": "westeurope",
+          "zoneRedundant": true,
+          "anonymous": false,
+          "roleAssignments": []
+        },
+        "roles": ["orders"],
+        "label": "Orders (West Europe)",
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": 30
+          }
+        }
+      },
+      {
+        "id": "orders-ne",
+        "type": "azure.function-app",
+        "properties": {
+          "location": "northeurope",
+          "zoneRedundant": true,
+          "anonymous": false,
+          "roleAssignments": []
+        },
+        "roles": ["orders"],
+        "label": "Orders (North Europe)",
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": 210
+          }
+        }
+      },
+      {
+        "id": "fd",
+        "type": "azure.front-door",
+        "roles": ["www"],
+        "properties": {
+          "healthProbes": false,
+          "priorityRouting": true,
+          "origins": [
+            {
+              "path": "/*",
+              "target": "web-we"
+            },
+            {
+              "path": "/*",
+              "target": "site"
+            }
+          ]
+        },
+        "label": "Front Door",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 460
+          }
+        }
+      },
+      {
+        "id": "web-we",
+        "type": "azure.function-app",
+        "roles": ["web"],
+        "properties": {
+          "location": "westeurope",
+          "anonymous": true,
+          "roleAssignments": []
+        },
+        "label": "Web app",
+        "meta": {
+          "position": {
+            "x": 280,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "site",
+        "type": "azure.blob-storage",
+        "properties": {
+          "anonymousRead": true,
+          "zoneRedundant": true
+        },
+        "label": "Static site",
+        "meta": {
+          "position": {
+            "x": 280,
+            "y": 560
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-api",
+        "from": "users",
+        "to": "dns-api",
+        "port": "https"
+      },
+      {
+        "id": "api-tm",
+        "from": "dns-api",
+        "to": "tm",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "tm-we",
+        "from": "tm",
+        "to": "apim-we",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "tm-ne",
+        "from": "tm",
+        "to": "apim-ne",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "we-orders",
+        "from": "apim-we",
+        "to": "orders-we",
+        "action": "invoke"
+      },
+      {
+        "id": "ne-orders",
+        "from": "apim-ne",
+        "to": "orders-ne",
+        "action": "invoke"
+      },
+      {
+        "id": "users-www",
+        "from": "users",
+        "to": "fd",
+        "port": "https"
+      },
+      {
+        "id": "fd-web",
+        "from": "fd",
+        "to": "web-we",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "fd-site",
+        "from": "fd",
+        "to": "site",
+        "action": "read",
+        "port": "https"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "azure-global-routing",
+    "title": "Route users to a healthy region",
+    "packs": ["core", "azure"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "roles": [
+      {
+        "id": "shop",
+        "label": "Regional entry"
+      },
+      {
+        "id": "www",
+        "label": "Website entry"
+      },
+      {
+        "id": "api",
+        "label": "API domain"
+      },
+      {
+        "id": "orders",
+        "label": "Orders API"
+      },
+      {
+        "id": "web",
+        "label": "Web app"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "The API has a custom domain.",
+        "from": {
+          "category": "external"
+        },
+        "to": {
+          "role": "orders"
+        },
+        "via": [
+          {
+            "role": "api"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "failover",
+        "description": "Users go to the other region when one fails.",
+        "select": {
+          "role": "shop"
+        },
+        "level": "region"
+      },
+      {
+        "id": "r3",
+        "type": "failover",
+        "description": "The website falls back to the static site when the web app is down.",
+        "select": {
+          "role": "www"
+        }
+      }
+    ]
+  }
+}
