@@ -52,8 +52,8 @@ const parsed = parseSolution(json, registry);
 
 | Trait | What the engine evaluates | Key parameters / properties |
 |---|---|---|
-| `zone` | A network area that contains components. Members can reach each other at the routing level, subject to filters. | parent zone (through placement); address space (detailed level); failure domain; direct internet access for public endpoints; region |
-| `gateway` | Connects a zone to another zone or to an external network. | direction: `both` or `outbound-only`; what it connects; services it reaches privately; whether the zones it connects use it without a route |
+| `zone` | A network area that contains components. Members can reach each other at the routing level, subject to filters. | parent zone (through placement); address space (detailed level); failure domain; direct internet access for public endpoints; region; a default filter for members without one |
+| `gateway` | Connects a zone to another zone or to an external network. | direction: `both` or `outbound-only`; what it connects; services it reaches privately; whether the zones it connects use it without a route; whether it translates private addresses |
 | `router` | Decides which gateway traffic leaving a zone uses. | routes: destination → gateway; the zones it serves |
 | `traffic-filter` | Allows or denies traffic by source, destination and port. | stateful or stateless; attaches to `component`, `zone` or `self` (traffic passing through it); what it is attached to; rules; base rules of the type; default policy |
 | `endpoint` | How a component can be called from outside. | visibility: `public`, `private` or `none`; protocols and ports; reached in its placement or at the provider (`via`); the authenticator its callers must sign in with |
@@ -130,11 +130,12 @@ The table below checks whether the proposed vocabulary covers the components the
 | Concept | AWS | Azure | On-premises | Traits |
 |---|---|---|---|---|
 | Network area | VPC, Subnet | VNet, Subnet | LAN, VLAN | `zone` |
-| Internet access | Internet Gateway | Public IP address | Firewall (the default gateway) | `gateway`; Azure: `zone` (`directInternet`); on-premises: `gateway` (`implicit`) |
+| Internet access | Internet Gateway | Public IP address | Firewall (the default gateway) | `gateway` (AWS: `translates: false`); Azure: `zone` (`directInternet`); on-premises: `gateway` (`implicit`) |
 | Outbound-only internet | NAT Gateway | NAT Gateway (associated with subnets) | NAT on the firewall | `gateway` (`outbound-only`; Azure: `implicit`); on-premises: part of the firewall |
 | Private access to provider services | Gateway VPC endpoint | Service endpoint | — | `gateway` (`services`) |
 | Routing | Route table | Route table (UDR) | Router | `router` |
 | Instance-level firewall | Security Group | NSG on a NIC | Host firewall | `traffic-filter` (`component`) |
+| Default firewall for members without one | Default security group of the VPC | — | — | `zone` (`defaultFilter`, with the `members` peer) |
 | Subnet-level firewall | Network ACL | NSG on a subnet (with default rules) | Firewall between VLANs | `traffic-filter` (`zone`; Azure: `baseRules`) |
 | Perimeter firewall | Network Firewall | Azure Firewall | Firewall | `gateway` + `traffic-filter` (`self`) |
 | Function | Lambda | Azure Functions | App server | `principal` (+ zone membership when placed in a network) |
