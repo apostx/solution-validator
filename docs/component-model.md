@@ -142,7 +142,7 @@ The table below checks whether the proposed vocabulary covers the components the
 | Scaling group | Auto Scaling Group | VM Scale Set | Server cluster | `group` |
 | Container service | ECS service, EKS cluster | AKS | Container platform | `group` + `principal` |
 | API entry point | API Gateway | API Management | Reverse proxy | `endpoint` + `forwarder` |
-| Load balancer | ALB | Application Gateway | Load balancer appliance | `endpoint` + `forwarder` |
+| Load balancer | ALB | Application Gateway | Load balancer appliance | `endpoint` + `forwarder` (ALB and Application Gateway: `healthChecks`) |
 | NoSQL database | DynamoDB | Cosmos DB | Database server | `endpoint` + `access-controlled` |
 | Object storage | S3 | Blob Storage | File / object server | `endpoint` + `access-controlled` |
 | In-memory cache | ElastiCache, DAX | Azure Cache for Redis | Redis or Memcached server | `endpoint` (+ `access-controlled` for DAX), `redundancy` |

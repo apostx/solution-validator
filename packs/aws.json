@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
-  "vocabulary": 12,
+  "vocabulary": 13,
   "requires": {
     "core": "^0.2.4"
   },
@@ -1954,7 +1954,7 @@
     {
       "id": "aws.alb",
       "label": "Application Load Balancer",
-      "description": "Distributes HTTP(S) requests to targets such as Auto Scaling groups, EC2 instances or Lambda functions. Place it in subnets and attach security groups to it. It runs in every subnet it is placed in; use subnets in two or more availability zones.",
+      "description": "Distributes HTTP(S) requests to targets such as Auto Scaling groups, EC2 instances or Lambda functions, and stops sending requests to targets that fail their target group's health checks. Place it in subnets and attach security groups to it. It runs in every subnet it is placed in; use subnets in two or more availability zones.",
       "category": "edge",
       "traits": {
         "endpoint": {
@@ -1970,7 +1970,8 @@
           "routes": {
             "property": "targets"
           },
-          "authorizes": true
+          "authorizes": true,
+          "healthChecks": true
         }
       },
       "accepts": [

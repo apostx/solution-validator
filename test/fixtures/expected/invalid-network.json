@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.16.0"
+          "version": "0.16.1"
         },
         {
           "id": "core",
@@ -247,7 +247,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.16.0"
+          "version": "0.16.1"
         },
         {
           "id": "core",
@@ -481,7 +481,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.16.0"
+          "version": "0.16.1"
         },
         {
           "id": "core",

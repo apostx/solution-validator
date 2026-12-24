@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups), with backups.",
   "vocabulary": 13,
@@ -1089,7 +1089,7 @@
     {
       "id": "azure.application-gateway",
       "label": "Application Gateway",
-      "description": "Distributes HTTP(S) requests to backends such as scale sets, virtual machines or function apps. Place it in its own subnet; its zones say which availability zones it runs in.",
+      "description": "Distributes HTTP(S) requests to backends such as scale sets, virtual machines or function apps, and stops sending requests to backends that fail its health probes. Place it in its own subnet; its zones say which availability zones it runs in.",
       "category": "edge",
       "traits": {
         "endpoint": {
@@ -1103,7 +1103,8 @@
             "property": "backends"
           },
           "targetField": "backend",
-          "authorizes": true
+          "authorizes": true,
+          "healthChecks": true
         },
         "redundancy": {
           "domains": {
