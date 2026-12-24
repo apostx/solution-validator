@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–14 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–15 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -47,6 +47,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 12 | Terraform export | 0.12.0 | Q26 | Done |
 | 13 | Role-tag selectors | 0.13.0 | Q27 | Done |
 | 14 | Fixes from the first consumer | 0.14.0 | — | Done |
+| 15 | Implied ports and API Gateway integrations | 0.15.0 | Q28, Q29 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -181,11 +182,17 @@ ArchitectMate reported issues #29–#45. The owner asked to go ahead with what n
 - **Fixes:** role selectors combined with other fields (#41); authorization evidence for a forwarder without a route (#42).
 - **Additions:** the chain of a `reachable` result as data (#45); the built package attached to every GitHub release (#29).
 
+### Iteration 15 — Implied ports and API Gateway integrations (0.15.0)
+
+The owner approved the proposals for #43 and #44.
+
+- **Library:** a `reachable` port is taken from the target when the last intent states none and the target has only one; with several, the requirement is `undecidable` (Q28, #43).
+- **Packs:** `aws` 0.8.0: API Gateway integrates directly with DynamoDB and S3 (Q29, #44).
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues; see the issues for details.
 
-- **Behavior changes that need a decision:** a `reachable` port when the last intent states none (#43); API Gateway service integrations with DynamoDB and S3 (#44).
 - **Requirements:** `uses` with a maximum, to forbid components (#30); a path through a component, `via` (#31).
 - **AWS types:** messaging with SQS, SNS and EventBridge, which needs a way to model consumers that poll (#32); caching with ElastiCache and DAX (#33); containers, streaming and file storage with ECS, EKS, Kinesis and EFS (#37).
 - **Model extensions, each needing a trait proposal:** configuration requirements and encryption keys (#36); authenticated callers and authorizers (#35); DNS routing, without runtime failover (#34); regions as failure domains, replication and backups (#38, without computing RPO or RTO).

@@ -213,6 +213,8 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `REDUNDANT` | {component} survives the loss of a failure domain ({availability}). | The component is managed by the provider or runs in two or more failure domains. |
 | `NOT_REDUNDANT` | {component} runs in a single failure domain. | The component would fail with its failure domain. |
 | `REDUNDANCY_UNKNOWN` | The failure domains of {component} are not known. | The availability analysis could not decide. |
+| `PORT_IMPLIED` | {intent} states no port, and {to} can only be reached on {port}. | The last intent of the chain uses the only port its target can be reached on. |
+| `PORT_NOT_STATED` | {intent} states no port, and its target can be reached on more than one, so it is not known whether it uses {port}. | The requirement names a port that the last intent of the chain does not state. |
 | `SELECTOR_EMPTY` | No component matches {selector}. | The selector matches nothing in the solution. |
 | `ROLE_UNASSIGNED` | No component has the role {role} yet, so it cannot be decided. | A `not-reachable` requirement selects a role the solver has not assigned; it is not vacuously met. |
 | `ANALYSIS_MISSING` | The analysis result has no {analysis} report. | The requirement needs an analysis that was not run. |

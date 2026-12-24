@@ -238,6 +238,22 @@ function samePurposePort(model: SolutionModel, wanted: string | number, actual: 
   return wanted === actual;
 }
 
+/**
+ * The only port a component can be reached on: the single port of its type's endpoint, or, when
+ * the endpoint lists none, the single port every `accepts` rule of the type names.
+ */
+function impliedPort(model: SolutionModel, id: string): string | undefined {
+  const component = model.getComponent(id);
+  const type = component && model.getType(component);
+  if (!type) return undefined;
+  const endpointPorts = type.traits.endpoint?.ports;
+  if (endpointPorts) return endpointPorts.length === 1 ? endpointPorts[0] : undefined;
+  const rules = type.accepts ?? [];
+  if (rules.length === 0 || rules.some((rule) => rule.ports === undefined)) return undefined;
+  const ports = sortedUnique(rules.flatMap((rule) => rule.ports ?? []));
+  return ports.length === 1 ? ports[0] : undefined;
+}
+
 function checkReachable(context: RequirementContext, requirement: ReachableRequirement): Outcome {
   const { model, intentVerdicts } = context;
   const sources = selectComponents(model, requirement.from);
@@ -253,15 +269,23 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
 
   const targetIds = new Set(targets.map((target) => target.id));
   const intents = [...model.intents].sort((a, b) => compareStrings(a.id, b.id));
-  const lastHop = (intent: Intent) =>
-    targetIds.has(intent.to) &&
-    (requirement.action === undefined || intent.action === requirement.action) &&
-    (requirement.port === undefined ||
-      (intent.port !== undefined && samePurposePort(model, requirement.port, intent.port)));
+  // Whether an intent can end the chain. An intent without a port uses the only port its target
+  // can be reached on; if the target has several, its port is not known.
+  const lastHop = (intent: Intent): "yes" | "unknown" | "no" => {
+    if (!targetIds.has(intent.to)) return "no";
+    if (requirement.action !== undefined && intent.action !== requirement.action) return "no";
+    if (requirement.port === undefined) return "yes";
+    const port = intent.port ?? impliedPort(model, intent.to);
+    if (port === undefined) return "unknown";
+    return samePurposePort(model, requirement.port, port) ? "yes" : "no";
+  };
 
   // Breadth-first search for a chain of intents, first through passing intents only, then also
-  // through undecidable ones.
-  const search = (allowed: readonly Verdict[]): Intent[] | undefined => {
+  // through undecidable ones and last intents whose port is not known.
+  const search = (
+    allowed: readonly Verdict[],
+    ends: readonly ("yes" | "unknown")[],
+  ): Intent[] | undefined => {
     const previous = new Map<string, Intent | null>(sources.map((source) => [source.id, null]));
     const queue = sources.map((source) => source.id);
     while (queue.length > 0) {
@@ -270,7 +294,8 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
         if (intent.from !== current) continue;
         const verdict = intentVerdicts.get(intent.id);
         if (!verdict || !allowed.includes(verdict)) continue;
-        if (lastHop(intent)) return [...chain(previous, current), intent];
+        const hop = lastHop(intent);
+        if (hop !== "no" && ends.includes(hop)) return [...chain(previous, current), intent];
         if (!previous.has(intent.to)) {
           previous.set(intent.to, intent);
           queue.push(intent.to);
@@ -287,15 +312,26 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       to: intent.to,
       verdict: intentVerdicts.get(intent.id) ?? "undecidable",
     }));
-  const passing = search(["pass"]);
+  const portEvidence = (found: readonly Intent[]): Evidence[] => {
+    const last = found[found.length - 1];
+    if (!last || requirement.port === undefined || last.port !== undefined) return [];
+    const implied = impliedPort(model, last.to);
+    return implied === undefined
+      ? [createEvidence("PORT_NOT_STATED", { intent: last.id, port: requirement.port })]
+      : [createEvidence("PORT_IMPLIED", { intent: last.id, to: last.to, port: implied })];
+  };
+  const passing = search(["pass"], ["yes"]);
   if (passing) {
     return {
       verdict: "pass",
-      evidence: [createEvidence("PATH_FOUND", { path: describeChain(passing) })],
+      evidence: [
+        createEvidence("PATH_FOUND", { path: describeChain(passing) }),
+        ...portEvidence(passing),
+      ],
       chain: steps(passing),
     };
   }
-  const possible = search(["pass", "undecidable"]);
+  const possible = search(["pass", "undecidable"], ["yes", "unknown"]);
   if (possible) {
     const undecidable = possible.filter(
       (intent) => intentVerdicts.get(intent.id) === "undecidable",
@@ -303,10 +339,15 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     return {
       verdict: "undecidable",
       evidence: [
-        createEvidence("PATH_UNDECIDABLE", {
-          path: describeChain(possible),
-          intents: undecidable.map((intent) => intent.id).join(", "),
-        }),
+        ...(undecidable.length > 0
+          ? [
+              createEvidence("PATH_UNDECIDABLE", {
+                path: describeChain(possible),
+                intents: undecidable.map((intent) => intent.id).join(", "),
+              }),
+            ]
+          : []),
+        ...portEvidence(possible),
       ],
       chain: steps(possible),
     };

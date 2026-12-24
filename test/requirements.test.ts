@@ -196,3 +196,86 @@ describe("collect", () => {
     });
   });
 });
+
+describe("reachable with a port", () => {
+  const task = (port: string): Task => {
+    const parsed = parseTask(
+      {
+        schemaVersion: 1,
+        id: "t",
+        packs: ["core", "aws"],
+        provided: [{ id: "users", type: "core.internet" }],
+        requirements: [
+          { id: "r", type: "reachable", from: { id: "users" }, to: { category: "edge" }, port },
+        ],
+      },
+      officialRegistry,
+    );
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.findings));
+    return parsed.task;
+  };
+  const solution = (target: Record<string, unknown>, port?: string) => ({
+    schemaVersion: 1,
+    packs: ["core", "aws"],
+    components: [{ id: "users", type: "core.internet" }, target],
+    intents: [
+      { id: "i1", from: "users", to: target.id, action: "invoke", ...(port ? { port } : {}) },
+    ],
+  });
+  const api = {
+    id: "api",
+    type: "aws.api-gateway",
+    properties: { endpoint: "public", routes: [] },
+  };
+  const outcome = (result: RequirementsResult) => ({
+    verdict: result.requirements[0]?.verdict,
+    codes: result.requirements[0]?.evidence.map((e) => e.code),
+  });
+
+  it("uses the only port the target can be reached on when the intent states none", () => {
+    // Issue #43: API Gateway listens only on https.
+    expect(outcome(check(solution(api), task("https"), "pack-defaults"))).toEqual({
+      verdict: "pass",
+      codes: ["PATH_FOUND", "PORT_IMPLIED"],
+    });
+    expect(outcome(check(solution(api), task("http"), "pack-defaults")).verdict).toBe("fail");
+  });
+
+  it("is undecidable when the target has several ports and the intent states none", () => {
+    const vpc = [
+      { id: "vpc", type: "aws.vpc" },
+      { id: "public", type: "aws.subnet", placement: ["vpc"] },
+      { id: "igw", type: "aws.internet-gateway", properties: { attachedTo: ["vpc"] } },
+      {
+        id: "rt",
+        type: "aws.route-table",
+        properties: {
+          routes: [{ destination: "internet", gateway: "igw" }],
+          associations: ["public"],
+        },
+      },
+      {
+        id: "sg",
+        type: "aws.security-group",
+        properties: { rules: [{ direction: "inbound", peer: "any" }], attachedTo: ["alb"] },
+      },
+    ];
+    const alb = {
+      id: "alb",
+      type: "aws.alb",
+      placement: ["public"],
+      properties: { scheme: "public", targets: [] },
+    };
+    const withNetwork = (port?: string) => {
+      const base = solution(alb, port);
+      return { ...base, components: [...base.components, ...vpc] };
+    };
+    expect(outcome(check(withNetwork(), task("https"), "pack-defaults"))).toEqual({
+      verdict: "undecidable",
+      codes: ["PORT_NOT_STATED"],
+    });
+    expect(outcome(check(withNetwork("https"), task("https"), "pack-defaults")).verdict).toBe(
+      "pass",
+    );
+  });
+});
