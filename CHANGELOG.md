@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/apostx/solution-validator/compare/v0.19.0...v0.20.0) (2026-12-24)
+
+
+### Features
+
+* authenticated callers (iteration 20) ([#58](https://github.com/apostx/solution-validator/issues/58)) ([c618eb9](https://github.com/apostx/solution-validator/commit/c618eb994a75eae94ccfa86678c7ac14d9eb3f91))
+
 ## [0.19.0](https://github.com/apostx/solution-validator/compare/v0.18.0...v0.19.0) (2026-12-24)
 
 
