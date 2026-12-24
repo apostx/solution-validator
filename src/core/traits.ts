@@ -17,8 +17,9 @@ import { LevelName, Name, PropertyName } from "./ids";
  *   rule peer, a bindable `redundancy.managed` and `redundancy.domains`, for networks whose
  *   internet access and failure domains belong to components rather than routes and zones.
  * - 6: `zone.ipv6AddressSpace` and `gateway.families`, for IPv6 at the detailed level.
+ * - 7: the `encryption` trait: encryption at rest and customer-managed keys.
  */
-export const TRAIT_VOCABULARY_VERSION = 6;
+export const TRAIT_VOCABULARY_VERSION = 7;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -242,6 +243,22 @@ export const TraitParameters = {
     },
     closed,
   ),
+  /**
+   * How the component's data is encrypted at rest. A customer-managed key is a component with
+   * the `access-controlled` trait; whoever uses the data needs a grant on the key as well.
+   */
+  encryption: Type.Object(
+    {
+      /** Whether data at rest is encrypted. */
+      atRest: bindable(Type.Boolean()),
+      /**
+       * Property with the id of the customer-managed key. Unset: a provider-managed key, which
+       * needs no permission of its own.
+       */
+      key: Type.Optional(Binding),
+    },
+    closed,
+  ),
   /** A set of equivalent instances. */
   group: Type.Object(
     {
@@ -275,6 +292,7 @@ export const Traits = Type.Object(
     "traffic-filter": Type.Optional(TraitParameters["traffic-filter"]),
     group: Type.Optional(TraitParameters.group),
     redundancy: Type.Optional(TraitParameters.redundancy),
+    encryption: Type.Optional(TraitParameters.encryption),
   },
   closed,
 );
@@ -291,6 +309,7 @@ export type BindingExpectation =
   | { kind: "string" }
   | { kind: "integer" }
   | { kind: "references" }
+  | { kind: "reference" }
   | { kind: "strings" }
   | { kind: "objects"; fields: readonly { name: string; reference: boolean }[] };
 
@@ -340,6 +359,10 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("zone", "ipv6AddressSpace", t.zone.ipv6AddressSpace, { kind: "string" });
     add("zone", "failureDomain", t.zone.failureDomain, { kind: "string" });
     add("zone", "directInternet", t.zone.directInternet, { kind: "boolean" });
+  }
+  if (t.encryption) {
+    add("encryption", "atRest", t.encryption.atRest, { kind: "boolean" });
+    add("encryption", "key", t.encryption.key, { kind: "reference" });
   }
   if (t.redundancy) {
     add("redundancy", "managed", t.redundancy.managed, { kind: "boolean" });
@@ -401,6 +424,8 @@ export function describeExpectation(expectation: BindingExpectation): string {
       return "an integer";
     case "references":
       return "an array of component references";
+    case "reference":
+      return "a component reference";
     case "strings":
       return "an array of strings";
     case "objects":

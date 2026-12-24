@@ -64,11 +64,19 @@ export function checkAccess(
         } else if (result.check === "connectivity") {
           findings.push(createFinding("ACCESS_NOT_REACHABLE", [intent.id], ids));
         } else if (result.check === "authorization") {
+          // A grant on the target that lacks its key gets its own finding.
+          const key = result.evidence.find((item) => item.code === "KEY_GRANT_MISSING");
           findings.push(
-            createFinding("ACCESS_PERMISSION_MISSING", [intent.id], {
-              ...ids,
-              action: intent.action ?? "",
-            }),
+            key
+              ? createFinding("ACCESS_KEY_PERMISSION_MISSING", [intent.id], {
+                  ...ids,
+                  action: intent.action ?? "",
+                  key: String(key.params.key),
+                })
+              : createFinding("ACCESS_PERMISSION_MISSING", [intent.id], {
+                  ...ids,
+                  action: intent.action ?? "",
+                }),
           );
         }
       }

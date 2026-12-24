@@ -23,6 +23,7 @@ import { isTraitId } from "../core/traits";
 import { createFinding, type Finding, sortFindings } from "../messages/finding";
 import { compareStrings, sortedUnique } from "../util/compare";
 import type {
+  EncryptedRequirement,
   NotReachableRequirement,
   ReachableRequirement,
   RedundantRequirement,
@@ -191,6 +192,8 @@ function checkRequirement(context: RequirementContext, requirement: Requirement)
       return checkUses(context, requirement);
     case "redundant":
       return checkRedundant(context, requirement);
+    case "encrypted":
+      return checkEncrypted(context, requirement);
   }
 }
 
@@ -573,6 +576,56 @@ function checkUses(context: RequirementContext, requirement: UsesRequirement): O
   }
   const within = count >= min && (max === undefined || count <= max);
   return { verdict: within ? "pass" : "fail", evidence };
+}
+
+function checkEncrypted(context: RequirementContext, requirement: EncryptedRequirement): Outcome {
+  const matches = selectComponents(context.model, requirement.select);
+  if (matches.length === 0) {
+    return {
+      verdict: "fail",
+      evidence: [
+        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
+      ],
+    };
+  }
+  const evidence: Evidence[] = [];
+  const verdicts: Verdict[] = [];
+  for (const component of matches) {
+    const type = context.model.getType(component);
+    const encryption = type?.traits.encryption;
+    if (!type || !encryption) {
+      verdicts.push("undecidable");
+      evidence.push(
+        createEvidence("ENCRYPTION_NOT_MODELED", { component: component.id, type: component.type }),
+      );
+      continue;
+    }
+    const atRest = context.access.resolver.resolve(component, type, encryption.atRest);
+    if (!atRest.known) {
+      verdicts.push("undecidable");
+      evidence.push(...atRest.evidence);
+      continue;
+    }
+    evidence.push(...atRest.evidence);
+    if (atRest.value !== true) {
+      verdicts.push("fail");
+      evidence.push(createEvidence("ENCRYPTION_OFF", { component: component.id }));
+      continue;
+    }
+    // An unset key means the provider's key, as an unset placement means no zone.
+    const key = encryption.key ? component.properties?.[encryption.key.property] : undefined;
+    if (typeof key === "string") {
+      verdicts.push("pass");
+      evidence.push(createEvidence("ENCRYPTED_WITH_KEY", { component: component.id, key }));
+    } else if (requirement.customerManagedKey === true) {
+      verdicts.push("fail");
+      evidence.push(createEvidence("CUSTOMER_KEY_MISSING", { component: component.id }));
+    } else {
+      verdicts.push("pass");
+      evidence.push(createEvidence("ENCRYPTED_PROVIDER_KEY", { component: component.id }));
+    }
+  }
+  return { verdict: combineVerdicts(verdicts), evidence };
 }
 
 function checkRedundant(context: RequirementContext, requirement: RedundantRequirement): Outcome {

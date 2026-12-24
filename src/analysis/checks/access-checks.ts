@@ -286,7 +286,11 @@ export function checkAuthorization(
     verdict: "pass" | "fail" | "undecidable";
     evidence: Evidence[];
     missing: MissingProperty[];
+    /** How a passing path allows the action: a route, a grant or public access. */
+    kind?: "route" | "grant" | "public";
   }[] = [];
+  let grantItems: ReturnType<typeof stringFieldItems> | undefined;
+  const accessField = fromType.traits.principal?.accessField ?? "access";
 
   const routes = fromType.traits.forwarder?.authorizes
     ? routeTargets(context, from, fromType)
@@ -295,6 +299,7 @@ export function checkAuthorization(
     paths.push({ verdict: "undecidable", evidence: routes.evidence, missing: routes.missing });
   } else if (routes?.targets.includes(to.id)) {
     paths.push({
+      kind: "route",
       verdict: "pass",
       evidence: [
         ...routes.evidence,
@@ -320,6 +325,7 @@ export function checkAuthorization(
     const items = grants.known
       ? stringFieldItems(grants.value, principal.resourceField ?? "resource")
       : undefined;
+    grantItems = items;
     if (!grants.known) {
       paths.push({
         verdict: "undecidable",
@@ -333,7 +339,6 @@ export function checkAuthorization(
         missing: [],
       });
     } else {
-      const accessField = principal.accessField ?? "access";
       const grant = items.find(({ item, field }) => {
         const access = item[accessField];
         return (
@@ -345,6 +350,7 @@ export function checkAuthorization(
       paths.push(
         grant
           ? {
+              kind: "grant",
               verdict: "pass",
               evidence: [
                 ...grants.evidence,
@@ -386,6 +392,7 @@ export function checkAuthorization(
     } else {
       const allowed = open.value === true && (controlled.publicActions ?? []).includes(action);
       paths.push({
+        ...(allowed ? { kind: "public" as const } : {}),
         verdict: allowed ? "pass" : "fail",
         evidence: [
           ...open.evidence,
@@ -396,12 +403,75 @@ export function checkAuthorization(
     }
   }
 
+  // A customer-managed encryption key must allow the action too: through the principal's grant
+  // on the key, or through the forwarder's route, which stands for its role. Anonymous callers
+  // cannot use a key, so public access does not reach data encrypted with one.
+  const key = encryptionKey(context, to, toType, action);
+  if (key) {
+    for (const path of paths) {
+      if (path.verdict !== "pass") continue;
+      if (path.kind === "route") {
+        path.evidence.push(createEvidence("KEY_COVERED_BY_ROUTE", { from: from.id, key: key.id }));
+      } else if (path.kind === "public") {
+        path.verdict = "fail";
+        path.evidence.push(createEvidence("KEY_NOT_PUBLIC", { to: to.id, key: key.id }));
+      } else if (path.kind === "grant") {
+        const keyGrant = grantItems?.find(({ item, field }) => {
+          const access = item[accessField];
+          return (
+            field === key.id &&
+            typeof access === "string" &&
+            (key.levels[access] ?? []).includes(action)
+          );
+        });
+        if (keyGrant) {
+          path.evidence.push(
+            createEvidence("KEY_GRANT_FOUND", {
+              from: from.id,
+              key: key.id,
+              access: String(keyGrant.item[accessField]),
+              action,
+            }),
+          );
+        } else {
+          path.verdict = "fail";
+          path.evidence.push(
+            createEvidence("KEY_GRANT_MISSING", { from: from.id, key: key.id, action }),
+          );
+        }
+      }
+    }
+  }
+
   const passing = paths.find((path) => path.verdict === "pass");
   if (passing) return outcome("authorization", "pass", passing.evidence);
   const evidence = paths.flatMap((path) => path.evidence);
   const missing = paths.flatMap((path) => path.missing);
   const verdict = paths.some((path) => path.verdict === "undecidable") ? "undecidable" : "fail";
   return outcome("authorization", verdict, evidence, missing);
+}
+
+/**
+ * The customer-managed key that encrypts a component, when its type has the `encryption` trait,
+ * the component names a key, and the key controls the action. A component without a key uses
+ * a provider-managed one, which needs no permission of its own.
+ */
+function encryptionKey(
+  context: AccessContext,
+  component: Component,
+  type: ComponentType,
+  action: string,
+): { id: string; levels: Record<string, string[]> } | undefined {
+  const binding = type.traits.encryption?.key;
+  if (!binding) return undefined;
+  const id = component.properties?.[binding.property];
+  if (typeof id !== "string") return undefined;
+  const key = context.model.getComponent(id);
+  const levels = key ? context.model.getType(key)?.traits["access-controlled"]?.levels : undefined;
+  if (!levels || !Object.values(levels).some((actions) => actions.includes(action))) {
+    return undefined;
+  }
+  return { id, levels };
 }
 
 function outcome(
@@ -526,8 +596,17 @@ export function exposureOf(
     evidence.push(createEvidence("PUBLIC_ACCESS_OFF", { component: component.id }));
     return fact("not-exposed", evidence);
   }
+  // Actions that need a customer-managed key are not open to anonymous callers.
+  const open = actions.filter((action) => !encryptionKey(context, component, type, action));
+  if (open.length === 0) {
+    const key = encryptionKey(context, component, type, actions[0] as string);
+    evidence.push(
+      createEvidence("KEY_NOT_PUBLIC", { to: component.id, key: key?.id ?? "its key" }),
+    );
+    return fact("not-exposed", evidence);
+  }
   evidence.push(
-    createEvidence("PUBLIC_ACCESS_ON", { component: component.id, actions: actions.join(", ") }),
+    createEvidence("PUBLIC_ACCESS_ON", { component: component.id, actions: open.join(", ") }),
   );
-  return fact("exposed", evidence, { ...extra, actions: [...actions] });
+  return fact("exposed", evidence, { ...extra, actions: [...open] });
 }

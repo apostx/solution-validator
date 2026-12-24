@@ -176,7 +176,7 @@ export const FINDING_CODES = {
     source: "model-validity",
     template: "{path} must refer to {expected}; {id} does not qualify.",
     description:
-      "A router, gateway, traffic filter or rule refers to a component of the wrong kind: for example a route to a component that is not a gateway.",
+      "A router, gateway, traffic filter, rule or encryption key refers to a component of the wrong kind: for example a route to a component that is not a gateway.",
   },
   REFERENCE_UNKNOWN: {
     severity: "error",
@@ -260,6 +260,13 @@ export const FINDING_CODES = {
     template: "Intent {intent}: {to} cannot be reached from {from}.",
     description:
       "The target's endpoint does not let the source reach it: it is private or has none, or it does not listen on the intent's port.",
+  },
+  ACCESS_KEY_PERMISSION_MISSING: {
+    severity: "error",
+    source: "access",
+    template: "Intent {intent}: {from} may {action} {to}, but has no grant on its key {key}.",
+    description:
+      "The target is encrypted with a customer-managed key, and the principal's grants on the target do not include the key.",
   },
   ACCESS_PERMISSION_MISSING: {
     severity: "error",
@@ -599,6 +606,44 @@ export const EVIDENCE_CODES = {
     template: "{from} has no route to {to}, so its routes do not authorize it.",
     description:
       "A forwarder whose routes authorize their targets is not authorized on a target it does not route to.",
+  },
+  ENCRYPTED_WITH_KEY: {
+    template: "{component} is encrypted at rest with the customer-managed key {key}.",
+    description: "The component encrypts its data at rest with a key the solution controls.",
+  },
+  ENCRYPTED_PROVIDER_KEY: {
+    template: "{component} is encrypted at rest with a provider-managed key.",
+    description: "The component encrypts its data at rest with a key the provider manages.",
+  },
+  CUSTOMER_KEY_MISSING: {
+    template: "{component} is encrypted with a provider-managed key, not a customer-managed one.",
+    description: "The requirement asks for a customer-managed key, and the component uses none.",
+  },
+  ENCRYPTION_OFF: {
+    template: "{component} is not encrypted at rest.",
+    description: "The component's data at rest is not encrypted.",
+  },
+  ENCRYPTION_NOT_MODELED: {
+    template: "The pack does not say how {component} ({type}) encrypts its data.",
+    description:
+      "The component's type has no encryption trait, so the requirement cannot be decided for it.",
+  },
+  KEY_GRANT_FOUND: {
+    template: "{from} has {access} access to the key {key}, which allows {action}.",
+    description: "The data is encrypted with a customer-managed key, and the principal may use it.",
+  },
+  KEY_GRANT_MISSING: {
+    template: "{from} has no grant on the key {key} that allows {action}.",
+    description:
+      "The data is encrypted with a customer-managed key, and the principal may not use it for the action.",
+  },
+  KEY_COVERED_BY_ROUTE: {
+    template: "{from}'s route also covers the key {key}.",
+    description: "A forwarder's route stands for its role, which may use the target's key.",
+  },
+  KEY_NOT_PUBLIC: {
+    template: "{to} is encrypted with the key {key}, which anonymous callers cannot use.",
+    description: "Public access does not reach data encrypted with a customer-managed key.",
   },
   GRANT_FOUND: {
     template: "{from} has {access} access to {to}, which allows {action}.",
