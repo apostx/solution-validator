@@ -507,6 +507,19 @@ export interface ExposureFact {
  * network), and it either does not control access or allows public access. External
  * components, which stand for the outside parties themselves, are not reported.
  */
+/**
+ * The ports a component's endpoint may be reached on: the ports it lists, or every port of the
+ * model's packs when it lists none.
+ */
+export function endpointPorts(context: AccessContext, type: ComponentType): string[] {
+  return (
+    type.traits.endpoint?.ports ??
+    context.model.packs.flatMap((pack) =>
+      context.model.registry.ports.filter((port) => port.pack === pack).map((port) => port.id),
+    )
+  );
+}
+
 export function exposureOf(
   context: AccessContext,
   component: Component,
@@ -544,11 +557,7 @@ export function exposureOf(
   const extra: { ports?: string[] } = {};
   if (positions.some((position) => position !== undefined)) {
     const outsider: Party = { ids: [], position: undefined };
-    const candidates =
-      endpoint.ports ??
-      context.model.packs.flatMap((pack) =>
-        context.model.registry.ports.filter((port) => port.pack === pack).map((port) => port.id),
-      );
+    const candidates = endpointPorts(context, type);
     const open: string[] = [];
     let undecidable: Step | undefined;
     let closed: Step | undefined;
