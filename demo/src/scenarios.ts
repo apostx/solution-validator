@@ -5,6 +5,7 @@ import corePack from "solution-validator/packs/core";
 import onpremPack from "solution-validator/packs/onprem";
 import azureServerless from "./scenarios/azure-serverless.json";
 import azureWebTier from "./scenarios/azure-web-tier.json";
+import backups from "./scenarios/backups.json";
 import connectionMistakes from "./scenarios/connection-mistakes.json";
 import containersAndCaches from "./scenarios/containers-and-caches.json";
 import decoupledOrders from "./scenarios/decoupled-orders.json";
@@ -53,6 +54,7 @@ export const SCENARIOS: Scenario[] = [
   signedInOrders as Scenario,
   multiRegion as Scenario,
   dnsFailover as Scenario,
+  backups as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,

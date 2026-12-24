@@ -99,6 +99,14 @@ resource "aws_efs_file_system" "uploads" {
   creation_token = "uploads"
 }
 
+resource "aws_efs_backup_policy" "uploads_backup_policy" {
+  file_system_id = aws_efs_file_system.uploads.id
+
+  backup_policy {
+    status = "DISABLED"
+  }
+}
+
 resource "aws_vpc_endpoint" "ddb-endpoint" {
   vpc_id            = aws_vpc.vpc.id
   vpc_endpoint_type = "Gateway"

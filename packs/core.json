@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "label": "Core",
   "description": "Provider-neutral basics: common categories, actions, ports and the internet.",
   "vocabulary": 1,
@@ -30,6 +30,11 @@
       "id": "security",
       "label": "Security",
       "description": "Keys and secrets that protect other components."
+    },
+    {
+      "id": "management",
+      "label": "Management",
+      "description": "Services that manage other components, such as backup plans."
     },
     {
       "id": "network",

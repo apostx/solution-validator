@@ -29,6 +29,7 @@ import type {
   FailoverRequirement,
   NotReachableRequirement,
   ReachableRequirement,
+  RecoverableRequirement,
   RedundantRequirement,
   Requirement,
   Selector,
@@ -199,6 +200,8 @@ function checkRequirement(context: RequirementContext, requirement: Requirement)
       return checkRedundant(context, requirement);
     case "failover":
       return checkFailover(context, requirement);
+    case "recoverable":
+      return checkRecoverable(context, requirement);
     case "encrypted":
       return checkEncrypted(context, requirement);
   }
@@ -915,6 +918,149 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
     verdict: combineVerdicts(results.map((result) => result.verdict)),
     evidence: results.map((result) => result.evidence),
   };
+}
+
+function checkRecoverable(
+  context: RequirementContext,
+  requirement: RecoverableRequirement,
+): Outcome {
+  const { model } = context;
+  const matches = selectComponents(model, requirement.select);
+  if (matches.length === 0) {
+    return {
+      verdict: "fail",
+      evidence: [
+        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
+      ],
+    };
+  }
+  if (requirement.otherRegion === true && !context.availability) {
+    return {
+      verdict: "undecidable",
+      evidence: [createEvidence("ANALYSIS_MISSING", { analysis: "availability" })],
+    };
+  }
+  // Backup plans, and the components each one covers. Unset covers mean none, as unset
+  // relations do elsewhere.
+  const plans = model.components
+    .filter((component) => model.getType(component)?.traits.backup?.covers !== undefined)
+    .sort((a, b) => compareStrings(a.id, b.id));
+  const covers = (plan: Component, id: string) => {
+    const binding = model.getType(plan)?.traits.backup?.covers;
+    const value = binding ? plan.properties?.[binding.property] : undefined;
+    return Array.isArray(value) && value.includes(id);
+  };
+
+  const verdicts: Verdict[] = [];
+  const evidence: Evidence[] = [];
+  for (const component of matches) {
+    const own = model.getType(component)?.traits.backup;
+    const sources = [
+      ...(own && own.covers === undefined ? [component] : []),
+      ...plans.filter((plan) => plan.id !== component.id && covers(plan, component.id)),
+    ];
+    if (sources.length === 0) {
+      verdicts.push("undecidable");
+      evidence.push(
+        createEvidence("BACKUP_NOT_MODELED", { component: component.id, type: component.type }),
+      );
+      continue;
+    }
+    const results = sources.map((source) => backupOutcome(context, requirement, component, source));
+    const passed = results.find((result) => result.verdict === "pass");
+    if (passed) {
+      verdicts.push("pass");
+      evidence.push(...passed.evidence);
+      continue;
+    }
+    // Another source might still meet it when one is not known.
+    verdicts.push(
+      results.some((result) => result.verdict === "undecidable") ? "undecidable" : "fail",
+    );
+    for (const result of results) evidence.push(...result.evidence);
+  }
+  return { verdict: combineVerdicts(verdicts), evidence };
+}
+
+/** Whether one source of backups, the component itself or a plan, meets the requirement. */
+function backupOutcome(
+  context: RequirementContext,
+  requirement: RecoverableRequirement,
+  component: Component,
+  source: Component,
+): Outcome {
+  const type = context.model.getType(source);
+  const params = type?.traits.backup;
+  const ids = { component: component.id, source: source.id };
+  if (!type || !params) return { verdict: "undecidable", evidence: [] };
+  const { resolver } = context.access;
+  const evidence: Evidence[] = [];
+  const verdicts: Verdict[] = [];
+  const add = (verdict: Verdict, item: Evidence) => {
+    verdicts.push(verdict);
+    evidence.push(item);
+  };
+
+  const enabled = resolver.resolve(source, type, params.enabled);
+  evidence.push(...enabled.evidence);
+  if (!enabled.known) return { verdict: "undecidable", evidence };
+  if (enabled.value !== true) {
+    return { verdict: "fail", evidence: [...evidence, createEvidence("BACKUP_OFF", ids)] };
+  }
+
+  if (params.retentionDays !== undefined) {
+    const days = resolver.resolve(source, type, params.retentionDays);
+    evidence.push(...days.evidence);
+    if (!days.known || typeof days.value !== "number") {
+      // Unknown retention may be 0, which keeps no backups.
+      verdicts.push("undecidable");
+    } else if (days.value === 0) {
+      return { verdict: "fail", evidence: [...evidence, createEvidence("BACKUP_OFF", ids)] };
+    } else if (requirement.retentionDays !== undefined && days.value < requirement.retentionDays) {
+      add(
+        "fail",
+        createEvidence("RETENTION_TOO_SHORT", {
+          ...ids,
+          days: days.value,
+          required: requirement.retentionDays,
+        }),
+      );
+    }
+  } else if (requirement.retentionDays !== undefined) {
+    add("undecidable", createEvidence("RETENTION_NOT_MODELED", ids));
+  }
+
+  if (requirement.pointInTime === true) {
+    // A type that does not declare point-in-time recovery has none.
+    const pointInTime =
+      params.pointInTime === undefined
+        ? { known: true as const, value: false, evidence: [] }
+        : resolver.resolve(source, type, params.pointInTime);
+    evidence.push(...pointInTime.evidence);
+    if (!pointInTime.known) verdicts.push("undecidable");
+    else if (pointInTime.value !== true) add("fail", createEvidence("POINT_IN_TIME_MISSING", ids));
+  }
+
+  if (requirement.otherRegion === true) {
+    // Unset copy regions mean none.
+    const value = params.copyRegions ? source.properties?.[params.copyRegions.property] : undefined;
+    const copies = Array.isArray(value)
+      ? value.filter((entry): entry is string => typeof entry === "string")
+      : [];
+    const regional = context.availability?.get(component.id)?.regional;
+    const regions = regional?.availability === "undecidable" ? [] : (regional?.regions ?? []);
+    if (copies.length === 0) {
+      add("fail", createEvidence("BACKUP_COPY_MISSING", ids));
+    } else if (regions.length === 0) {
+      add("undecidable", createEvidence("BACKUP_COPY_UNKNOWN", ids));
+    } else if (!copies.some((region) => !regions.includes(region))) {
+      add("fail", createEvidence("BACKUP_COPY_MISSING", ids));
+    }
+  }
+
+  const verdict = combineVerdicts(verdicts);
+  if (verdict === "pass") evidence.push(createEvidence("BACKUP_SUFFICIENT", ids));
+  return { verdict, evidence };
 }
 
 /** A route of a forwarder, in order. */

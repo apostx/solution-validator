@@ -1,0 +1,3926 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 11,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.15.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.4"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "worker-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.rds",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts write on port postgresql from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-logs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-shared",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "worker-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.rds",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts write on port postgresql from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-logs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "s3-endpoint",
+                        "service": "logs"
+                      },
+                      "message": "private-a reaches logs privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs"
+                      },
+                      "message": "logs has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "logs",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with logs (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "s3-endpoint",
+                        "service": "logs"
+                      },
+                      "message": "private-b reaches logs privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs"
+                      },
+                      "message": "logs has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "logs",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with logs (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to logs, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with orders (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with orders (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "sessions"
+                      },
+                      "message": "private-a reaches sessions privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions"
+                      },
+                      "message": "sessions has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with sessions (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "sessions"
+                      },
+                      "message": "private-b reaches sessions privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions"
+                      },
+                      "message": "sessions has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with sessions (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to sessions, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-shared",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "shared",
+                        "port": "nfs"
+                      },
+                      "message": "shared listens on port nfs."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "s3-endpoint",
+                        "service": "uploads"
+                      },
+                      "message": "private-a reaches uploads privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads"
+                      },
+                      "message": "uploads has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with uploads (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "s3-endpoint",
+                        "service": "uploads"
+                      },
+                      "message": "private-b reaches uploads privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads"
+                      },
+                      "message": "uploads has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with uploads (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to uploads, which allows write."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "logs",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "logs"
+                  },
+                  "message": "logs has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "logs"
+                  },
+                  "message": "logs does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "sessions"
+                  },
+                  "message": "sessions has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "sessions does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "shared",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "shared"
+                  },
+                  "message": "shared has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "uploads"
+                  },
+                  "message": "uploads has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "uploads does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "db",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "db",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "db runs in: eu-central-1a, eu-central-1b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "eu-central-1"
+                    },
+                    "message": "db and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "ddb-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "ddb-endpoint"
+                  },
+                  "message": "The provider runs ddb-endpoint across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "ddb-endpoint",
+                      "region": "eu-central-1"
+                    },
+                    "message": "ddb-endpoint and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "logs",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "logs"
+                  },
+                  "message": "The provider runs logs across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "logs",
+                      "region": "eu-central-1"
+                    },
+                    "message": "logs and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "eu-central-1"
+                    },
+                    "message": "orders and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "s3-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "s3-endpoint"
+                  },
+                  "message": "The provider runs s3-endpoint across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "s3-endpoint",
+                      "region": "eu-central-1"
+                    },
+                    "message": "s3-endpoint and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "sessions",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "The provider runs sessions across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "sessions",
+                      "region": "eu-central-1"
+                    },
+                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "shared",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "shared"
+                  },
+                  "message": "The provider runs shared across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "shared",
+                      "region": "eu-central-1"
+                    },
+                    "message": "shared and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "uploads",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "The provider runs uploads across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "uploads",
+                      "region": "eu-central-1"
+                    },
+                    "message": "uploads and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "eu-central-1"
+                    },
+                    "message": "worker and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 11,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.15.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.4"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "worker-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.rds",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts write on port postgresql from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-logs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-shared",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "worker-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.rds",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts write on port postgresql from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-logs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "s3-endpoint",
+                        "service": "logs"
+                      },
+                      "message": "private-a reaches logs privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs"
+                      },
+                      "message": "logs has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "logs",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with logs (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "s3-endpoint",
+                        "service": "logs"
+                      },
+                      "message": "private-b reaches logs privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs"
+                      },
+                      "message": "logs has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "logs",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with logs (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to logs, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with orders (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with orders (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "sessions"
+                      },
+                      "message": "private-a reaches sessions privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions"
+                      },
+                      "message": "sessions has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with sessions (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "sessions"
+                      },
+                      "message": "private-b reaches sessions privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions"
+                      },
+                      "message": "sessions has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with sessions (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to sessions, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-shared",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "shared",
+                        "port": "nfs"
+                      },
+                      "message": "shared listens on port nfs."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "s3-endpoint",
+                        "service": "uploads"
+                      },
+                      "message": "private-a reaches uploads privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads"
+                      },
+                      "message": "uploads has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with uploads (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "s3-endpoint",
+                        "service": "uploads"
+                      },
+                      "message": "private-b reaches uploads privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads"
+                      },
+                      "message": "uploads has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with uploads (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to uploads, which allows write."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "logs",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "logs"
+                  },
+                  "message": "logs has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "logs"
+                  },
+                  "message": "logs does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "sessions"
+                  },
+                  "message": "sessions has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "sessions does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "shared",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "shared"
+                  },
+                  "message": "shared has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "uploads"
+                  },
+                  "message": "uploads has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "uploads does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "db",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "db",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "db runs in: eu-central-1a, eu-central-1b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "eu-central-1"
+                    },
+                    "message": "db and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "ddb-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "ddb-endpoint"
+                  },
+                  "message": "The provider runs ddb-endpoint across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "ddb-endpoint",
+                      "region": "eu-central-1"
+                    },
+                    "message": "ddb-endpoint and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "logs",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "logs"
+                  },
+                  "message": "The provider runs logs across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "logs",
+                      "region": "eu-central-1"
+                    },
+                    "message": "logs and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "eu-central-1"
+                    },
+                    "message": "orders and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "s3-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "s3-endpoint"
+                  },
+                  "message": "The provider runs s3-endpoint across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "s3-endpoint",
+                      "region": "eu-central-1"
+                    },
+                    "message": "s3-endpoint and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "sessions",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "The provider runs sessions across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "sessions",
+                      "region": "eu-central-1"
+                    },
+                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "shared",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "shared"
+                  },
+                  "message": "The provider runs shared across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "shared",
+                      "region": "eu-central-1"
+                    },
+                    "message": "shared and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "uploads",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "The provider runs uploads across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "uploads",
+                      "region": "eu-central-1"
+                    },
+                    "message": "uploads and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "eu-central-1"
+                    },
+                    "message": "worker and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 11,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.15.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.4"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "worker-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.rds",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts write on port postgresql from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-logs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-shared",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "worker-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.rds",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts write on port postgresql from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "worker and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with db (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-logs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "s3-endpoint",
+                        "service": "logs"
+                      },
+                      "message": "private-a reaches logs privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs"
+                      },
+                      "message": "logs has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "logs",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with logs (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "s3-endpoint",
+                        "service": "logs"
+                      },
+                      "message": "private-b reaches logs privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs"
+                      },
+                      "message": "logs has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "logs",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with logs (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "logs",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to logs, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with orders (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with orders (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "sessions"
+                      },
+                      "message": "private-a reaches sessions privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions"
+                      },
+                      "message": "sessions has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with sessions (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "sessions"
+                      },
+                      "message": "private-b reaches sessions privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions"
+                      },
+                      "message": "sessions has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with sessions (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "sessions",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to sessions, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-shared",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "worker",
+                        "to": "shared",
+                        "network": "vpc"
+                      },
+                      "message": "worker and shared are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "shared",
+                        "rule": 1
+                      },
+                      "message": "worker-sg allows outbound traffic with shared (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "shared-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "shared-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "shared",
+                        "port": "nfs"
+                      },
+                      "message": "shared listens on port nfs."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "s3-endpoint",
+                        "service": "uploads"
+                      },
+                      "message": "private-a reaches uploads privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads"
+                      },
+                      "message": "uploads has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with uploads (rule 2)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "s3-endpoint",
+                        "service": "uploads"
+                      },
+                      "message": "private-b reaches uploads privately through s3-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads"
+                      },
+                      "message": "uploads has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 2
+                      },
+                      "message": "worker-sg allows outbound traffic with uploads (rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "uploads",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "worker has read-write access to uploads, which allows write."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "logs",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "logs"
+                  },
+                  "message": "logs has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "logs"
+                  },
+                  "message": "logs does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "sessions"
+                  },
+                  "message": "sessions has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "sessions does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "shared",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "shared"
+                  },
+                  "message": "shared has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "uploads"
+                  },
+                  "message": "uploads has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "uploads does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": []
+        },
+        {
+          "id": "address-plan",
+          "zones": [
+            {
+              "zone": "private-a",
+              "parent": "vpc",
+              "space": "10.0.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "private-b",
+              "parent": "vpc",
+              "space": "10.0.2.0/24",
+              "size": 256
+            },
+            {
+              "zone": "vpc",
+              "space": "10.0.0.0/16",
+              "size": 65536
+            }
+          ],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "db",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "db",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "db runs in: eu-central-1a, eu-central-1b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "eu-central-1"
+                    },
+                    "message": "db and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "ddb-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "ddb-endpoint"
+                  },
+                  "message": "The provider runs ddb-endpoint across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "ddb-endpoint",
+                      "region": "eu-central-1"
+                    },
+                    "message": "ddb-endpoint and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "logs",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "logs"
+                  },
+                  "message": "The provider runs logs across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "logs",
+                      "region": "eu-central-1"
+                    },
+                    "message": "logs and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "eu-central-1"
+                    },
+                    "message": "orders and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "s3-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "s3-endpoint"
+                  },
+                  "message": "The provider runs s3-endpoint across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "s3-endpoint",
+                      "region": "eu-central-1"
+                    },
+                    "message": "s3-endpoint and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "sessions",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "The provider runs sessions across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "sessions",
+                      "region": "eu-central-1"
+                    },
+                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "shared",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "shared"
+                  },
+                  "message": "The provider runs shared across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "shared",
+                      "region": "eu-central-1"
+                    },
+                    "message": "shared and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "uploads",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "The provider runs uploads across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "uploads",
+                      "region": "eu-central-1"
+                    },
+                    "message": "uploads and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-central-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "eu-central-1"
+                    },
+                    "message": "worker and any copies of it are in one region (eu-central-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}

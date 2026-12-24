@@ -174,6 +174,28 @@ export const EncryptedRequirement = Type.Object(
 );
 export type EncryptedRequirement = Type.Static<typeof EncryptedRequirement>;
 
+/**
+ * Every matching component can be restored from backups: its own, or a backup plan's that covers
+ * it. Options ask for point-in-time recovery, a minimum retention, and copies of the backups in a
+ * region it does not run in (which needs the availability analysis). At least one source of
+ * backups must meet all of them.
+ */
+export const RecoverableRequirement = Type.Object(
+  {
+    ...requirementBase,
+    type: Type.Literal("recoverable"),
+    select: Selector,
+    /** Restore to any point in time within the retention period. Default: false. */
+    pointInTime: Type.Optional(Type.Boolean()),
+    /** Backups are kept at least this many days. */
+    retentionDays: Type.Optional(Type.Integer({ minimum: 1 })),
+    /** Copies of the backups are kept in a region the component does not run in. Default: false. */
+    otherRegion: Type.Optional(Type.Boolean()),
+  },
+  closed,
+);
+export type RecoverableRequirement = Type.Static<typeof RecoverableRequirement>;
+
 export const Requirement = Type.Union([
   ReachableRequirement,
   NotReachableRequirement,
@@ -182,6 +204,7 @@ export const Requirement = Type.Union([
   RedundantRequirement,
   FailoverRequirement,
   EncryptedRequirement,
+  RecoverableRequirement,
 ]);
 export type Requirement = Type.Static<typeof Requirement>;
 

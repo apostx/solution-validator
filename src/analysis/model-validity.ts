@@ -20,6 +20,7 @@ export function checkModelValidity(model: SolutionModel): Finding[] {
     ...checkEncryptionKeys(model),
     ...checkAuthenticators(model),
     ...checkReplicas(model),
+    ...checkBackupCovers(model),
     ...checkIntents(model),
   ];
 }
@@ -288,6 +289,33 @@ function checkReplicas(model: SolutionModel): Finding[] {
         }),
       );
     }
+  });
+  return findings;
+}
+
+/** A backup plan covers components that can be backed up and are not backup plans themselves. */
+function checkBackupCovers(model: SolutionModel): Finding[] {
+  const findings: Finding[] = [];
+  model.components.forEach((component, index) => {
+    const covers = model.getType(component)?.traits.backup?.covers;
+    if (!covers) return;
+    const value = component.properties?.[covers.property];
+    if (!Array.isArray(value)) return;
+    value.forEach((id, position) => {
+      if (typeof id !== "string") return;
+      const covered = model.getComponent(id);
+      // A missing id is reported by the property schemas.
+      if (!covered) return;
+      const backup = model.getType(covered)?.traits.backup;
+      if (backup && !backup.covers) return;
+      findings.push(
+        createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
+          path: `/components/${index}/properties/${covers.property}/${position}`,
+          expected: "a component that can be backed up",
+          id,
+        }),
+      );
+    });
   });
   return findings;
 }

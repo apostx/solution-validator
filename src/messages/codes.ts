@@ -620,6 +620,38 @@ export const EVIDENCE_CODES = {
     template: "Whether {component} survives the loss of a region is not known.",
     description: "The regions of the component or its copies are not known.",
   },
+  BACKUP_SUFFICIENT: {
+    template: "{source} keeps backups of {component} as required.",
+    description: "The backups meet every option of the requirement.",
+  },
+  BACKUP_OFF: {
+    template: "{source} keeps no backups of {component}.",
+    description: "Backups are off, or none are kept.",
+  },
+  POINT_IN_TIME_MISSING: {
+    template: "{source} keeps backups of {component} without point-in-time recovery.",
+    description: "The data can be restored only to the moments backups were taken.",
+  },
+  RETENTION_TOO_SHORT: {
+    template: "{source} keeps backups of {component} for {days} days, fewer than {required}.",
+    description: "The backups are not kept as long as the requirement asks.",
+  },
+  RETENTION_NOT_MODELED: {
+    template: "How long {source} keeps backups of {component} is not modeled.",
+    description: "The type does not say how long backups are kept.",
+  },
+  BACKUP_COPY_MISSING: {
+    template: "{source} keeps no copy of the backups of {component} outside its regions.",
+    description: "The backups are lost with the regions the component runs in.",
+  },
+  BACKUP_COPY_UNKNOWN: {
+    template: "Whether {source} keeps backups of {component} outside its regions is not known.",
+    description: "The regions of the component are not known.",
+  },
+  BACKUP_NOT_MODELED: {
+    template: "{type} does not model backups, and no backup plan covers {component}.",
+    description: "Nothing in the model says whether the component can be restored.",
+  },
   FAILOVER_SERVED: {
     template: "If {failure} fails, {forwarder} sends traffic to {targets}.",
     description: "A target the failure does not affect is left, and the failed ones are skipped.",
