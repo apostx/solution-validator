@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
-  "vocabulary": 8,
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
+  "vocabulary": 9,
   "requires": {
     "core": "^0.2.0"
   },
@@ -31,7 +31,10 @@
           "authorizes": true
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         }
       },
       "accepts": [
@@ -75,6 +78,11 @@
           "title": "Authorizer",
           "description": "The Cognito user pool whose tokens callers must present, or a Lambda authorizer function. Unset: callers need not authenticate. IAM authorization is not modeled.",
           "x-component-ref": true
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -85,6 +93,9 @@
           },
           "protocol_type": {
             "value": "HTTP"
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
@@ -113,7 +124,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         },
         "authenticator": {}
       },
@@ -185,6 +199,11 @@
             "required": ["resource", "access"]
           },
           "default": []
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in when it is not attached to subnets; attached, the VPC's region applies, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -195,6 +214,9 @@
           },
           "runtime": {
             "property": "runtime"
+          },
+          "region": {
+            "property": "region"
           }
         },
         "blocks": [
@@ -240,7 +262,13 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          },
+          "replicaRegions": {
+            "property": "replicaRegions"
+          }
         },
         "encryption": {
           "atRest": true,
@@ -274,10 +302,14 @@
         "attributes": {
           "name": {
             "id": true
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
-          "Set hash_key with its attribute block, and billing_mode or the read and write capacities."
+          "Set hash_key with its attribute block, and billing_mode or the read and write capacities.",
+          "Global table replicas become replica blocks with region_name, which are not exported."
         ],
         "blocks": [
           {
@@ -301,6 +333,20 @@
           "title": "KMS key",
           "description": "The customer-managed KMS key that encrypts the table. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
           "x-component-ref": true
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
+        },
+        "replicaRegions": {
+          "type": "array",
+          "title": "Replica regions",
+          "description": "Other regions that hold replicas of the table (a global table).",
+          "items": {
+            "type": "string"
+          },
+          "default": []
         }
       }
     },
@@ -326,7 +372,13 @@
           "publicActions": ["read"]
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          },
+          "replicas": {
+            "property": "replicateTo"
+          }
         },
         "encryption": {
           "atRest": true,
@@ -380,6 +432,21 @@
           "title": "KMS key",
           "description": "The customer-managed KMS key that encrypts the objects. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
           "x-component-ref": true
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
+        },
+        "replicateTo": {
+          "type": "array",
+          "title": "Replicate to",
+          "description": "Buckets that receive copies of new objects (replication), for example in another region.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
         }
       },
       "terraform": {
@@ -387,6 +454,9 @@
         "attributes": {
           "bucket": {
             "id": true
+          },
+          "region": {
+            "property": "region"
           }
         },
         "extra": [
@@ -434,7 +504,8 @@
         ],
         "notes": [
           "Public reads also need a bucket policy (aws_s3_bucket_policy), which is not exported.",
-          "Encryption with a KMS key (aws_s3_bucket_server_side_encryption_configuration) is not exported."
+          "Encryption with a KMS key (aws_s3_bucket_server_side_encryption_configuration) is not exported.",
+          "Replication (aws_s3_bucket_replication_configuration, with versioning and a role) is not exported."
         ]
       }
     },
@@ -456,7 +527,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         },
         "encryption": {
           "atRest": {
@@ -511,6 +585,11 @@
           "title": "KMS key",
           "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
           "x-component-ref": true
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -525,6 +604,9 @@
           "kms_master_key_id": {
             "reference": "kmsKey",
             "attribute": "id"
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
@@ -554,7 +636,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         },
         "encryption": {
           "atRest": {
@@ -619,6 +704,11 @@
           "title": "KMS key",
           "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
           "x-component-ref": true
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -630,6 +720,9 @@
           "kms_master_key_id": {
             "reference": "kmsKey",
             "attribute": "id"
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
@@ -660,7 +753,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         }
       },
       "accepts": [
@@ -699,6 +795,11 @@
             "required": ["target"]
           },
           "default": []
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -706,6 +807,9 @@
         "attributes": {
           "name": {
             "id": true
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
@@ -731,7 +835,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         },
         "encryption": {
           "atRest": {
@@ -780,6 +887,11 @@
           "title": "KMS key",
           "description": "The customer-managed KMS key that encrypts the records. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
           "x-component-ref": true
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -798,6 +910,9 @@
           "kms_key_id": {
             "reference": "kmsKey",
             "attribute": "arn"
+          },
+          "region": {
+            "property": "region"
           }
         },
         "blocks": [
@@ -848,7 +963,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         }
       },
       "accepts": [
@@ -918,6 +1036,11 @@
             "required": ["resource", "access"]
           },
           "default": []
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -925,6 +1048,9 @@
         "attributes": {
           "name": {
             "id": true
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
@@ -944,6 +1070,9 @@
           },
           "ipv6AddressSpace": {
             "property": "ipv6CidrBlock"
+          },
+          "region": {
+            "property": "region"
           }
         }
       },
@@ -960,6 +1089,11 @@
           "title": "IPv6 CIDR block",
           "description": "The VPC's IPv6 address range, for example 2600:1f18:1234:5600::/56. Optional: a VPC without one has no IPv6 addresses. Used by the detailed analysis level.",
           "pattern": "^[0-9a-fA-F:]+/[0-9]{1,3}$"
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region of the VPC and everything placed in it, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -970,8 +1104,14 @@
           },
           "ipv6_cidr_block": {
             "property": "ipv6CidrBlock"
+          },
+          "region": {
+            "property": "region"
           }
-        }
+        },
+        "notes": [
+          "Resources placed in a VPC whose region is not the provider's need the same region argument."
+        ]
       }
     },
     {
@@ -1645,7 +1785,8 @@
           "authorizes": true
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "global": true
         }
       },
       "accepts": [
@@ -1896,6 +2037,9 @@
         "redundancy": {
           "spread": {
             "property": "multiAz"
+          },
+          "replicaOf": {
+            "property": "replicaOf"
           }
         },
         "encryption": {
@@ -1947,6 +2091,12 @@
           "title": "KMS key",
           "description": "The customer-managed KMS key that encrypts the storage. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
           "x-component-ref": true
+        },
+        "replicaOf": {
+          "type": "string",
+          "title": "Read replica of",
+          "description": "The database this one is a read replica of, for example in another region. A replica must be promoted before it takes writes.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -1984,6 +2134,10 @@
           },
           "kms_key_id": {
             "reference": "kmsKey",
+            "attribute": "arn"
+          },
+          "replicate_source_db": {
+            "reference": "replicaOf",
             "attribute": "arn"
           }
         },
@@ -2506,7 +2660,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         }
       },
       "accepts": [
@@ -2523,6 +2680,11 @@
           "title": "Automatic rotation",
           "description": "Yearly rotation of the key material. Informational only.",
           "default": false
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -2533,6 +2695,9 @@
           },
           "enable_key_rotation": {
             "property": "rotation"
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
@@ -2564,7 +2729,10 @@
           }
         },
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         }
       },
       "accepts": [
@@ -2587,6 +2755,11 @@
           "title": "Automatic rotation",
           "description": "Rotation of the secret's value by a function. Informational only.",
           "default": false
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -2598,6 +2771,9 @@
           "kms_key_id": {
             "reference": "kmsKey",
             "attribute": "arn"
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [
@@ -2617,7 +2793,10 @@
         },
         "authenticator": {},
         "redundancy": {
-          "managed": true
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
         }
       },
       "accepts": [
@@ -2646,6 +2825,11 @@
           "title": "Multi-factor authentication",
           "enum": ["off", "optional", "on"],
           "default": "off"
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
         }
       },
       "terraform": {
@@ -2661,6 +2845,9 @@
               "optional": "OPTIONAL",
               "on": "ON"
             }
+          },
+          "region": {
+            "property": "region"
           }
         },
         "notes": [

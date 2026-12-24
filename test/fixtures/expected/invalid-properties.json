@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -364,7 +364,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "bucket",
@@ -378,7 +400,29 @@
                   },
                   "message": "The provider runs bucket across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "bucket",
+                      "property": "region"
+                    },
+                    "message": "bucket does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "bucket",
+                      "region": "not named"
+                    },
+                    "message": "bucket and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "fn",
@@ -392,7 +436,29 @@
                   },
                   "message": "The provider runs fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "fn",
+                      "property": "region"
+                    },
+                    "message": "fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fn",
+                      "region": "not named"
+                    },
+                    "message": "fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -404,11 +470,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -759,7 +825,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "bucket",
@@ -773,7 +861,29 @@
                   },
                   "message": "The provider runs bucket across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "bucket",
+                      "property": "region"
+                    },
+                    "message": "bucket does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "bucket",
+                      "region": "not named"
+                    },
+                    "message": "bucket and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "fn",
@@ -787,7 +897,29 @@
                   },
                   "message": "The provider runs fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "fn",
+                      "property": "region"
+                    },
+                    "message": "fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fn",
+                      "region": "not named"
+                    },
+                    "message": "fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -799,11 +931,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -1160,7 +1292,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "bucket",
@@ -1174,7 +1328,29 @@
                   },
                   "message": "The provider runs bucket across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "bucket",
+                      "property": "region"
+                    },
+                    "message": "bucket does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "bucket",
+                      "region": "not named"
+                    },
+                    "message": "bucket and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "fn",
@@ -1188,7 +1364,29 @@
                   },
                   "message": "The provider runs fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "fn",
+                      "property": "region"
+                    },
+                    "message": "fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fn",
+                      "region": "not named"
+                    },
+                    "message": "fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []

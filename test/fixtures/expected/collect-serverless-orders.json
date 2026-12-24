@@ -13,7 +13,8 @@
       "incoming": 1,
       "outgoing": 1,
       "exposure": "exposed",
-      "availability": "managed"
+      "availability": "managed",
+      "regionalAvailability": "single"
     },
     {
       "id": "orders-fn",
@@ -32,7 +33,8 @@
       "incoming": 1,
       "outgoing": 2,
       "exposure": "not-exposed",
-      "availability": "managed"
+      "availability": "managed",
+      "regionalAvailability": "single"
     },
     {
       "id": "orders-table",
@@ -48,7 +50,8 @@
       "incoming": 1,
       "outgoing": 0,
       "exposure": "not-exposed",
-      "availability": "managed"
+      "availability": "managed",
+      "regionalAvailability": "single"
     },
     {
       "id": "uploads",
@@ -64,7 +67,8 @@
       "incoming": 1,
       "outgoing": 0,
       "exposure": "not-exposed",
-      "availability": "managed"
+      "availability": "managed",
+      "regionalAvailability": "single"
     },
     {
       "id": "users",

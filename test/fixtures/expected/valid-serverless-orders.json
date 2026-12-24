@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -493,7 +493,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-fn",
@@ -507,7 +529,29 @@
                   },
                   "message": "The provider runs orders-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-fn",
+                      "property": "region"
+                    },
+                    "message": "orders-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-fn",
+                      "region": "not named"
+                    },
+                    "message": "orders-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-table",
@@ -521,7 +565,29 @@
                   },
                   "message": "The provider runs orders-table across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-table",
+                      "property": "region"
+                    },
+                    "message": "orders-table does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-table",
+                      "region": "not named"
+                    },
+                    "message": "orders-table and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "uploads",
@@ -535,7 +601,29 @@
                   },
                   "message": "The provider runs uploads across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "uploads",
+                      "property": "region"
+                    },
+                    "message": "uploads does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "uploads",
+                      "region": "not named"
+                    },
+                    "message": "uploads and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -547,11 +635,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -1031,7 +1119,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-fn",
@@ -1045,7 +1155,29 @@
                   },
                   "message": "The provider runs orders-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-fn",
+                      "property": "region"
+                    },
+                    "message": "orders-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-fn",
+                      "region": "not named"
+                    },
+                    "message": "orders-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-table",
@@ -1059,7 +1191,29 @@
                   },
                   "message": "The provider runs orders-table across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-table",
+                      "property": "region"
+                    },
+                    "message": "orders-table does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-table",
+                      "region": "not named"
+                    },
+                    "message": "orders-table and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "uploads",
@@ -1073,7 +1227,29 @@
                   },
                   "message": "The provider runs uploads across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "uploads",
+                      "property": "region"
+                    },
+                    "message": "uploads does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "uploads",
+                      "region": "not named"
+                    },
+                    "message": "uploads and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -1085,11 +1261,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -1575,7 +1751,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-fn",
@@ -1589,7 +1787,29 @@
                   },
                   "message": "The provider runs orders-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-fn",
+                      "property": "region"
+                    },
+                    "message": "orders-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-fn",
+                      "region": "not named"
+                    },
+                    "message": "orders-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-table",
@@ -1603,7 +1823,29 @@
                   },
                   "message": "The provider runs orders-table across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-table",
+                      "property": "region"
+                    },
+                    "message": "orders-table does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-table",
+                      "region": "not named"
+                    },
+                    "message": "orders-table and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "uploads",
@@ -1617,7 +1859,29 @@
                   },
                   "message": "The provider runs uploads across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "uploads",
+                      "property": "region"
+                    },
+                    "message": "uploads does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "uploads",
+                      "region": "not named"
+                    },
+                    "message": "uploads and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []

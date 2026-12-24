@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -173,7 +173,29 @@
                   },
                   "message": "The provider runs fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fn",
+                      "region": "not named"
+                    },
+                    "message": "fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -187,7 +209,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -199,11 +243,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -363,7 +407,29 @@
                   },
                   "message": "The provider runs fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fn",
+                      "region": "not named"
+                    },
+                    "message": "fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -377,7 +443,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -389,11 +477,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -590,7 +678,29 @@
                   },
                   "message": "The provider runs fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fn",
+                      "region": "not named"
+                    },
+                    "message": "fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -604,7 +714,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []

@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -1078,7 +1078,29 @@
                   },
                   "message": "public does not set availabilityZone."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "alb",
+                      "region": "not named"
+                    },
+                    "message": "alb and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "app",
@@ -1093,7 +1115,29 @@
                   },
                   "message": "private does not set availabilityZone."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "not named"
+                    },
+                    "message": "app and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "assets",
@@ -1107,7 +1151,29 @@
                   },
                   "message": "The provider runs assets across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "assets",
+                      "property": "region"
+                    },
+                    "message": "assets does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "assets",
+                      "region": "not named"
+                    },
+                    "message": "assets and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "cdn",
@@ -1121,7 +1187,20 @@
                   },
                   "message": "The provider runs cdn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "cdn"
+                    },
+                    "message": "The provider runs cdn in many regions."
+                  }
+                ]
+              }
             },
             {
               "component": "db",
@@ -1136,7 +1215,29 @@
                   },
                   "message": "db does not set multiAz."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "ddb-endpoint",
@@ -1150,7 +1251,29 @@
                   },
                   "message": "The provider runs ddb-endpoint across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "ddb-endpoint",
+                      "region": "not named"
+                    },
+                    "message": "ddb-endpoint and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -1164,7 +1287,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -1178,7 +1323,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reports",
@@ -1192,7 +1359,29 @@
                   },
                   "message": "The provider runs reports across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reports",
+                      "property": "region"
+                    },
+                    "message": "reports does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reports",
+                      "region": "not named"
+                    },
+                    "message": "reports and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "worker",
@@ -1206,7 +1395,29 @@
                   },
                   "message": "The provider runs worker across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "not named"
+                    },
+                    "message": "worker and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -1218,11 +1429,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -2287,7 +2498,29 @@
                   },
                   "message": "public does not set availabilityZone."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "alb",
+                      "region": "not named"
+                    },
+                    "message": "alb and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "app",
@@ -2302,7 +2535,29 @@
                   },
                   "message": "private does not set availabilityZone."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "not named"
+                    },
+                    "message": "app and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "assets",
@@ -2316,7 +2571,29 @@
                   },
                   "message": "The provider runs assets across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "assets",
+                      "property": "region"
+                    },
+                    "message": "assets does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "assets",
+                      "region": "not named"
+                    },
+                    "message": "assets and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "cdn",
@@ -2330,7 +2607,20 @@
                   },
                   "message": "The provider runs cdn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "cdn"
+                    },
+                    "message": "The provider runs cdn in many regions."
+                  }
+                ]
+              }
             },
             {
               "component": "db",
@@ -2354,7 +2644,29 @@
                   },
                   "message": "private does not set availabilityZone."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "ddb-endpoint",
@@ -2368,7 +2680,29 @@
                   },
                   "message": "The provider runs ddb-endpoint across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "ddb-endpoint",
+                      "region": "not named"
+                    },
+                    "message": "ddb-endpoint and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -2382,7 +2716,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -2396,7 +2752,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reports",
@@ -2410,7 +2788,29 @@
                   },
                   "message": "The provider runs reports across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reports",
+                      "property": "region"
+                    },
+                    "message": "reports does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reports",
+                      "region": "not named"
+                    },
+                    "message": "reports and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "worker",
@@ -2424,7 +2824,29 @@
                   },
                   "message": "The provider runs worker across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "not named"
+                    },
+                    "message": "worker and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -2436,11 +2858,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -3529,7 +3951,29 @@
                   },
                   "message": "public does not set availabilityZone."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "alb",
+                      "region": "not named"
+                    },
+                    "message": "alb and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "app",
@@ -3544,7 +3988,29 @@
                   },
                   "message": "private does not set availabilityZone."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "not named"
+                    },
+                    "message": "app and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "assets",
@@ -3558,7 +4024,29 @@
                   },
                   "message": "The provider runs assets across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "assets",
+                      "property": "region"
+                    },
+                    "message": "assets does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "assets",
+                      "region": "not named"
+                    },
+                    "message": "assets and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "cdn",
@@ -3572,7 +4060,20 @@
                   },
                   "message": "The provider runs cdn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "cdn"
+                    },
+                    "message": "The provider runs cdn in many regions."
+                  }
+                ]
+              }
             },
             {
               "component": "db",
@@ -3587,7 +4088,29 @@
                   },
                   "message": "db does not set multiAz."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "ddb-endpoint",
@@ -3601,7 +4124,29 @@
                   },
                   "message": "The provider runs ddb-endpoint across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "ddb-endpoint",
+                      "region": "not named"
+                    },
+                    "message": "ddb-endpoint and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -3615,7 +4160,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -3629,7 +4196,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reports",
@@ -3643,7 +4232,29 @@
                   },
                   "message": "The provider runs reports across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reports",
+                      "property": "region"
+                    },
+                    "message": "reports does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reports",
+                      "region": "not named"
+                    },
+                    "message": "reports and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "worker",
@@ -3657,7 +4268,29 @@
                   },
                   "message": "The provider runs worker across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "not named"
+                    },
+                    "message": "worker and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []

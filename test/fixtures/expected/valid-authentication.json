@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -755,7 +755,29 @@
                   },
                   "message": "The provider runs admin-api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "admin-api",
+                      "property": "region"
+                    },
+                    "message": "admin-api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "admin-api",
+                      "region": "not named"
+                    },
+                    "message": "admin-api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "admin-fn",
@@ -769,7 +791,29 @@
                   },
                   "message": "The provider runs admin-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "admin-fn",
+                      "property": "region"
+                    },
+                    "message": "admin-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "admin-fn",
+                      "region": "not named"
+                    },
+                    "message": "admin-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "api",
@@ -783,7 +827,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "customers",
@@ -797,7 +863,29 @@
                   },
                   "message": "The provider runs customers across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "customers",
+                      "property": "region"
+                    },
+                    "message": "customers does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "customers",
+                      "region": "not named"
+                    },
+                    "message": "customers and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -811,7 +899,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-fn",
@@ -825,7 +935,29 @@
                   },
                   "message": "The provider runs orders-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-fn",
+                      "property": "region"
+                    },
+                    "message": "orders-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-fn",
+                      "region": "not named"
+                    },
+                    "message": "orders-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "staff-check",
@@ -839,7 +971,29 @@
                   },
                   "message": "The provider runs staff-check across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "staff-check",
+                      "property": "region"
+                    },
+                    "message": "staff-check does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "staff-check",
+                      "region": "not named"
+                    },
+                    "message": "staff-check and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -851,11 +1005,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -1597,7 +1751,29 @@
                   },
                   "message": "The provider runs admin-api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "admin-api",
+                      "property": "region"
+                    },
+                    "message": "admin-api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "admin-api",
+                      "region": "not named"
+                    },
+                    "message": "admin-api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "admin-fn",
@@ -1611,7 +1787,29 @@
                   },
                   "message": "The provider runs admin-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "admin-fn",
+                      "property": "region"
+                    },
+                    "message": "admin-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "admin-fn",
+                      "region": "not named"
+                    },
+                    "message": "admin-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "api",
@@ -1625,7 +1823,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "customers",
@@ -1639,7 +1859,29 @@
                   },
                   "message": "The provider runs customers across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "customers",
+                      "property": "region"
+                    },
+                    "message": "customers does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "customers",
+                      "region": "not named"
+                    },
+                    "message": "customers and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -1653,7 +1895,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-fn",
@@ -1667,7 +1931,29 @@
                   },
                   "message": "The provider runs orders-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-fn",
+                      "property": "region"
+                    },
+                    "message": "orders-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-fn",
+                      "region": "not named"
+                    },
+                    "message": "orders-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "staff-check",
@@ -1681,7 +1967,29 @@
                   },
                   "message": "The provider runs staff-check across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "staff-check",
+                      "property": "region"
+                    },
+                    "message": "staff-check does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "staff-check",
+                      "region": "not named"
+                    },
+                    "message": "staff-check and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -1693,11 +2001,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -2445,7 +2753,29 @@
                   },
                   "message": "The provider runs admin-api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "admin-api",
+                      "property": "region"
+                    },
+                    "message": "admin-api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "admin-api",
+                      "region": "not named"
+                    },
+                    "message": "admin-api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "admin-fn",
@@ -2459,7 +2789,29 @@
                   },
                   "message": "The provider runs admin-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "admin-fn",
+                      "property": "region"
+                    },
+                    "message": "admin-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "admin-fn",
+                      "region": "not named"
+                    },
+                    "message": "admin-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "api",
@@ -2473,7 +2825,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "customers",
@@ -2487,7 +2861,29 @@
                   },
                   "message": "The provider runs customers across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "customers",
+                      "property": "region"
+                    },
+                    "message": "customers does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "customers",
+                      "region": "not named"
+                    },
+                    "message": "customers and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -2501,7 +2897,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders-fn",
@@ -2515,7 +2933,29 @@
                   },
                   "message": "The provider runs orders-fn across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders-fn",
+                      "property": "region"
+                    },
+                    "message": "orders-fn does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-fn",
+                      "region": "not named"
+                    },
+                    "message": "orders-fn and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "staff-check",
@@ -2529,7 +2969,29 @@
                   },
                   "message": "The provider runs staff-check across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "staff-check",
+                      "property": "region"
+                    },
+                    "message": "staff-check does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "staff-check",
+                      "region": "not named"
+                    },
+                    "message": "staff-check and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
