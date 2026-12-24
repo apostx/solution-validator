@@ -430,6 +430,16 @@ These details implement the decisions above. They are not product decisions; ope
 - **Fix:** the `aws` pack declared trait vocabulary 6 while 0.11.0 already used `encryption` (vocabulary 7). It now declares 8, and a test checks that the official packs declare the vocabulary of the traits and parameters they use.
 - **Not modeled:** tokens, scopes and groups, per-route authorizers, and sessions.
 
+### Implementation notes (Iteration 21)
+
+- **Regions** (#38, Q35): trait vocabulary 9 adds a second level of failure domains. Zones name their region (`zone.region`: an AWS VPC, an Azure virtual network, an on-premises site), and components that are not placed name theirs (`redundancy.region`). Gateways that are not placed are in the region of the zones they are attached to. `redundancy.global` marks services that run in many regions.
+- **Copies:** `redundancy.replicas`, `replicaOf` and `replicaRegions` name copies in other components or regions; copies go both ways, because the original keeps the copy's data too. Unset relations mean no copies, as with keys and authenticators. Copies must be of the same type.
+- **Facts:** every availability fact gets `regional` (`global`, `redundant`, `single`, `undecidable`). A network or component without a region counts as one unnamed region, so a solution without regions stays `single`, not `undecidable`; only places whose regions might be the same make it `undecidable`. There are no region-level findings: a single region is normal. `collect` adds `regionalAvailability` and `regions`.
+- **The `redundant` requirement** gets `level: "region"` and `together: true`; the latter also works at zone level (single instances in two zones).
+- **Packs:** `aws` 0.13.0 (VPC and service regions, CloudFront global, S3 replication, RDS cross-region read replicas, DynamoDB global tables), `azure` 0.3.0 (virtual network and service locations, Cosmos DB additional locations) and `onprem` 0.3.0 (network sites), all on vocabulary 9.
+- **Terraform:** AWS resources get `region` (AWS provider 6) where the model has one; resources placed in a VPC of another region need it too, which is a note. Azure uses `location` when set and `var.location` otherwise (the new `orVariable`).
+- **Not modeled:** whether copies are current, failover and promotion, recovery objectives (RPO, RTO), and backups, which are the next iteration's subject.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -476,3 +486,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q32 | Messaging and streams: core actions `send` and `receive`; actions may flow in reverse (`flow: "reverse"`), and requirement chains follow the data while intents keep the connection's direction; queues and streams are access-controlled endpoints, topics and event buses forwarders whose subscriptions or rules deliver. | Decided | Iteration 18 notes |
 | Q33 | Encryption at rest: trait `encryption` (`atRest`, optional customer-managed `key`); data encrypted with a customer-managed key also needs a grant on the key for the same action; a forwarder's route covers it, public access cannot use it; requirement `encrypted` with optional `customerManagedKey`. | Decided | Iteration 19 notes |
 | Q34 | Authenticated callers: `endpoint.authentication` names an `authenticator`; such endpoints are not exposure; requirement `authenticated`: reachable, and every chain passes an endpoint that requires a sign-in. Accounts are not modeled. | Decided | Iteration 20 notes |
+| Q35 | Regions: a second failure-domain level (`zone.region`, `redundancy.region`, `global`); copies in other regions (`replicas`, `replicaOf`, `replicaRegions`), both ways; `regional` facts; `redundant` with `level: "region"` and `together`. Recovery objectives are not computed. | Decided | Iteration 21 notes |

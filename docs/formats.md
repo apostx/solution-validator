@@ -102,7 +102,7 @@ This document describes the implemented JSON formats. The reasoning behind them 
 - **`properties`** use a subset of JSON Schema: `string` (with `enum`, `minLength`, `maxLength`, `pattern`), `number`, `integer`, `boolean`, arrays of those or of objects, and objects whose fields are scalars or arrays of scalars. Objects are closed. `default` documents the value the `pack-defaults` assumption policy uses. `"x-component-ref": true` marks a string as a component id; references are checked.
 - **`required`** lists properties every component of the type must set. Most properties are optional: a missing property limits what can be decided but does not make the model invalid.
 
-### Trait parameters (vocabulary 8)
+### Trait parameters (vocabulary 9)
 
 | Trait | Parameters |
 |---|---|
@@ -110,16 +110,16 @@ This document describes the implemented JSON formats. The reasoning behind them 
 | `forwarder` | `routes`: binding to the routes array; `targetField` (default `target`); `authorizes`: a route also authorizes the forwarder on its target |
 | `principal` | `grants`: binding to the grants array; `resourceField` (default `resource`); `accessField` (default `access`) |
 | `access-controlled` | `levels`: access level → actions it allows; `public`: anonymous access (bindable boolean); `publicActions`: actions allowed when public |
-| `zone` | `addressSpace` (bindable string, detailed level); `failureDomain` (bindable string): the failure domain the zone is in, such as an availability zone; `directInternet` (bindable boolean): the provider routes internet traffic to and from public endpoints in the zone without gateway components, see below; `ipv6AddressSpace` (bindable string, detailed level) |
+| `zone` | `addressSpace` (bindable string, detailed level); `failureDomain` (bindable string): the failure domain the zone is in, such as an availability zone; `directInternet` (bindable boolean): the provider routes internet traffic to and from public endpoints in the zone without gateway components, see below; `ipv6AddressSpace` (bindable string, detailed level); `region` (bindable string): the region of the zone, the failure domain one level up (a VPC, a virtual network, an on-premises site); a zone without one is in the region of the zone it is placed in |
 | `gateway` | `direction`: `both` or `outbound-only` (bindable); `connects`: binding to the zones it is attached to (without it, the gateway belongs to the network of the zone it is placed in); `services`: binding to the provider services it reaches privately; `implicit`: the zones it connects use it for internet traffic without a route; `families`: the address families it carries, `[4]`, `[6]` or both (default) |
 | `router` | `routes`: binding to routes `{ destination, gateway }`, where the destination is `internet`, an IPv4 range, or the id of a service; `zones`: binding to the zones it serves |
 | `traffic-filter` | `stateful`; `attachTo`: `component`, `zone` and/or `self`; `rules`: binding to the rules (below); `baseRules`: rules of the type itself, checked after the component's rules (their peers are keywords or address ranges); `targets`: binding to what it is attached to; `default`: `{ inbound, outbound }` of `allow` or `deny` (default: deny) |
 | `group` | `members`: binding to component references; `size` (bindable integer, informational) |
-| `redundancy` | `managed` (bindable boolean): `true`, the provider spreads the component across failure domains; `false`, it runs in one; `spread` (bindable boolean, default `true`): `false` means one instance runs in only one of the zones it is placed in; `domains`: binding to the component's own list of failure domains, used instead of its zones' |
+| `redundancy` | `managed` (bindable boolean): `true`, the provider spreads the component across failure domains; `false`, it runs in one; `spread` (bindable boolean, default `true`): `false` means one instance runs in only one of the zones it is placed in; `domains`: binding to the component's own list of failure domains, used instead of its zones'; `region` (bindable string): the region of a component that is not placed; `global` (bindable boolean): the provider runs it in many regions; `replicas`: binding to the ids of components that hold copies; `replicaOf`: binding to the id of the component it is a copy of; `replicaRegions`: binding to regions that hold copies. Copies must be of the same type (`NETWORK_REFERENCE_INVALID`); unset relations mean no copies |
 | `encryption` | `atRest` (bindable boolean): data at rest is encrypted; `key`: binding to the id of a customer-managed key. Unset key: a key the provider manages, which needs no grant of its own. The key must be `access-controlled` for some of the actions the component controls; otherwise `NETWORK_REFERENCE_INVALID`. |
 | `authenticator` | No parameters. The component can authenticate the callers of other endpoints, such as a user pool or an authorizer function. |
 
-Vocabulary 2 added `endpoint.via`, `router.zones` and `traffic-filter.targets`, removed `group.zones` (placement says where a group runs), and gave the network traits their behavior. Vocabulary 3 added `gateway.services`. Vocabulary 4 added `zone.failureDomain` and the `redundancy` trait for the [availability analysis](#availability). Vocabulary 5 added `zone.directInternet`, `gateway.implicit`, `traffic-filter.baseRules`, the `network` rule peer, a bindable `redundancy.managed` and `redundancy.domains`, for networks such as Azure's, where public IP addresses, subnet associations and per-resource availability zones decide what zones and routes decide elsewhere. Vocabulary 6 added `zone.ipv6AddressSpace` and `gateway.families` for IPv6 at the [detailed level](#detailed-level). Vocabulary 7 added the `encryption` trait. Vocabulary 8 added `endpoint.authentication` and the `authenticator` trait. Packs declare the version they need, for example `"vocabulary": 8`.
+Vocabulary 2 added `endpoint.via`, `router.zones` and `traffic-filter.targets`, removed `group.zones` (placement says where a group runs), and gave the network traits their behavior. Vocabulary 3 added `gateway.services`. Vocabulary 4 added `zone.failureDomain` and the `redundancy` trait for the [availability analysis](#availability). Vocabulary 5 added `zone.directInternet`, `gateway.implicit`, `traffic-filter.baseRules`, the `network` rule peer, a bindable `redundancy.managed` and `redundancy.domains`, for networks such as Azure's, where public IP addresses, subnet associations and per-resource availability zones decide what zones and routes decide elsewhere. Vocabulary 6 added `zone.ipv6AddressSpace` and `gateway.families` for IPv6 at the [detailed level](#detailed-level). Vocabulary 7 added the `encryption` trait. Vocabulary 8 added `endpoint.authentication` and the `authenticator` trait. Vocabulary 9 added `zone.region` and `redundancy.region`, `global`, `replicas`, `replicaOf` and `replicaRegions`. Packs declare the version they need, for example `"vocabulary": 9`.
 
 **Traffic filter rules** are objects, checked in order; the first rule that matches the traffic's direction, peer and ports decides, and the `default` policy decides when none matches:
 
@@ -257,6 +257,21 @@ It lists a fact for every running component: one with an `endpoint`, a `gateway`
 { "component": "app", "availability": "redundant", "domains": ["eu-west-1a", "eu-west-1b"], "evidence": [ … ] }
 ```
 
+**Regions.** Each fact also has `regional`: how the component survives the loss of a region, the failure domain above.
+
+| `regional.availability` | Meaning |
+|---|---|
+| `global` | `redundancy.global` says the provider runs it in many regions (a content delivery network). |
+| `redundant` | It runs, or keeps copies, in two or more named regions. Its regions are those of the zones it (or its group's members) is placed in, of the zones a gateway is attached to, or its own `redundancy.region` when it is not placed. Copies are the components its `replicas` name, the one its `replicaOf` names, the components that name it in theirs (copies go both ways), and its `replicaRegions`. |
+| `single` | It and its copies are in one region. A network or component without a region counts as one unnamed region. |
+| `undecidable` | Two or more of its places have regions that are not all known, so they may be the same (`REGION_UNKNOWN`). |
+
+```json
+{ "component": "db", "availability": "redundant", "domains": ["eu-central-1a", "eu-central-1b"], "regional": { "availability": "redundant", "regions": ["eu-central-1", "us-east-1"], "evidence": [ … ] }, "evidence": [ … ] }
+```
+
+A copy in another region says that the data exists there, not that it is current or that failover is automatic: a read replica must be promoted before it takes writes. Region-level findings are not reported; tasks ask for them with `redundant`.
+
 Findings (warnings):
 
 - `AVAILABILITY_SINGLE_POINT`: a `single` component that intents with a `pass` verdict depend on: their ends, and the gateways the access check routed them through.
@@ -294,6 +309,8 @@ The analysis states what the model supports and nothing more: it does not model 
 | `authenticated` | A matching target can be reached from a matching source (with `action` on the last intent), and every chain of intents that does passes an endpoint whose callers must authenticate (`PATH_AUTHENTICATED`). It fails when a chain of passing intents gets there without one (`PATH_UNAUTHENTICATED`, with that chain) or nothing gets there, and is `undecidable` when a chain without authentication might work. A hop is authenticated when it calls such an endpoint; receiving from a queue is not. Who holds an account is not modeled: signed-in callers are assumed to exist. |
 | `uses` | At least `min` and at most `max` components match `select`. `min` defaults to 1, or to 0 when `max` is given; `max: 0` forbids the components ("do not use EC2 instances"). `parseTask` rejects a `min` above `max` (`TASK_USES_RANGE_INVALID`). |
 | `redundant` | Every component that matches `select` is `managed` or `redundant` in the `availability` report. It fails when nothing matches or one is `single`, and is `undecidable` when one is `undecidable` or the result has no `availability` report. |
+| `redundant` with `level: "region"` | The same for regions: every match is `global` or `redundant` in `regional`. |
+| `redundant` with `together: true` | The matches survive together, at either level: one of them survives on its own, or together they span two or more failure domains (`REDUNDANT_TOGETHER`), as two single instances in different zones, or a standby stack in another region. Unknown domains make it `undecidable`. |
 | `encrypted` | Every component that matches `select` encrypts its data at rest, as its type's `encryption` trait says; with `customerManagedKey: true`, also with a customer-managed key (`CUSTOMER_KEY_MISSING`). It fails when nothing matches or one is not encrypted, and is `undecidable` when a setting is unset under `strict` or a type has no `encryption` trait (`ENCRYPTION_NOT_MODELED`). |
 | `meta` | Returned unchanged with each result, so consumers can weight requirements. |
 
@@ -327,7 +344,7 @@ The export is a starting point, not a deployable configuration. It does not gues
 | `{ "value": … }` | A fixed value. |
 | `{ "id": true }` | The component id. |
 | `{ "variable": "ami" }` | An input variable of the pack. |
-| `{ "property": "cidrBlock" }` | A property, or a field of the current item in a block. `map` replaces values (`"internet": "0.0.0.0/0"`), `default` applies when unset, `family` keeps address ranges of one family, `ranges` keeps address ranges and mapped values, `list` makes a list and `first` takes the first element. Unset values leave the argument out. |
+| `{ "property": "cidrBlock" }` | A property, or a field of the current item in a block. `map` replaces values (`"internet": "0.0.0.0/0"`), `default` applies when unset, `orVariable` names a declared input variable used when unset, `family` keeps address ranges of one family, `ranges` keeps address ranges and mapped values, `list` makes a list and `first` takes the first element. Unset values leave the argument out. |
 | `{ "reference": "placement", "attribute": "id" }` | An expression that refers to the resource of another component: the ids in a property or item field, `placement`, or `item` (the current id of an extra resource's `each`). `network` refers to the outermost zone instead, `types` keeps references to those types, `list` makes a list. |
 | `{ "referencedBy": { "type": "aws.security-group", "property": "attachedTo" }, "attribute": "id" }` | References to the components of a type whose property lists this component. |
 | `{ "self": "id" }` | An attribute of the component's own main resource, for extra resources. |

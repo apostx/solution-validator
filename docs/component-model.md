@@ -52,7 +52,7 @@ const parsed = parseSolution(json, registry);
 
 | Trait | What the engine evaluates | Key parameters / properties |
 |---|---|---|
-| `zone` | A network area that contains components. Members can reach each other at the routing level, subject to filters. | parent zone (through placement); address space (detailed level); failure domain; direct internet access for public endpoints |
+| `zone` | A network area that contains components. Members can reach each other at the routing level, subject to filters. | parent zone (through placement); address space (detailed level); failure domain; direct internet access for public endpoints; region |
 | `gateway` | Connects a zone to another zone or to an external network. | direction: `both` or `outbound-only`; what it connects; services it reaches privately; whether the zones it connects use it without a route |
 | `router` | Decides which gateway traffic leaving a zone uses. | routes: destination → gateway; the zones it serves |
 | `traffic-filter` | Allows or denies traffic by source, destination and port. | stateful or stateless; attaches to `component`, `zone` or `self` (traffic passing through it); what it is attached to; rules; base rules of the type; default policy |
@@ -61,7 +61,7 @@ const parsed = parseSolution(json, registry);
 | `principal` | Has an identity that can be granted access. | grants: resource + access level |
 | `access-controlled` | Requires a grant, a resource policy or a public setting before others can use it. | public access; logical resource policy |
 | `group` | A set of equivalent instances. | members or size; zones spanned |
-| `redundancy` | Whether a component survives the loss of one failure domain on its own. | managed by the provider (fixed or a setting); one instance or spread over its placements; its own failure domains |
+| `redundancy` | Whether a component survives the loss of one failure domain on its own. | managed by the provider (fixed or a setting); one instance or spread over its placements; its own failure domains; its region, global services, and copies in other regions |
 | `encryption` | How a component encrypts its data at rest. | encrypted at rest (fixed or a setting); the customer-managed key, whose grants the data's users also need |
 | `authenticator` | Can authenticate the callers of other components' endpoints. | none |
 
@@ -153,6 +153,8 @@ The table below checks whether the proposed vocabulary covers the components the
 | Workload identity | IAM role | Managed identity | Service account | grants on `principal` |
 | Failure domain | Availability zone (on a subnet) | Availability zone (on a resource) | Rack, room or site (on a resource) | `zone` (`failureDomain`); Azure and on-premises: `redundancy` (`domains`) |
 | Provider-managed redundancy | S3, DynamoDB, Lambda | Zone-redundant Blob Storage, Cosmos DB, Functions, API Management | — | `redundancy` (`managed`, a setting in Azure) |
+| Region | Region (on a VPC or a service) | Location (on a virtual network or a service) | Site (on a network) | `zone` (`region`); unplaced services: `redundancy` (`region`) |
+| Cross-region copy | S3 replication, RDS cross-region read replica, DynamoDB global table, CloudFront (global) | Cosmos DB additional locations | Second site | `redundancy` (`replicas`, `replicaOf`, `replicaRegions`, `global`) |
 
 Every row maps onto the traits. No row needs provider-specific engine code.
 
