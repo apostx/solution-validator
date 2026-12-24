@@ -279,3 +279,107 @@ describe("reachable with a port", () => {
     );
   });
 });
+
+describe("uses with a maximum", () => {
+  const task = (requirement: Record<string, unknown>) =>
+    parseTask(
+      {
+        schemaVersion: 1,
+        id: "t",
+        packs: ["core", "aws"],
+        requirements: [{ id: "r", type: "uses", ...requirement }],
+      },
+      officialRegistry,
+    );
+  const run = (requirement: Record<string, unknown>) => {
+    const parsed = task(requirement);
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.findings));
+    return check(ordersSolution, parsed.task).requirements[0];
+  };
+
+  it("forbids components with max 0", () => {
+    // Issue #30: "do not use ..." requirements.
+    expect(run({ select: { type: "aws.ec2" }, max: 0 })?.verdict).toBe("pass");
+    const lambda = run({ select: { type: "aws.lambda" }, max: 0 });
+    expect(lambda?.verdict).toBe("fail");
+    expect(lambda?.evidence.map((e) => e.message)).toEqual([
+      "1 component(s) match type aws.lambda; at most 0 allowed. Matching: orders-fn.",
+    ]);
+  });
+
+  it("checks a range", () => {
+    expect(run({ select: { category: "data-store" }, min: 1, max: 2 })?.verdict).toBe("pass");
+    expect(run({ select: { category: "data-store" }, min: 1, max: 1 })?.verdict).toBe("fail");
+    expect(run({ select: { category: "data-store" }, min: 3 })?.verdict).toBe("fail");
+  });
+
+  it("rejects a minimum above the maximum", () => {
+    const parsed = task({ select: { type: "aws.lambda" }, min: 2, max: 1 });
+    expect(parsed.ok).toBe(false);
+    expect(parsed.findings.map((f) => f.code)).toEqual(["TASK_USES_RANGE_INVALID"]);
+  });
+});
+
+describe("reachable via", () => {
+  const run = (via: Record<string, unknown>[]) => {
+    const parsed = parseTask(
+      {
+        schemaVersion: 1,
+        id: "t",
+        packs: ["core", "aws"],
+        provided: [{ id: "users", type: "core.internet" }],
+        requirements: [
+          {
+            id: "r",
+            type: "reachable",
+            from: { id: "users" },
+            to: { category: "data-store" },
+            action: "write",
+            via,
+          },
+        ],
+      },
+      officialRegistry,
+    );
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.findings));
+    const result = check(ordersSolution, parsed.task).requirements[0];
+    return { verdict: result?.verdict, codes: result?.evidence.map((e) => e.code) };
+  };
+
+  it("passes when the chain goes through the named components in order", () => {
+    // Issue #31: users → api → orders-fn → orders-table.
+    expect(run([{ type: "aws.lambda" }])).toEqual({ verdict: "pass", codes: ["PATH_FOUND"] });
+    expect(run([{ category: "edge" }, { category: "compute" }]).verdict).toBe("pass");
+  });
+
+  it("fails, and says so, when the only chain bypasses them", () => {
+    expect(run([{ type: "aws.cloudfront" }])).toEqual({
+      verdict: "fail",
+      codes: ["PATH_BYPASSES_VIA"],
+    });
+    expect(run([{ category: "compute" }, { category: "edge" }]).verdict).toBe("fail");
+  });
+
+  it("checks via selectors when the task is parsed", () => {
+    const parsed = parseTask(
+      {
+        schemaVersion: 1,
+        id: "t",
+        packs: ["core", "aws"],
+        provided: [{ id: "users", type: "core.internet" }],
+        requirements: [
+          {
+            id: "r",
+            type: "reachable",
+            from: { id: "users" },
+            to: { category: "data-store" },
+            via: [{ type: "aws.queue" }],
+          },
+        ],
+      },
+      officialRegistry,
+    );
+    expect(parsed.ok).toBe(false);
+    expect(parsed.findings.map((f) => f.code)).toEqual(["TASK_REFERENCE_UNKNOWN"]);
+  });
+});

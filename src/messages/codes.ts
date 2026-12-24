@@ -414,6 +414,12 @@ export const FINDING_CODES = {
     description:
       "Requirements select by id only components the task provides, because the solver chooses every other id.",
   },
+  TASK_USES_RANGE_INVALID: {
+    severity: "error",
+    source: "requirements",
+    template: "Requirement {requirement} asks for at least {min} and at most {max} components.",
+    description: "A `uses` requirement's `min` must not be greater than its `max`.",
+  },
   TASK_ROLE_UNKNOWN: {
     severity: "error",
     source: "requirements",
@@ -844,6 +850,11 @@ export const EVIDENCE_CODES = {
     template: "A chain exists, {path}, but these intents are undecidable: {intents}.",
     description: "The only chains include intents whose verdict is undecidable.",
   },
+  PATH_BYPASSES_VIA: {
+    template: "Reachable, but not through {via}: {path}.",
+    description:
+      "A chain of passing intents leads to a target, but not through the components the requirement names in `via`.",
+  },
   PATH_MISSING: {
     template: "No chain of intents leads from {from} to {to}{purpose}.",
     description: "No chain of passing or undecidable intents connects a source to a target.",
@@ -869,6 +880,12 @@ export const EVIDENCE_CODES = {
   USES_COUNT: {
     template: "{count} component(s) match {selector}; at least {min} required.",
     description: "How many components match the selector.",
+  },
+  USES_MAX: {
+    template:
+      "{count} component(s) match {selector}; at most {max} allowed. Matching: {components}.",
+    description:
+      "How many components match the selector of a `uses` requirement with a maximum, and which.",
   },
 } as const satisfies Record<string, EvidenceCodeDefinition>;
 

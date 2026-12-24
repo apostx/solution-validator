@@ -47,8 +47,9 @@ export interface RequirementResult {
   verdict: Verdict;
   evidence: Evidence[];
   /**
-   * For `reachable` requirements with a chain of intents (`pass` or `undecidable`): the chain
-   * in order, so consumers can show it with their own labels or link it to a diagram.
+   * For `reachable` requirements with a chain of intents (`pass` or `undecidable`, or a chain
+   * that bypasses `via`): the chain in order, so consumers can show it with their own labels or
+   * link it to a diagram.
    */
   chain?: ChainStep[];
   /** The requirement's `meta`, unchanged, so consumers can weight requirements. */
@@ -280,30 +281,62 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     return samePurposePort(model, requirement.port, port) ? "yes" : "no";
   };
 
+  // The components the chain must pass through, in order: one set of matching ids per selector.
+  const via = (requirement.via ?? []).map(
+    (selector) => new Set(selectComponents(model, selector).map((component) => component.id)),
+  );
+
   // Breadth-first search for a chain of intents, first through passing intents only, then also
-  // through undecidable ones and last intents whose port is not known.
+  // through undecidable ones and last intents whose port is not known. A state is a component
+  // and how many of the `via` selectors the chain has passed so far; the target only counts as
+  // reached once all of them are.
   const search = (
     allowed: readonly Verdict[],
     ends: readonly ("yes" | "unknown")[],
+    useVia = true,
   ): Intent[] | undefined => {
-    const previous = new Map<string, Intent | null>(sources.map((source) => [source.id, null]));
-    const queue = sources.map((source) => source.id);
+    const need = useVia ? via.length : 0;
+    const key = (node: string, passed: number) => `${passed}\u0000${node}`;
+    const previous = new Map<string, { intent: Intent; from: string } | null>();
+    const queue: { node: string; passed: number }[] = [];
+    for (const source of sources) {
+      previous.set(key(source.id, 0), null);
+      queue.push({ node: source.id, passed: 0 });
+    }
+    const trace = (state: string): Intent[] => {
+      const found: Intent[] = [];
+      let step = previous.get(state);
+      while (step) {
+        found.unshift(step.intent);
+        step = previous.get(step.from);
+      }
+      return found;
+    };
     while (queue.length > 0) {
-      const current = queue.shift() as string;
+      const current = queue.shift() as { node: string; passed: number };
+      const currentKey = key(current.node, current.passed);
       for (const intent of intents) {
-        if (intent.from !== current) continue;
+        if (intent.from !== current.node) continue;
         const verdict = intentVerdicts.get(intent.id);
         if (!verdict || !allowed.includes(verdict)) continue;
         const hop = lastHop(intent);
-        if (hop !== "no" && ends.includes(hop)) return [...chain(previous, current), intent];
-        if (!previous.has(intent.to)) {
-          previous.set(intent.to, intent);
-          queue.push(intent.to);
+        if (hop !== "no" && ends.includes(hop) && current.passed === need) {
+          return [...trace(currentKey), intent];
+        }
+        const passed =
+          current.passed < need && via[current.passed]?.has(intent.to)
+            ? current.passed + 1
+            : current.passed;
+        const nextKey = key(intent.to, passed);
+        if (!previous.has(nextKey)) {
+          previous.set(nextKey, { intent, from: currentKey });
+          queue.push({ node: intent.to, passed });
         }
       }
     }
     return undefined;
   };
+  const viaText = (requirement.via ?? []).map(describeSelector).join(", then ");
 
   const steps = (found: readonly Intent[]): ChainStep[] =>
     found.map((intent) => ({
@@ -352,26 +385,28 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       chain: steps(possible),
     };
   }
+  const bypass = via.length > 0 ? search(["pass"], ["yes"], false) : undefined;
+  if (bypass) {
+    return {
+      verdict: "fail",
+      evidence: [
+        createEvidence("PATH_BYPASSES_VIA", { path: describeChain(bypass), via: viaText }),
+      ],
+      chain: steps(bypass),
+    };
+  }
   return {
     verdict: "fail",
     evidence: [
       createEvidence("PATH_MISSING", {
         from: describeSelector(requirement.from),
         to: describeSelector(requirement.to),
-        purpose: describePurpose(requirement.action, requirement.port),
+        purpose: `${describePurpose(requirement.action, requirement.port)}${
+          viaText ? ` through ${viaText}` : ""
+        }`,
       }),
     ],
   };
-}
-
-function chain(previous: Map<string, Intent | null>, end: string): Intent[] {
-  const intents: Intent[] = [];
-  let current = previous.get(end);
-  while (current) {
-    intents.unshift(current);
-    current = previous.get(current.from);
-  }
-  return intents;
 }
 
 function describeChain(intents: readonly Intent[]): string {
@@ -496,17 +531,25 @@ function checkNotReachable(
 
 function checkUses(context: RequirementContext, requirement: UsesRequirement): Outcome {
   const matches = selectComponents(context.model, requirement.select);
-  const min = requirement.min ?? 1;
-  return {
-    verdict: matches.length >= min ? "pass" : "fail",
-    evidence: [
-      createEvidence("USES_COUNT", {
-        count: matches.length,
-        selector: describeSelector(requirement.select),
-        min,
+  const { max } = requirement;
+  const min = requirement.min ?? (max === undefined ? 1 : 0);
+  const count = matches.length;
+  const selector = describeSelector(requirement.select);
+  const evidence: Evidence[] = [];
+  if (max === undefined || min > 0)
+    evidence.push(createEvidence("USES_COUNT", { count, selector, min }));
+  if (max !== undefined) {
+    evidence.push(
+      createEvidence("USES_MAX", {
+        count,
+        selector,
+        max,
+        components: matches.map((component) => component.id).join(", ") || "none",
       }),
-    ],
-  };
+    );
+  }
+  const within = count >= min && (max === undefined || count <= max);
+  return { verdict: within ? "pass" : "fail", evidence };
 }
 
 function checkRedundant(context: RequirementContext, requirement: RedundantRequirement): Outcome {
