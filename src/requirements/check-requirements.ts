@@ -713,9 +713,12 @@ function checkNotReachable(
               ])
             : [undefined];
       // Direct access on any one port is access, so each port is tried on its own.
-      const ports: (string | number | undefined)[] = toType.traits.endpoint
-        ? endpointPorts(context.access, toType)
-        : [undefined];
+      const ports: (string | number | undefined)[] =
+        requirement.port !== undefined
+          ? [requirement.port]
+          : toType.traits.endpoint
+            ? endpointPorts(context.access, toType)
+            : [undefined];
       for (const action of actions) {
         pairs += 1;
         let accessibleOn: (string | number)[] | undefined;

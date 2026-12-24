@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
-  "vocabulary": 11,
+  "vocabulary": 12,
   "requires": {
     "core": "^0.2.4"
   },
@@ -1101,7 +1101,7 @@
     {
       "id": "aws.vpc",
       "label": "VPC",
-      "description": "A private network. Components placed in its subnets reach each other through local routes, subject to security groups and network ACLs.",
+      "description": "A private network. Components placed in its subnets reach each other through local routes, subject to security groups and network ACLs. A component without a security group of its own is in the VPC's default security group, which allows inbound traffic only from the other members of the default group and all outbound traffic.",
       "category": "network",
       "traits": {
         "zone": {
@@ -1113,6 +1113,13 @@
           },
           "region": {
             "property": "region"
+          },
+          "defaultFilter": {
+            "type": "aws.security-group",
+            "rules": [
+              { "direction": "inbound", "peer": "members" },
+              { "direction": "outbound", "peer": "any" }
+            ]
           }
         }
       },
@@ -1216,14 +1223,15 @@
     {
       "id": "aws.internet-gateway",
       "label": "Internet gateway",
-      "description": "Connects a VPC to the internet in both directions. A subnet whose route table sends internet traffic here is a public subnet.",
+      "description": "Connects a VPC to the internet in both directions. A subnet whose route table sends internet traffic here is a public subnet. It does not translate private addresses: over IPv4 only components with a public endpoint (a public IP address) open connections through it; others need a NAT gateway.",
       "category": "network",
       "traits": {
         "gateway": {
           "direction": "both",
           "connects": {
             "property": "attachedTo"
-          }
+          },
+          "translates": false
         },
         "redundancy": {
           "managed": true

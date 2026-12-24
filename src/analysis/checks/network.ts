@@ -1,6 +1,6 @@
 import type { ComponentType } from "../../core/registry";
 import type { Component } from "../../core/solution-schema";
-import type { Traits } from "../../core/traits";
+import type { BaseRule, Traits } from "../../core/traits";
 import { compareStrings } from "../../util/compare";
 import {
   type AddressFamily,
@@ -90,9 +90,13 @@ export type Resolved<T> =
   | { known: false; step: Step };
 
 interface FilterInfo {
+  /** The filter, or for a zone's default filter the zone that declares it. */
   component: Component;
+  /** The filter's type. */
   type: ComponentType;
   params: NonNullable<Traits["traffic-filter"]>;
+  /** A zone's default filter: its rules, and why it applies. */
+  fallback?: { rules: readonly BaseRule[]; reason: Evidence };
 }
 
 export class Network {
@@ -363,6 +367,65 @@ export class Network {
     return { known: true, value: found, evidence };
   }
 
+  /**
+   * The default filter of the nearest zone of the party that declares one, if no filter of that
+   * type is attached to the party itself.
+   */
+  #defaultFilter(party: Party): Resolved<FilterInfo | undefined> {
+    const none = { known: true as const, value: undefined, evidence: [] };
+    if (!party.component || party.position === undefined) return none;
+    for (const id of this.chain(party.position)) {
+      const zone = this.#component(id);
+      const declared = zone && this.#type(zone)?.traits.zone?.defaultFilter;
+      if (!zone || !declared) continue;
+      const type = this.#context.model.registry.getType(declared.type);
+      const params = type?.traits["traffic-filter"];
+      if (!type || !params) return none;
+      const attached = this.#attached(party.ids, "component");
+      if (!attached.known) return attached;
+      if (attached.value.some((filter) => filter.type.id === type.id)) return none;
+      const reason = createEvidence("DEFAULT_FILTER_APPLIES", {
+        component: party.component.id,
+        type: type.id,
+        zone: zone.id,
+      });
+      return {
+        known: true,
+        value: { component: zone, type, params, fallback: { rules: declared.rules, reason } },
+        evidence: attached.evidence,
+      };
+    }
+    return none;
+  }
+
+  /** The filters on a party's own component: those attached to it, or its zone's default. */
+  #componentFilters(party: Party): Resolved<FilterInfo[]> {
+    const attached = this.#attached(party.ids, "component");
+    if (!attached.known) return attached;
+    const fallback = this.#defaultFilter(party);
+    if (!fallback.known) return fallback;
+    if (!fallback.value) return attached;
+    return {
+      known: true,
+      value: [...attached.value, fallback.value],
+      evidence: [...attached.evidence, ...fallback.evidence],
+    };
+  }
+
+  /**
+   * Whether a filter applies to the party: for a zone's default filter, whether the party gets
+   * the same default; otherwise whether the filter is attached to the party, directly or through
+   * one of its zones.
+   */
+  #appliesTo(filter: FilterInfo, party: Party): Resolved<boolean> {
+    if (!filter.fallback) return this.#protects(filter, party);
+    const other = this.#defaultFilter(party);
+    if (!other.known) return other;
+    const same =
+      other.value?.component.id === filter.component.id && other.value.type.id === filter.type.id;
+    return { known: true, value: same, evidence: [] };
+  }
+
   /** Whether a filter is attached to the party, directly or through one of its zones. */
   #protects(filter: FilterInfo, party: Party): Resolved<boolean> {
     const targets = this.#references(filter.component, filter.type, filter.params.targets);
@@ -373,11 +436,17 @@ export class Network {
   }
 
   /**
-   * Whether a rule's peer names the party. `internet` means outside the filter's network, and
-   * `network` inside it.
+   * Whether a rule's peer names the party. `internet` means outside the filter's network,
+   * `network` inside it, and `members` the components the filter applies to.
    */
-  #peerMatches(peer: string, party: Party, network: string | undefined): Resolved<boolean> {
+  #peerMatches(
+    owner: FilterInfo,
+    peer: string,
+    party: Party,
+    network: string | undefined,
+  ): Resolved<boolean> {
     if (peer === "any") return { known: true, value: true, evidence: [] };
+    if (peer === "members") return this.#appliesTo(owner, party);
     const cidr = parseCidr(peer);
     if (cidr) return this.#cidrMatches(cidr, party);
     if (peer === "internet" || peer === "network") {
@@ -443,7 +512,7 @@ export class Network {
   /**
    * Evaluates a filter for traffic in one direction with a peer. The component's rules are
    * checked in order, then the type's base rules; the first match decides. Without a match, the
-   * filter's default policy applies.
+   * filter's default policy applies. A zone's default filter has only the zone's rules.
    */
   evaluate(
     filter: FilterInfo,
@@ -453,6 +522,12 @@ export class Network {
     network: string | undefined,
   ): Step {
     const peerName = peer.component?.id ?? "the internet";
+    if (filter.fallback) {
+      const { rules, reason } = filter.fallback;
+      const decided = this.#firstMatch(filter, rules, false, direction, peer, ports, network);
+      if (decided) return { ...decided, evidence: [reason, ...decided.evidence] };
+      return this.#default(filter, direction, peerName, [reason]);
+    }
     let evidence: Evidence[] = [];
     if (filter.params.rules !== undefined) {
       const rules = this.#resolve(filter.component, filter.type, filter.params.rules);
@@ -486,7 +561,7 @@ export class Network {
       if (!isObject(rule) || rule.direction !== direction || typeof rule.peer !== "string") {
         continue;
       }
-      const matches = this.#peerMatches(rule.peer, peer, network);
+      const matches = this.#peerMatches(filter, rule.peer, peer, network);
       if (!matches.known) return matches.step;
       if (!matches.value) continue;
       const portMatch = this.#portsMatch(rule.ports, ports);
@@ -569,7 +644,7 @@ export class Network {
       party.position === undefined
         ? []
         : this.chain(party.position).filter((zone) => !otherZones.includes(zone));
-    const own = party.component ? this.#attached(party.ids, "component") : undefined;
+    const own = party.component ? this.#componentFilters(party) : undefined;
     const zones = this.#attached(crossed, "zone");
     for (const attached of [own, zones]) {
       if (!attached) continue;
@@ -767,6 +842,7 @@ export class Network {
       return this.#viaGateway(zone, selected.gateway, direction, peer, ports, depth, {
         evidence: found.evidence,
         implicit: false,
+        local,
       });
     }
     const implicit = this.#implicitGateway(zone);
@@ -775,6 +851,7 @@ export class Network {
       return this.#viaGateway(zone, implicit.value, direction, peer, ports, depth, {
         evidence: [...found.evidence, ...implicit.evidence],
         implicit: true,
+        local,
       });
     }
     if (direct.value !== undefined) {
@@ -801,22 +878,33 @@ export class Network {
     return { known: true, value: undefined, evidence: [] };
   }
 
-  /** Direct internet access: the local component needs a public endpoint of its own. */
-  #direct(zone: string, local: Party | undefined, evidence: Evidence[]): Step {
+  /**
+   * Whether the local component has a public address of its own: a public endpoint in its
+   * placement, not one the provider serves.
+   */
+  #publicAddress(local: Party | undefined): Resolved<boolean> {
     const component = local?.component;
-    const name = component?.id ?? "the component";
     const type = component && this.#type(component);
     const endpoint = type?.traits.endpoint;
-    if (component && type && endpoint && endpoint.via !== "provider") {
-      const visibility = this.#resolve(component, type, endpoint.visibility);
-      if (!visibility.known) return visibility.step;
-      if (visibility.value === "public") {
-        return step("pass", [
-          ...evidence,
-          ...visibility.evidence,
-          createEvidence("DIRECT_INTERNET", { component: name, zone }),
-        ]);
-      }
+    if (!component || !type || !endpoint || endpoint.via === "provider") {
+      return { known: true, value: false, evidence: [] };
+    }
+    const visibility = this.#resolve(component, type, endpoint.visibility);
+    if (!visibility.known) return visibility;
+    return { known: true, value: visibility.value === "public", evidence: visibility.evidence };
+  }
+
+  /** Direct internet access: the local component needs a public endpoint of its own. */
+  #direct(zone: string, local: Party | undefined, evidence: Evidence[]): Step {
+    const name = local?.component?.id ?? "the component";
+    const address = this.#publicAddress(local);
+    if (!address.known) return address.step;
+    if (address.value) {
+      return step("pass", [
+        ...evidence,
+        ...address.evidence,
+        createEvidence("DIRECT_INTERNET", { component: name, zone }),
+      ]);
     }
     return step("fail", [
       ...evidence,
@@ -857,7 +945,7 @@ export class Network {
     peer: Party,
     ports: PortSpec,
     depth: number,
-    how: { evidence: Evidence[]; implicit: boolean },
+    how: { evidence: Evidence[]; implicit: boolean; local: Party | undefined },
   ): Step {
     const gateway = this.#component(id);
     const type = gateway && this.#type(gateway);
@@ -904,10 +992,45 @@ export class Network {
       );
     };
     if (directionValue.value === "both") {
-      return combineSteps([
-        step("pass", [...evidence, createEvidence("INTERNET_ROUTE", { zone, gateway: id })]),
-        throughGateway(),
+      const route = step("pass", [
+        ...evidence,
+        createEvidence("INTERNET_ROUTE", { zone, gateway: id }),
       ]);
+      // A gateway that does not translate addresses carries IPv4 connections opened from inside
+      // only for components with public addresses. Traffic that a NAT gateway translated before
+      // (depth > 0) has one; a zone checked without a component is not limited.
+      if (
+        direction === "outbound" &&
+        depth === 0 &&
+        how.local?.component &&
+        this.family === 4 &&
+        params.translates !== undefined
+      ) {
+        const translates = this.#resolve(gateway, type, params.translates);
+        if (!translates.known) return translates.step;
+        if (translates.value === false) {
+          const address = this.#publicAddress(how.local);
+          if (!address.known) return address.step;
+          if (!address.value) {
+            return step("fail", [
+              ...evidence,
+              ...translates.evidence,
+              createEvidence("GATEWAY_NEEDS_PUBLIC_ADDRESS", {
+                component: how.local.component.id,
+                gateway: id,
+              }),
+            ]);
+          }
+          return combineSteps([
+            {
+              ...route,
+              evidence: [...route.evidence, ...translates.evidence, ...address.evidence],
+            },
+            throughGateway(),
+          ]);
+        }
+      }
+      return combineSteps([route, throughGateway()]);
     }
     if (directionValue.value !== "outbound-only") {
       return step("undecidable", [

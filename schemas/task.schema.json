@@ -315,6 +315,19 @@
               "action": {
                 "type": "string",
                 "minLength": 1
+              },
+              "port": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  }
+                ]
               }
             },
             "additionalProperties": false

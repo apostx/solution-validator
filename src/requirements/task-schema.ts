@@ -76,6 +76,8 @@ export const NotReachableRequirement = Type.Object(
     to: Selector,
     /** Only this action. Omitted: any action the target controls access for. */
     action: Type.Optional(Reference),
+    /** Only this port. Omitted: any port the target's endpoint may be reached on. */
+    port: Type.Optional(Port),
   },
   closed,
 );

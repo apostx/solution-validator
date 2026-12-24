@@ -9,6 +9,7 @@ import backups from "./scenarios/backups.json";
 import connectionMistakes from "./scenarios/connection-mistakes.json";
 import containersAndCaches from "./scenarios/containers-and-caches.json";
 import decoupledOrders from "./scenarios/decoupled-orders.json";
+import defaultSecurityGroup from "./scenarios/default-security-group.json";
 import dnsFailover from "./scenarios/dns-failover.json";
 import dualStack from "./scenarios/dual-stack.json";
 import encryptedOrders from "./scenarios/encrypted-orders.json";
@@ -48,6 +49,7 @@ export const SCENARIOS: Scenario[] = [
   webAndWorkers as Scenario,
   webTier as Scenario,
   highAvailability as Scenario,
+  defaultSecurityGroup as Scenario,
   containersAndCaches as Scenario,
   decoupledOrders as Scenario,
   encryptedOrders as Scenario,

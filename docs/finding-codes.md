@@ -218,6 +218,7 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `GATEWAY_FAMILY_UNSUPPORTED` | {gateway} does not carry {family} traffic. | The gateway's `families` do not include the traffic's address family (detailed level). |
 | `ADDRESS_FAMILY` | Over {family}: | Both ends have IPv4 and IPv6 at the detailed level; the evidence that follows is for this address family. |
 | `DIRECT_INTERNET` | {component} reaches the internet through its public address in {zone}. | The zone's network routes internet traffic to and from public endpoints without gateway components (`zone.directInternet`). |
+| `GATEWAY_NEEDS_PUBLIC_ADDRESS` | {component} has no public endpoint, and {gateway} carries connections to the internet only for components with public addresses. | The gateway does not translate addresses (`gateway.translates` is false), as an AWS internet gateway: a component without a public IPv4 address needs a NAT gateway to open connections to the internet. |
 | `NO_PUBLIC_ADDRESS` | {component} has no public endpoint, and {zone} has no internet route or outbound gateway for it. | In a network with direct internet access, a component without a public endpoint needs a route or an implicit gateway, such as a NAT gateway, to open connections to the internet. |
 | `GATEWAY_INVALID` | {gateway} is not a gateway. | A route points to a component without the gateway trait. |
 | `GATEWAY_NOT_ATTACHED` | {gateway} is not attached to the network {network}. | A route points to a gateway of another network. |
@@ -225,6 +226,7 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PRIVATE_SERVICE_ROUTE` | {zone} reaches {service} privately through {gateway}. | A route names the service, and its gateway reaches the service without the internet. |
 | `SERVICE_NOT_SERVED` | {gateway} does not reach {service}. | A route sends traffic for a service to a gateway that does not list it. |
 | `NAT_WITHOUT_INTERNET` | {gateway} sits in {zone}, which has no route to the internet through a gateway that allows both directions. | An outbound-only gateway needs a route to the internet itself. |
+| `DEFAULT_FILTER_APPLIES` | {component} has no {type} of its own, so the default one of {zone} applies. | The zone declares a default filter (`zone.defaultFilter`) for its members without a filter of that type, as an AWS VPC's default security group. The evidence that follows names the zone as the filter. |
 | `FILTER_ALLOWS` | {filter} allows {direction} traffic with {peer} (rule {rule}). | The first matching rule of a traffic filter allows the traffic. |
 | `FILTER_DENIES` | {filter} denies {direction} traffic with {peer} (rule {rule}). | The first matching rule of a traffic filter denies the traffic. |
 | `FILTER_DEFAULT_ALLOWS` | No rule of {filter} matches {direction} traffic with {peer}; its default allows it. | No rule matches, and the filter's default policy allows. |

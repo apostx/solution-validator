@@ -838,6 +838,12 @@ export const EVIDENCE_CODES = {
     description:
       "The zone's network routes internet traffic to and from public endpoints without gateway components (`zone.directInternet`).",
   },
+  GATEWAY_NEEDS_PUBLIC_ADDRESS: {
+    template:
+      "{component} has no public endpoint, and {gateway} carries connections to the internet only for components with public addresses.",
+    description:
+      "The gateway does not translate addresses (`gateway.translates` is false), as an AWS internet gateway: a component without a public IPv4 address needs a NAT gateway to open connections to the internet.",
+  },
   NO_PUBLIC_ADDRESS: {
     template:
       "{component} has no public endpoint, and {zone} has no internet route or outbound gateway for it.",
@@ -870,6 +876,11 @@ export const EVIDENCE_CODES = {
     template:
       "{gateway} sits in {zone}, which has no route to the internet through a gateway that allows both directions.",
     description: "An outbound-only gateway needs a route to the internet itself.",
+  },
+  DEFAULT_FILTER_APPLIES: {
+    template: "{component} has no {type} of its own, so the default one of {zone} applies.",
+    description:
+      "The zone declares a default filter (`zone.defaultFilter`) for its members without a filter of that type, as an AWS VPC's default security group. The evidence that follows names the zone as the filter.",
   },
   FILTER_ALLOWS: {
     template: "{filter} allows {direction} traffic with {peer} (rule {rule}).",

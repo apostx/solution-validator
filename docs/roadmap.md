@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–23 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–24 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -258,6 +258,14 @@ The owner approved the second part of the proposal for #38.
 - **Library:** trait vocabulary 11 adds `backup`; the new `recoverable` requirement (Q37).
 - **Packs:** `core` 0.2.4 (`management` category), `aws` 0.15.0 (RDS, DynamoDB, EFS and S3 backups, AWS Backup plans) and `azure` 0.4.0 (Cosmos DB continuous backup).
 - **Demo:** backups and point-in-time recovery, with a table that keeps none.
+
+### Iteration 24 — Network defaults (0.24.0)
+
+The owner approved the fixes for #64, #65 and #66; #64 was released first as 0.23.1.
+
+- **Library:** `not-reachable` checks each port of the target on its own (0.23.1) and takes an optional `port`; trait vocabulary 12 adds `zone.defaultFilter`, the `members` rule peer and `gateway.translates` (Q38).
+- **Pack:** `aws` 0.16.0: the VPC's default security group, and an internet gateway that carries IPv4 connections only for components with public addresses.
+- **Demo:** a default security group that keeps the load balancer out, and a private subnet routed to the internet gateway.
 
 ## Backlog (not scheduled; each item needs approval)
 

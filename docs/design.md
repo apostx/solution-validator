@@ -456,6 +456,14 @@ These details implement the decisions above. They are not product decisions; ope
 - **Terraform:** the plan exports `aws_backup_plan` with a rule and `aws_backup_selection`; its lifecycle and copy actions are notes, because blocks cannot nest. Two variables name the vault and the role.
 - **Not modeled:** recovery point and recovery time objectives, schedules, whether a restore works, and on-demand backups.
 
+### Implementation notes (Iteration 24)
+
+- **Each port in `not-reachable`** (#64, released as 0.23.1): without a port, the hypothetical intent used to carry all of the target's endpoint ports at once, and a filter rule had to allow every one of them, so a security group that opened only the database port gave a wrong `pass`. Each port is now tried on its own, as `exposure` does, and access on any one port fails the requirement. Iteration 24 adds the optional `port`.
+- **Default filters** (#65, Q38): trait vocabulary 12 adds `zone.defaultFilter`, a filter type and rules for the components in the zone that have no filter of that type attached, and the `members` rule peer: the components a filter applies to. The AWS VPC declares its default security group: inbound only from other members of the default group, all outbound. A component without a security group is therefore no longer unfiltered; members of the default group reach each other, and everything else is kept out. `members` also expresses a security group that allows traffic from itself.
+- **Gateways that do not translate** (#66, Q38): `gateway.translates` (default true). The AWS internet gateway sets `false`: over IPv4, only components with a public endpoint of their own open connections through it; others need a NAT gateway (`GATEWAY_NEEDS_PUBLIC_ADDRESS`). An endpoint the provider serves does not count, so a Lambda function attached to a VPC needs a NAT gateway too, as in AWS. Traffic a NAT gateway translated, and IPv6 traffic, are not limited. Inbound traffic already needed a public endpoint.
+- **Pack:** `aws` 0.16.0. Azure and on-premises packs do not change: an Azure subnet without a network security group is open within the virtual network, and its public IP addresses already decide internet access (`directInternet`).
+- **Not modeled:** changes to the rules of the default security group, which the model treats as AWS creates them, and Elastic IP addresses apart from the public endpoint setting.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -505,3 +513,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q35 | Regions: a second failure-domain level (`zone.region`, `redundancy.region`, `global`); copies in other regions (`replicas`, `replicaOf`, `replicaRegions`), both ways; `regional` facts; `redundant` with `level: "region"` and `together`. Recovery objectives are not computed. | Decided | Iteration 21 notes |
 | Q36 | DNS routing: a record is a `forwarder` with health-checked routes (`healthCheckField`) and failover order (`ordered`); the `failover` requirement checks that a target is left after the loss of a target, zone or region. TTLs and failover time are not modeled. | Decided | Iteration 22 notes |
 | Q37 | Backups: the `backup` trait (own backups or a plan's `covers`; point-in-time recovery, retention, copy regions) and the `recoverable` requirement; no RPO or RTO. | Decided | Iteration 23 notes |
+| Q38 | Network defaults: a zone's default filter for members without one (`zone.defaultFilter`, the `members` peer), as the AWS default security group; gateways that do not translate private addresses (`gateway.translates`), as the AWS internet gateway; `not-reachable` checks each port and takes an optional `port`. | Decided | Iteration 24 notes |

@@ -20,6 +20,7 @@ import type { PropertySchema, PropertySchemas } from "./property-schema";
 import { issuesToFindings, validateSchema } from "./schema-issues";
 import { satisfies } from "./semver";
 import {
+  type BaseRule,
   type BindingExpectation,
   bindingSlots,
   describeExpectation,
@@ -356,17 +357,27 @@ function checkType(
     });
   }
 
-  traits["traffic-filter"]?.baseRules?.forEach((rule, r) => {
-    const path = `${base}/traits/traffic-filter/baseRules/${r}`;
-    if (!(PEER_KEYWORDS as readonly string[]).includes(rule.peer) && !parseCidr(rule.peer)) {
-      unknown(`${path}/peer`, "rule peer", rule.peer);
-    }
-    rule.ports?.forEach((port, i) => {
-      if (!isVisible("port", port) && !parsePortRange(port)) {
-        unknown(`${path}/ports/${i}`, "port", port);
+  const checkRules = (rules: readonly BaseRule[] | undefined, at: string) => {
+    rules?.forEach((rule, r) => {
+      const path = `${at}/${r}`;
+      if (!(PEER_KEYWORDS as readonly string[]).includes(rule.peer) && !parseCidr(rule.peer)) {
+        unknown(`${path}/peer`, "rule peer", rule.peer);
       }
+      rule.ports?.forEach((port, i) => {
+        if (!isVisible("port", port) && !parsePortRange(port)) {
+          unknown(`${path}/ports/${i}`, "port", port);
+        }
+      });
     });
-  });
+  };
+  checkRules(traits["traffic-filter"]?.baseRules, `${base}/traits/traffic-filter/baseRules`);
+  const defaultFilter = traits.zone?.defaultFilter;
+  if (defaultFilter) {
+    if (!isVisible("type", defaultFilter.type)) {
+      unknown(`${base}/traits/zone/defaultFilter/type`, "type", defaultFilter.type);
+    }
+    checkRules(defaultFilter.rules, `${base}/traits/zone/defaultFilter/rules`);
+  }
 
   (type.accepts ?? []).forEach((rule, r) => {
     const path = `${base}/accepts/${r}`;
