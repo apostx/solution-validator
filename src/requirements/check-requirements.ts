@@ -6,6 +6,7 @@ import {
   checkAuthorization,
   checkConnectivity,
   checkForwarding,
+  endpointPorts,
 } from "../analysis/checks/access-checks";
 import type { ResolvedIntent } from "../analysis/checks/intent-context";
 import { samePort } from "../analysis/checks/ports";
@@ -247,6 +248,29 @@ function describePurpose(action: string | undefined, port?: string | number): st
     (part) => part !== undefined,
   );
   return parts.length > 0 ? ` (${parts.join(" on ")})` : "";
+}
+
+/** The purpose of direct access: the action, and the ports it is checked on. */
+function describeAccess(action: string | undefined, ports: readonly (string | number)[]): string {
+  const on =
+    ports.length === 0
+      ? undefined
+      : ports.length === 1
+        ? `port ${ports[0]}`
+        : `ports ${ports.join(", ")}`;
+  const parts = [action, on].filter((part) => part !== undefined);
+  return parts.length > 0 ? ` (${parts.join(" on ")})` : "";
+}
+
+/** Evidence without repeats, in order. */
+function uniqueEvidence(evidence: readonly Evidence[]): Evidence[] {
+  const seen = new Set<string>();
+  return evidence.filter((item) => {
+    const key = `${item.code}\u0000${JSON.stringify(item.params)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function samePurposePort(model: SolutionModel, wanted: string | number, actual: string | number) {
@@ -688,31 +712,52 @@ function checkNotReachable(
                 ...(controlled.publicActions ?? []),
               ])
             : [undefined];
+      // Direct access on any one port is access, so each port is tried on its own.
+      const ports: (string | number | undefined)[] = toType.traits.endpoint
+        ? endpointPorts(context.access, toType)
+        : [undefined];
       for (const action of actions) {
         pairs += 1;
-        const intent: Intent = {
-          id: `${source.id}->${target.id}`,
+        let accessibleOn: (string | number)[] | undefined;
+        let maybeOn: (string | number)[] | undefined;
+        const reasons: Evidence[] = [];
+        for (const port of ports) {
+          const intent: Intent = {
+            id: `${source.id}->${target.id}`,
+            from: source.id,
+            to: target.id,
+            ...(action === undefined ? {} : { action }),
+            ...(port === undefined ? {} : { port }),
+          };
+          const resolved: ResolvedIntent = { intent, from: source, to: target, fromType, toType };
+          const outcomes = [checkForwarding, checkConnectivity, checkAuthorization].flatMap(
+            (check) => {
+              const outcome = check(context.access, resolved);
+              return outcome ? [outcome.result] : [];
+            },
+          );
+          const verdict = combineVerdicts(outcomes.map((outcome) => outcome.verdict));
+          const on = port === undefined ? [] : [port];
+          if (verdict === "pass") {
+            accessibleOn = [...(accessibleOn ?? []), ...on];
+          } else if (verdict === "undecidable") {
+            maybeOn = [...(maybeOn ?? []), ...on];
+            for (const outcome of outcomes) {
+              if (outcome.verdict === "undecidable") reasons.push(...outcome.evidence);
+            }
+          }
+        }
+        const params = (on: readonly (string | number)[]) => ({
           from: source.id,
           to: target.id,
-          ...(action === undefined ? {} : { action }),
-        };
-        const resolved: ResolvedIntent = { intent, from: source, to: target, fromType, toType };
-        const outcomes = [checkForwarding, checkConnectivity, checkAuthorization].flatMap(
-          (check) => {
-            const outcome = check(context.access, resolved);
-            return outcome ? [outcome.result] : [];
-          },
-        );
-        const verdict = combineVerdicts(outcomes.map((outcome) => outcome.verdict));
-        const params = { from: source.id, to: target.id, purpose: describePurpose(action) };
-        if (verdict === "pass") {
-          accessible.push(createEvidence("ACCESSIBLE", params));
-        } else if (verdict === "undecidable") {
+          purpose: describeAccess(action, on),
+        });
+        if (accessibleOn) {
+          accessible.push(createEvidence("ACCESSIBLE", params(accessibleOn)));
+        } else if (maybeOn) {
           unknown.push(
-            createEvidence("MAYBE_ACCESSIBLE", params),
-            ...outcomes
-              .filter((outcome) => outcome.verdict === "undecidable")
-              .flatMap((outcome) => outcome.evidence),
+            createEvidence("MAYBE_ACCESSIBLE", params(maybeOn)),
+            ...uniqueEvidence(reasons),
           );
         }
       }

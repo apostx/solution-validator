@@ -56,7 +56,7 @@ describe("requirements on the orders task", () => {
     const result = check(solution);
     expect(verdicts(result).r2).toBe("fail");
     expect(result.requirements[1]?.evidence.map((e) => e.message)).toEqual([
-      "uploads is directly accessible from users (read).",
+      "uploads is directly accessible from users (read on port https).",
     ]);
     expect(result.verdict).toBe("fail");
   });
