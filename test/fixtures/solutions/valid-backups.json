@@ -1,0 +1,258 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "aws"],
+  "components": [
+    {
+      "id": "vpc",
+      "type": "aws.vpc",
+      "properties": {
+        "cidrBlock": "10.0.0.0/16",
+        "region": "eu-central-1"
+      }
+    },
+    {
+      "id": "private-a",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "cidrBlock": "10.0.1.0/24",
+        "availabilityZone": "eu-central-1a"
+      }
+    },
+    {
+      "id": "private-b",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "cidrBlock": "10.0.2.0/24",
+        "availabilityZone": "eu-central-1b"
+      }
+    },
+    {
+      "id": "private-rt",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "orders",
+            "gateway": "ddb-endpoint"
+          },
+          {
+            "destination": "sessions",
+            "gateway": "ddb-endpoint"
+          },
+          {
+            "destination": "uploads",
+            "gateway": "s3-endpoint"
+          },
+          {
+            "destination": "logs",
+            "gateway": "s3-endpoint"
+          }
+        ],
+        "associations": ["private-a", "private-b"]
+      }
+    },
+    {
+      "id": "ddb-endpoint",
+      "type": "aws.gateway-endpoint",
+      "properties": {
+        "vpc": ["vpc"],
+        "services": ["orders", "sessions"]
+      }
+    },
+    {
+      "id": "s3-endpoint",
+      "type": "aws.gateway-endpoint",
+      "properties": {
+        "vpc": ["vpc"],
+        "services": ["uploads", "logs"]
+      }
+    },
+    {
+      "id": "worker",
+      "type": "aws.lambda",
+      "placement": ["private-a", "private-b"],
+      "properties": {
+        "region": "eu-central-1",
+        "permissions": [
+          {
+            "resource": "orders",
+            "access": "read-write"
+          },
+          {
+            "resource": "sessions",
+            "access": "read-write"
+          },
+          {
+            "resource": "uploads",
+            "access": "read-write"
+          },
+          {
+            "resource": "logs",
+            "access": "read-write"
+          }
+        ]
+      }
+    },
+    {
+      "id": "worker-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "outbound",
+            "peer": "db-sg",
+            "ports": ["postgresql"]
+          },
+          {
+            "direction": "outbound",
+            "peer": "shared-sg",
+            "ports": ["nfs"]
+          },
+          {
+            "direction": "outbound",
+            "peer": "any",
+            "ports": ["https"]
+          }
+        ],
+        "attachedTo": ["worker"]
+      }
+    },
+    {
+      "id": "db",
+      "type": "aws.rds",
+      "placement": ["private-a", "private-b"],
+      "roles": ["database"],
+      "properties": {
+        "endpoint": "private",
+        "engine": "postgresql",
+        "multiAz": true,
+        "storageEncrypted": true,
+        "backupRetentionDays": 7
+      }
+    },
+    {
+      "id": "db-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "worker-sg",
+            "ports": ["postgresql"]
+          }
+        ],
+        "attachedTo": ["db"]
+      }
+    },
+    {
+      "id": "shared",
+      "type": "aws.efs",
+      "placement": ["private-a", "private-b"],
+      "properties": {
+        "regional": true,
+        "encrypted": true,
+        "automaticBackups": true
+      }
+    },
+    {
+      "id": "shared-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "worker-sg",
+            "ports": ["nfs"]
+          }
+        ],
+        "attachedTo": ["shared"]
+      }
+    },
+    {
+      "id": "orders",
+      "type": "aws.dynamodb",
+      "properties": {
+        "region": "eu-central-1",
+        "pointInTimeRecovery": true,
+        "recoveryPeriodDays": 35
+      }
+    },
+    {
+      "id": "sessions",
+      "type": "aws.dynamodb",
+      "properties": {
+        "region": "eu-central-1",
+        "pointInTimeRecovery": false
+      }
+    },
+    {
+      "id": "uploads",
+      "type": "aws.s3",
+      "properties": {
+        "publicAccess": false,
+        "region": "eu-central-1"
+      }
+    },
+    {
+      "id": "logs",
+      "type": "aws.s3",
+      "properties": {
+        "publicAccess": false,
+        "region": "eu-central-1"
+      }
+    },
+    {
+      "id": "nightly",
+      "type": "aws.backup-plan",
+      "properties": {
+        "resources": ["db", "uploads"],
+        "retentionDays": 90,
+        "continuous": false,
+        "copyToRegions": ["eu-west-1"]
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "worker-db",
+      "from": "worker",
+      "to": "db",
+      "action": "write",
+      "port": "postgresql"
+    },
+    {
+      "id": "worker-shared",
+      "from": "worker",
+      "to": "shared",
+      "action": "write",
+      "port": "nfs"
+    },
+    {
+      "id": "worker-orders",
+      "from": "worker",
+      "to": "orders",
+      "action": "write"
+    },
+    {
+      "id": "worker-sessions",
+      "from": "worker",
+      "to": "sessions",
+      "action": "write"
+    },
+    {
+      "id": "worker-uploads",
+      "from": "worker",
+      "to": "uploads",
+      "action": "write"
+    },
+    {
+      "id": "worker-logs",
+      "from": "worker",
+      "to": "logs",
+      "action": "write"
+    }
+  ]
+}

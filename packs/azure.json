@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "label": "Microsoft Azure",
-  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets) and networking (virtual networks, subnets, NAT gateways, network security groups).",
-  "vocabulary": 9,
+  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets) and networking (virtual networks, subnets, NAT gateways, network security groups), with backups.",
+  "vocabulary": 11,
   "requires": {
     "core": "^0.2.0"
   },
@@ -257,6 +257,12 @@
           "replicaRegions": {
             "property": "additionalLocations"
           }
+        },
+        "backup": {
+          "enabled": true,
+          "pointInTime": {
+            "property": "continuousBackup"
+          }
         }
       },
       "accepts": [
@@ -287,6 +293,12 @@
             "type": "string"
           },
           "default": []
+        },
+        "continuousBackup": {
+          "type": "boolean",
+          "title": "Continuous backup",
+          "description": "Continuous backups for restores to any point in time (7 or 30 days); otherwise periodic backups, kept 8 hours by default. The retention is not modeled.",
+          "default": false
         }
       },
       "terraform": {
@@ -320,6 +332,19 @@
                 "property": "zoneRedundant"
               }
             }
+          },
+          {
+            "name": "backup",
+            "attributes": {
+              "type": {
+                "property": "continuousBackup",
+                "map": {
+                  "true": "Continuous",
+                  "false": "Periodic"
+                }
+              }
+            },
+            "requireAny": ["type"]
           }
         ],
         "notes": [

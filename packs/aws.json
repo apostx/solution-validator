@@ -1,12 +1,12 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
-  "vocabulary": 10,
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
+  "vocabulary": 11,
   "requires": {
-    "core": "^0.2.0"
+    "core": "^0.2.4"
   },
   "types": [
     {
@@ -275,6 +275,17 @@
           "key": {
             "property": "kmsKey"
           }
+        },
+        "backup": {
+          "enabled": {
+            "property": "pointInTimeRecovery"
+          },
+          "pointInTime": {
+            "property": "pointInTimeRecovery"
+          },
+          "retentionDays": {
+            "property": "recoveryPeriodDays"
+          }
         }
       },
       "accepts": [
@@ -324,6 +335,18 @@
               }
             },
             "requireAny": ["kms_key_arn"]
+          },
+          {
+            "name": "point_in_time_recovery",
+            "attributes": {
+              "enabled": {
+                "property": "pointInTimeRecovery"
+              },
+              "recovery_period_in_days": {
+                "property": "recoveryPeriodDays"
+              }
+            },
+            "requireAny": ["enabled"]
           }
         ]
       },
@@ -347,13 +370,27 @@
             "type": "string"
           },
           "default": []
+        },
+        "pointInTimeRecovery": {
+          "type": "boolean",
+          "title": "Point-in-time recovery",
+          "description": "Continuous backups, for restores to any second within the recovery period. On-demand backups are not modeled; a backup plan can cover the table instead.",
+          "default": false
+        },
+        "recoveryPeriodDays": {
+          "type": "integer",
+          "title": "Recovery period (days)",
+          "description": "How far back point-in-time recovery reaches.",
+          "minimum": 1,
+          "maximum": 35,
+          "default": 35
         }
       }
     },
     {
       "id": "aws.s3",
       "label": "S3 bucket",
-      "description": "Object storage. Access requires a permission grant unless public access is enabled.",
+      "description": "Object storage. Access requires a permission grant unless public access is enabled. It keeps no backups of its own; a backup plan can cover it.",
       "category": "data-store",
       "traits": {
         "endpoint": {
@@ -385,6 +422,9 @@
           "key": {
             "property": "kmsKey"
           }
+        },
+        "backup": {
+          "enabled": false
         }
       },
       "accepts": [
@@ -2133,6 +2173,16 @@
           "key": {
             "property": "kmsKey"
           }
+        },
+        "backup": {
+          "enabled": true,
+          "pointInTime": true,
+          "retentionDays": {
+            "property": "backupRetentionDays"
+          },
+          "copyRegions": {
+            "property": "backupCopyRegions"
+          }
         }
       },
       "accepts": [
@@ -2181,6 +2231,23 @@
           "title": "Read replica of",
           "description": "The database this one is a read replica of, for example in another region. A replica must be promoted before it takes writes.",
           "x-component-ref": true
+        },
+        "backupRetentionDays": {
+          "type": "integer",
+          "title": "Backup retention (days)",
+          "description": "Days automated backups are kept, for restores to any point in time within them; 0 turns automated backups off.",
+          "minimum": 0,
+          "maximum": 35,
+          "default": 1
+        },
+        "backupCopyRegions": {
+          "type": "array",
+          "title": "Backup copy regions",
+          "description": "Regions that receive copies of the automated backups (cross-region automated backups).",
+          "items": {
+            "type": "string"
+          },
+          "default": []
         }
       },
       "terraform": {
@@ -2223,10 +2290,14 @@
           "replicate_source_db": {
             "reference": "replicaOf",
             "attribute": "arn"
+          },
+          "backup_retention_period": {
+            "property": "backupRetentionDays"
           }
         },
         "notes": [
-          "Set instance_class, allocated_storage, the credentials and a DB subnet group with the subnets it is placed in."
+          "Set instance_class, allocated_storage, the credentials and a DB subnet group with the subnets it is placed in.",
+          "Copies of automated backups in other regions (aws_db_instance_automated_backups_replication) are not exported."
         ]
       }
     },
@@ -2677,6 +2748,12 @@
           "key": {
             "property": "kmsKey"
           }
+        },
+        "backup": {
+          "enabled": {
+            "property": "automaticBackups"
+          },
+          "retentionDays": 35
         }
       },
       "accepts": [
@@ -2706,6 +2783,12 @@
           "title": "KMS key",
           "description": "The customer-managed KMS key that encrypts the file system. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
           "x-component-ref": true
+        },
+        "automaticBackups": {
+          "type": "boolean",
+          "title": "Automatic backups",
+          "description": "Daily backups by AWS Backup's default plan for EFS, kept 35 days. The console turns them on for new file systems; the API does not.",
+          "default": false
         }
       },
       "terraform": {
@@ -2724,6 +2807,32 @@
         },
         "notes": [
           "Add a mount target (aws_efs_mount_target) in each subnet it is placed in, with its security groups; One Zone storage also needs availability_zone_name."
+        ],
+        "extra": [
+          {
+            "resource": "aws_efs_backup_policy",
+            "suffix": "backup_policy",
+            "attributes": {
+              "file_system_id": {
+                "self": "id"
+              }
+            },
+            "blocks": [
+              {
+                "name": "backup_policy",
+                "attributes": {
+                  "status": {
+                    "property": "automaticBackups",
+                    "map": {
+                      "true": "ENABLED",
+                      "false": "DISABLED"
+                    },
+                    "default": false
+                  }
+                }
+              }
+            ]
+          }
         ]
       }
     },
@@ -2940,6 +3049,111 @@
       }
     },
     {
+      "id": "aws.backup-plan",
+      "label": "AWS Backup plan",
+      "description": "Backs up the resources it selects on a schedule, keeps the recovery points for a number of days, and can copy them to other regions.",
+      "category": "management",
+      "traits": {
+        "backup": {
+          "enabled": true,
+          "covers": {
+            "property": "resources"
+          },
+          "pointInTime": {
+            "property": "continuous"
+          },
+          "retentionDays": {
+            "property": "retentionDays"
+          },
+          "copyRegions": {
+            "property": "copyToRegions"
+          }
+        }
+      },
+      "properties": {
+        "resources": {
+          "type": "array",
+          "title": "Resources",
+          "description": "The databases, tables, buckets and file systems it backs up.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        },
+        "retentionDays": {
+          "type": "integer",
+          "title": "Retention (days)",
+          "description": "Days recovery points are kept before they are deleted (the rule's lifecycle).",
+          "minimum": 1
+        },
+        "continuous": {
+          "type": "boolean",
+          "title": "Continuous backups",
+          "description": "Continuous backups for restores to any point in time, for RDS and S3 (up to 35 days).",
+          "default": false
+        },
+        "copyToRegions": {
+          "type": "array",
+          "title": "Copy to regions",
+          "description": "Regions whose backup vaults receive copies of the recovery points.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_backup_plan",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "blocks": [
+          {
+            "name": "rule",
+            "attributes": {
+              "rule_name": {
+                "id": true
+              },
+              "target_vault_name": {
+                "variable": "backup_vault_name"
+              },
+              "enable_continuous_backup": {
+                "property": "continuous"
+              }
+            }
+          }
+        ],
+        "extra": [
+          {
+            "resource": "aws_backup_selection",
+            "suffix": "selection",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "plan_id": {
+                "self": "id"
+              },
+              "iam_role_arn": {
+                "variable": "backup_role_arn"
+              },
+              "resources": {
+                "reference": "resources",
+                "attribute": "arn",
+                "list": true
+              }
+            }
+          }
+        ],
+        "notes": [
+          "The rule's schedule, its lifecycle block (delete_after: the retention days) and its copy_action blocks for the copy regions are not exported."
+        ]
+      }
+    },
+    {
       "id": "aws.gateway-endpoint",
       "label": "Gateway VPC endpoint",
       "description": "Private access from a VPC to S3 buckets or DynamoDB tables without the internet. Add a route whose destination is the bucket or table and whose gateway is this endpoint.",
@@ -3016,6 +3230,14 @@
       },
       "route53_zone_id": {
         "description": "The id of the Route 53 hosted zone that holds the DNS records.",
+        "type": "string"
+      },
+      "backup_vault_name": {
+        "description": "The AWS Backup vault that backup plans store recovery points in.",
+        "type": "string"
+      },
+      "backup_role_arn": {
+        "description": "The IAM role AWS Backup uses to back up the selected resources.",
         "type": "string"
       }
     }
