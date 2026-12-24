@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/apostx/solution-validator/compare/v0.23.0...v0.23.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* check each port in not-reachable requirements ([#69](https://github.com/apostx/solution-validator/issues/69)) ([bf7faba](https://github.com/apostx/solution-validator/commit/bf7fabae8b8b0bba1a86bc70475e3e41c7deaabf))
+
 ## [0.23.0](https://github.com/apostx/solution-validator/compare/v0.22.0...v0.23.0) (2026-12-24)
 
 
