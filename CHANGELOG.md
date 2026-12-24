@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.1](https://github.com/apostx/solution-validator/compare/v0.25.0...v0.25.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* let load balancers check the health of their targets ([#75](https://github.com/apostx/solution-validator/issues/75)) ([cd67f5e](https://github.com/apostx/solution-validator/commit/cd67f5e1181765b46426483e31a199f369fe1d40))
+
 ## [0.25.0](https://github.com/apostx/solution-validator/compare/v0.24.0...v0.25.0) (2026-12-24)
 
 
