@@ -290,6 +290,13 @@ function checkTerraform(
       if ("variable" in spec && !variables.has(spec.variable)) {
         unknown(at, "variable", spec.variable);
       }
+      if (
+        "orVariable" in spec &&
+        spec.orVariable !== undefined &&
+        !variables.has(spec.orVariable)
+      ) {
+        unknown(at, "variable", spec.orVariable);
+      }
     }
   };
   const checkResource = (

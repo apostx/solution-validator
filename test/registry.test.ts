@@ -6,10 +6,10 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.12.0",
-      "azure@0.2.0",
+      "aws@0.13.0",
+      "azure@0.3.0",
       "core@0.2.3",
-      "onprem@0.2.0",
+      "onprem@0.3.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
       "core.internet",
@@ -83,6 +83,12 @@ describe("createRegistry", () => {
       encryption: 7,
       authenticator: 8,
       "endpoint.authentication": 8,
+      "zone.region": 9,
+      "redundancy.region": 9,
+      "redundancy.global": 9,
+      "redundancy.replicas": 9,
+      "redundancy.replicaOf": 9,
+      "redundancy.replicaRegions": 9,
     };
     for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
       let needed = 1;
@@ -116,7 +122,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.12.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.13.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });

@@ -11,6 +11,7 @@ import decoupledOrders from "./scenarios/decoupled-orders.json";
 import dualStack from "./scenarios/dual-stack.json";
 import encryptedOrders from "./scenarios/encrypted-orders.json";
 import highAvailability from "./scenarios/high-availability.json";
+import multiRegion from "./scenarios/multi-region.json";
 import onpremWebTier from "./scenarios/onprem-web-tier.json";
 import roleTags from "./scenarios/role-tags.json";
 import serverlessOrders from "./scenarios/serverless-orders.json";
@@ -49,6 +50,7 @@ export const SCENARIOS: Scenario[] = [
   decoupledOrders as Scenario,
   encryptedOrders as Scenario,
   signedInOrders as Scenario,
+  multiRegion as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,

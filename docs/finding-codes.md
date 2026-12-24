@@ -164,6 +164,18 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PORT_CLOSED` | {to} does not listen on port {port}; it listens on {ports}. | The intent's port is not one of the endpoint's ports. |
 | `FORWARDER_AUTHORIZED` | {from}'s route to {to} also authorizes it. | A forwarder whose routes authorize their targets may use them. |
 | `FORWARDER_NOT_AUTHORIZED` | {from} has no route to {to}, so its routes do not authorize it. | A forwarder whose routes authorize their targets is not authorized on a target it does not route to. |
+| `REGION_REDUNDANT` | {component} survives the loss of a region ({availability}). | The component is a global service, or it runs or keeps copies in two or more regions. |
+| `NOT_REGION_REDUNDANT` | {component} and any copies of it are in one region. | The loss of that region stops the component. |
+| `REGION_REDUNDANCY_UNKNOWN` | Whether {component} survives the loss of a region is not known. | The regions of the component or its copies are not known. |
+| `REDUNDANT_TOGETHER` | Together, {components} run in {domains}. | The matching components together span two or more failure domains. |
+| `NOT_REDUNDANT_TOGETHER` | Together, {components} run in {domains} only. | The matching components together are in fewer than two failure domains. |
+| `REDUNDANCY_TOGETHER_UNKNOWN` | Whether {components} together span two failure domains is not known ({domains}). | Some failure domains of the matching components are not known. |
+| `GLOBAL_SERVICE` | The provider runs {component} in many regions. | The component is a global service; the loss of one region does not stop it. |
+| `REPLICA` | {component} keeps a copy in {replica} ({regions}). | Another component holds a copy of the component, as a replica or replication target. |
+| `REPLICA_REGIONS` | {component} keeps copies in {regions}. | The component replicates itself to these regions, as a multi-region table does. |
+| `REGIONS` | {component} runs or keeps copies in {regions}. | The component, or copies of it, are in two or more regions. |
+| `SINGLE_REGION` | {component} and any copies of it are in one region ({region}). | The component and its copies are all in one region. |
+| `REGION_UNKNOWN` | The region of {component} is not known. | A network or component has no region, so whether copies are in different regions cannot be decided. |
 | `AUTHENTICATION_REQUIRED` | {component} requires callers to authenticate with {by}. | The component's endpoint only serves callers that signed in with an authenticator. |
 | `PATH_AUTHENTICATED` | Reachable after authentication at {at}: {path}. | A chain of passing intents reaches the target, and every such chain passes an endpoint whose callers must authenticate. |
 | `PATH_UNAUTHENTICATED` | Reachable without authentication: {path}. | A chain of passing intents reaches the target without passing an endpoint whose callers must authenticate. |

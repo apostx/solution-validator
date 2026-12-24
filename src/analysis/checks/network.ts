@@ -192,6 +192,29 @@ export class Network {
     return { known: true, value: undefined, evidence: [] };
   }
 
+  /** The zones a gateway is attached to (`gateway.connects`). */
+  attachedZones(component: Component): Resolved<string[]> {
+    const type = this.#type(component);
+    return type
+      ? this.#references(component, type, type.traits.gateway?.connects)
+      : { known: true, value: [], evidence: [] };
+  }
+
+  /** The region of a position: the innermost zone of its chain that names one. */
+  regionOf(position: string): Resolved<{ zone: string; region: string } | undefined> {
+    for (const zone of this.chain(position)) {
+      const component = this.#component(zone);
+      const type = component && this.#type(component);
+      const parameter = type?.traits.zone?.region;
+      if (!component || !type || parameter === undefined) continue;
+      const value = this.#resolve(component, type, parameter);
+      if (!value.known) return value;
+      if (typeof value.value !== "string") continue;
+      return { known: true, value: { zone, region: value.value }, evidence: value.evidence };
+    }
+    return { known: true, value: undefined, evidence: [] };
+  }
+
   /** Resolves a component's trait parameter: a value, or a binding to one of its properties. */
   resolveParameter(
     component: Component,

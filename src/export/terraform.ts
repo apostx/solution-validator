@@ -150,6 +150,10 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
       return spec.list ? refs : refs[0];
     }
     const raw = source()[spec.property] ?? spec.default;
+    if (raw === undefined && spec.orVariable !== undefined) {
+      usedVariables.add(spec.orVariable);
+      return { ref: `var.${spec.orVariable}` };
+    }
     if (raw === undefined) return undefined;
     const entries = Array.isArray(raw) ? raw : [raw];
     let values = entries.map((entry) => mapValue(entry, spec.map));

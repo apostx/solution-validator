@@ -1,5 +1,5 @@
 import type { AnalysisResult } from "../analysis/analyze";
-import type { AvailabilityFact } from "../analysis/availability";
+import type { AvailabilityFact, RegionalFact } from "../analysis/availability";
 import type { ExposureFact } from "../analysis/checks/access-checks";
 import type { Verdict } from "../analysis/verdict";
 import type { Meta } from "../core/ids";
@@ -25,6 +25,10 @@ export interface CollectedComponent {
   exposure?: ExposureFact["exposure"];
   /** How it survives the loss of a failure domain, when an availability analysis is given. */
   availability?: AvailabilityFact["availability"];
+  /** How it survives the loss of a region, when an availability analysis is given. */
+  regionalAvailability?: RegionalFact["availability"];
+  /** The regions it runs or keeps copies in, when an availability analysis names them. */
+  regions?: string[];
 }
 
 export interface CollectedIntent {
@@ -62,10 +66,10 @@ export interface Facts {
 export function collect(model: SolutionModel, analysis?: AnalysisResult): Facts {
   const intentVerdicts = new Map<string, Verdict>();
   const exposure = new Map<string, ExposureFact["exposure"]>();
-  const availability = new Map<string, AvailabilityFact["availability"]>();
+  const availability = new Map<string, AvailabilityFact>();
   for (const report of analysis?.analyses ?? []) {
     if (report.id === "availability") {
-      for (const fact of report.components) availability.set(fact.component, fact.availability);
+      for (const fact of report.components) availability.set(fact.component, fact);
       continue;
     }
     if (report.id === "model-validity" || report.id === "address-plan") continue;
@@ -96,7 +100,15 @@ export function collect(model: SolutionModel, analysis?: AnalysisResult): Facts 
         incoming: model.intents.filter((intent) => intent.to === component.id).length,
         outgoing: model.intents.filter((intent) => intent.from === component.id).length,
         ...(fact ? { exposure: fact } : {}),
-        ...(resilience ? { availability: resilience } : {}),
+        ...(resilience
+          ? {
+              availability: resilience.availability,
+              regionalAvailability: resilience.regional.availability,
+              ...(resilience.regional.regions.length > 0
+                ? { regions: [...resilience.regional.regions] }
+                : {}),
+            }
+          : {}),
       };
     })
     .sort((a, b) => compareStrings(a.id, b.id));

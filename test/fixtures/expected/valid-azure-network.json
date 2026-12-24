@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "azure",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         {
           "id": "core",
@@ -831,7 +831,29 @@
                   },
                   "message": "appgw runs in: 1, 2."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "appgw",
+                      "region": "not named"
+                    },
+                    "message": "appgw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "batch",
@@ -845,7 +867,29 @@
                   },
                   "message": "batch is not assigned to failure domains, so it runs in one."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "jump",
@@ -862,7 +906,29 @@
                   },
                   "message": "jump runs in: 1."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jump",
+                      "region": "not named"
+                    },
+                    "message": "jump and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "nat",
@@ -879,7 +945,29 @@
                   },
                   "message": "nat runs in: 1."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "nat",
+                      "region": "not named"
+                    },
+                    "message": "nat and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -893,7 +981,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "web",
@@ -912,7 +1022,29 @@
                   },
                   "message": "web runs in: 1, 2, 3."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": [
@@ -951,11 +1083,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "azure",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         {
           "id": "core",
@@ -1773,7 +1905,29 @@
                   },
                   "message": "appgw runs in: 1, 2."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "appgw",
+                      "region": "not named"
+                    },
+                    "message": "appgw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "batch",
@@ -1787,7 +1941,29 @@
                   },
                   "message": "batch is not assigned to failure domains, so it runs in one."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "jump",
@@ -1804,7 +1980,29 @@
                   },
                   "message": "jump runs in: 1."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jump",
+                      "region": "not named"
+                    },
+                    "message": "jump and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "nat",
@@ -1821,7 +2019,29 @@
                   },
                   "message": "nat runs in: 1."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "nat",
+                      "region": "not named"
+                    },
+                    "message": "nat and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -1835,7 +2055,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "web",
@@ -1854,7 +2096,29 @@
                   },
                   "message": "web runs in: 1, 2, 3."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": [
@@ -1893,11 +2157,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "azure",
-          "version": "0.2.0"
+          "version": "0.3.0"
         },
         {
           "id": "core",
@@ -2745,7 +3009,29 @@
                   },
                   "message": "appgw runs in: 1, 2."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "appgw",
+                      "region": "not named"
+                    },
+                    "message": "appgw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "batch",
@@ -2759,7 +3045,29 @@
                   },
                   "message": "batch is not assigned to failure domains, so it runs in one."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "jump",
@@ -2776,7 +3084,29 @@
                   },
                   "message": "jump runs in: 1."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jump",
+                      "region": "not named"
+                    },
+                    "message": "jump and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "nat",
@@ -2793,7 +3123,29 @@
                   },
                   "message": "nat runs in: 1."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "nat",
+                      "region": "not named"
+                    },
+                    "message": "nat and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -2807,7 +3159,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "web",
@@ -2826,7 +3200,29 @@
                   },
                   "message": "web runs in: 1, 2, 3."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": [

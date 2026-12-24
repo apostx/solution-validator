@@ -23,7 +23,7 @@ export {
   type ModelValidityReport,
   type VerdictSummary,
 } from "./analysis/analyze";
-export type { AvailabilityFact } from "./analysis/availability";
+export type { AvailabilityFact, RegionalFact } from "./analysis/availability";
 export type { ExposureFact } from "./analysis/checks/access-checks";
 export type { Assumption, AssumptionPolicy } from "./analysis/parameters";
 export type {

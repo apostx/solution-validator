@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets) and networking (virtual networks, subnets, NAT gateways, network security groups).",
-  "vocabulary": 6,
+  "vocabulary": 9,
   "requires": {
     "core": "^0.2.0"
   },
@@ -37,6 +37,9 @@
         "redundancy": {
           "managed": {
             "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
           }
         }
       },
@@ -106,6 +109,11 @@
           "title": "Zone redundant",
           "description": "Zone redundancy of its hosting plan (Flex Consumption, Premium or Dedicated). Without it, Azure does not spread it across availability zones.",
           "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. A region is the failure domain above the availability zones. Unset in Terraform: var.location."
         }
       },
       "terraform": {
@@ -115,7 +123,8 @@
             "id": true
           },
           "location": {
-            "variable": "location"
+            "property": "location",
+            "orVariable": "location"
           },
           "resource_group_name": {
             "variable": "resource_group_name"
@@ -148,6 +157,9 @@
         "redundancy": {
           "managed": {
             "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
           }
         }
       },
@@ -192,6 +204,11 @@
           "title": "Zone redundant",
           "description": "Premium tier with units in two or more availability zones.",
           "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. A region is the failure domain above the availability zones. Unset in Terraform: var.location."
         }
       },
       "terraform": {
@@ -201,7 +218,8 @@
             "id": true
           },
           "location": {
-            "variable": "location"
+            "property": "location",
+            "orVariable": "location"
           },
           "resource_group_name": {
             "variable": "resource_group_name"
@@ -232,6 +250,12 @@
         "redundancy": {
           "managed": {
             "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
+          },
+          "replicaRegions": {
+            "property": "additionalLocations"
           }
         }
       },
@@ -249,6 +273,20 @@
           "title": "Zone redundant",
           "description": "Availability zone support in its region. Without it, the account's replicas in a region may share one zone.",
           "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. A region is the failure domain above the availability zones. Unset in Terraform: var.location."
+        },
+        "additionalLocations": {
+          "type": "array",
+          "title": "Additional locations",
+          "description": "Other regions the account replicates to.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
         }
       },
       "terraform": {
@@ -258,7 +296,8 @@
             "id": true
           },
           "location": {
-            "variable": "location"
+            "property": "location",
+            "orVariable": "location"
           },
           "resource_group_name": {
             "variable": "resource_group_name"
@@ -283,7 +322,10 @@
             }
           }
         ],
-        "notes": ["Set a consistency_policy block."]
+        "notes": [
+          "Set a consistency_policy block.",
+          "Every location needs a geo_location block (location, failover_priority), which is not exported."
+        ]
       }
     },
     {
@@ -371,7 +413,10 @@
           "addressSpace": {
             "property": "addressSpace"
           },
-          "directInternet": true
+          "directInternet": true,
+          "region": {
+            "property": "location"
+          }
         }
       },
       "accepts": [],
@@ -381,6 +426,11 @@
           "title": "Address space",
           "description": "The virtual network's IPv4 address range, for example 10.1.0.0/16. Used by the detailed analysis level.",
           "pattern": "^([0-9]{1,3}\\.){3}[0-9]{1,3}/[0-9]{1,2}$"
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region of the virtual network and everything placed in it, such as westeurope. A region is the failure domain above the availability zones. Unset in Terraform: var.location."
         }
       },
       "terraform": {
@@ -390,7 +440,8 @@
             "id": true
           },
           "location": {
-            "variable": "location"
+            "property": "location",
+            "orVariable": "location"
           },
           "resource_group_name": {
             "variable": "resource_group_name"
@@ -399,7 +450,10 @@
             "property": "addressSpace",
             "list": true
           }
-        }
+        },
+        "notes": [
+          "Resources placed in the virtual network use var.location, which must be the network's location."
+        ]
       }
     },
     {

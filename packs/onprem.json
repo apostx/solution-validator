@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "onprem",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "label": "On-premises",
   "description": "A site's own infrastructure: networks and VLANs, firewalls, routers, servers, server clusters, load balancers and database servers.",
-  "vocabulary": 6,
+  "vocabulary": 9,
   "requires": {
     "core": "^0.2.0"
   },
@@ -21,6 +21,9 @@
           },
           "ipv6AddressSpace": {
             "property": "ipv6AddressSpace"
+          },
+          "region": {
+            "property": "site"
           }
         }
       },
@@ -37,6 +40,11 @@
           "title": "IPv6 address space",
           "description": "The network's IPv6 prefix, for example 2001:db8:100::/48. Optional: a network without one has no IPv6 addresses. Used by the detailed analysis level.",
           "pattern": "^[0-9a-fA-F:]+/[0-9]{1,3}$"
+        },
+        "site": {
+          "type": "string",
+          "title": "Site",
+          "description": "The site or data center of the network, the failure domain above racks and rooms. Two sites stand for two regions."
         }
       }
     },

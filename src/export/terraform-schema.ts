@@ -23,6 +23,8 @@ export const TerraformValue = Type.Union([
       map: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
       /** The value when the property is unset. */
       default: Type.Optional(Type.Unknown()),
+      /** A Terraform input variable the pack declares, used when the property is unset. */
+      orVariable: Type.Optional(AttributeName),
       family: Type.Optional(Type.Union([Type.Literal(4), Type.Literal(6)])),
       /** Keep only address ranges and values that `map` replaced. */
       ranges: Type.Optional(Type.Boolean()),

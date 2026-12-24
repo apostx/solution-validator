@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -966,7 +966,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "audit",
@@ -980,7 +1002,29 @@
                   },
                   "message": "The provider runs audit across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "audit",
+                      "property": "region"
+                    },
+                    "message": "audit does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "audit",
+                      "region": "not named"
+                    },
+                    "message": "audit and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "data-key",
@@ -994,7 +1038,29 @@
                   },
                   "message": "The provider runs data-key across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "data-key",
+                      "property": "region"
+                    },
+                    "message": "data-key does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "data-key",
+                      "region": "not named"
+                    },
+                    "message": "data-key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "db-credentials",
@@ -1008,7 +1074,29 @@
                   },
                   "message": "The provider runs db-credentials across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "db-credentials",
+                      "property": "region"
+                    },
+                    "message": "db-credentials does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db-credentials",
+                      "region": "not named"
+                    },
+                    "message": "db-credentials and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "handler",
@@ -1022,7 +1110,29 @@
                   },
                   "message": "The provider runs handler across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "handler",
+                      "property": "region"
+                    },
+                    "message": "handler does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "handler",
+                      "region": "not named"
+                    },
+                    "message": "handler and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -1036,7 +1146,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reporter",
@@ -1050,7 +1182,29 @@
                   },
                   "message": "The provider runs reporter across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reporter",
+                      "property": "region"
+                    },
+                    "message": "reporter does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reporter",
+                      "region": "not named"
+                    },
+                    "message": "reporter and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reports",
@@ -1064,7 +1218,29 @@
                   },
                   "message": "The provider runs reports across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reports",
+                      "property": "region"
+                    },
+                    "message": "reports does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reports",
+                      "region": "not named"
+                    },
+                    "message": "reports and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -1076,11 +1252,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -2033,7 +2209,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "audit",
@@ -2047,7 +2245,29 @@
                   },
                   "message": "The provider runs audit across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "audit",
+                      "property": "region"
+                    },
+                    "message": "audit does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "audit",
+                      "region": "not named"
+                    },
+                    "message": "audit and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "data-key",
@@ -2061,7 +2281,29 @@
                   },
                   "message": "The provider runs data-key across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "data-key",
+                      "property": "region"
+                    },
+                    "message": "data-key does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "data-key",
+                      "region": "not named"
+                    },
+                    "message": "data-key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "db-credentials",
@@ -2075,7 +2317,29 @@
                   },
                   "message": "The provider runs db-credentials across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "db-credentials",
+                      "property": "region"
+                    },
+                    "message": "db-credentials does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db-credentials",
+                      "region": "not named"
+                    },
+                    "message": "db-credentials and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "handler",
@@ -2089,7 +2353,29 @@
                   },
                   "message": "The provider runs handler across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "handler",
+                      "property": "region"
+                    },
+                    "message": "handler does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "handler",
+                      "region": "not named"
+                    },
+                    "message": "handler and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -2103,7 +2389,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reporter",
@@ -2117,7 +2425,29 @@
                   },
                   "message": "The provider runs reporter across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reporter",
+                      "property": "region"
+                    },
+                    "message": "reporter does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reporter",
+                      "region": "not named"
+                    },
+                    "message": "reporter and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reports",
@@ -2131,7 +2461,29 @@
                   },
                   "message": "The provider runs reports across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reports",
+                      "property": "region"
+                    },
+                    "message": "reports does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reports",
+                      "region": "not named"
+                    },
+                    "message": "reports and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -2143,11 +2495,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -3106,7 +3458,29 @@
                   },
                   "message": "The provider runs api across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "region"
+                    },
+                    "message": "api does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "audit",
@@ -3120,7 +3494,29 @@
                   },
                   "message": "The provider runs audit across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "audit",
+                      "property": "region"
+                    },
+                    "message": "audit does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "audit",
+                      "region": "not named"
+                    },
+                    "message": "audit and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "data-key",
@@ -3134,7 +3530,29 @@
                   },
                   "message": "The provider runs data-key across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "data-key",
+                      "property": "region"
+                    },
+                    "message": "data-key does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "data-key",
+                      "region": "not named"
+                    },
+                    "message": "data-key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "db-credentials",
@@ -3148,7 +3566,29 @@
                   },
                   "message": "The provider runs db-credentials across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "db-credentials",
+                      "property": "region"
+                    },
+                    "message": "db-credentials does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db-credentials",
+                      "region": "not named"
+                    },
+                    "message": "db-credentials and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "handler",
@@ -3162,7 +3602,29 @@
                   },
                   "message": "The provider runs handler across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "handler",
+                      "property": "region"
+                    },
+                    "message": "handler does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "handler",
+                      "region": "not named"
+                    },
+                    "message": "handler and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "orders",
@@ -3176,7 +3638,29 @@
                   },
                   "message": "The provider runs orders across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "region"
+                    },
+                    "message": "orders does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reporter",
@@ -3190,7 +3674,29 @@
                   },
                   "message": "The provider runs reporter across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reporter",
+                      "property": "region"
+                    },
+                    "message": "reporter does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reporter",
+                      "region": "not named"
+                    },
+                    "message": "reporter and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "reports",
@@ -3204,7 +3710,29 @@
                   },
                   "message": "The provider runs reports across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "reports",
+                      "property": "region"
+                    },
+                    "message": "reports does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "reports",
+                      "region": "not named"
+                    },
+                    "message": "reports and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []

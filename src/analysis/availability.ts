@@ -22,6 +22,22 @@ export interface AvailabilityFact {
   /** The failure domains it runs in, sorted. */
   domains: string[];
   evidence: Evidence[];
+  /** How it survives the loss of a region. */
+  regional: RegionalFact;
+}
+
+/** How a component survives the loss of a region, the failure domain above `domains`. */
+export interface RegionalFact {
+  /**
+   * - `global`: the provider runs it in many regions.
+   * - `redundant`: it runs, or keeps copies, in two or more regions.
+   * - `single`: it runs and keeps its data in one region.
+   * - `undecidable`: its regions, or those of its copies, are not known.
+   */
+  availability: "global" | "redundant" | "single" | "undecidable";
+  /** The regions it runs or keeps copies in, sorted. Unnamed regions are not listed. */
+  regions: string[];
+  evidence: Evidence[];
 }
 
 const GATEWAY_EVIDENCE = new Set(["INTERNET_ROUTE", "NAT_ROUTE", "PRIVATE_SERVICE_ROUTE"]);
@@ -47,7 +63,10 @@ export function checkAvailability(
     seen.add(component.id);
     const type = model.getType(component);
     if (!type || !isRuntime(type)) continue;
-    facts.set(component.id, factOf(network, component, type));
+    facts.set(component.id, {
+      ...factOf(network, component, type),
+      regional: regionalOf(network, model, component, type),
+    });
   }
 
   // Single points of failure on the paths of intents that pass.
@@ -91,12 +110,14 @@ function isRuntime(type: ComponentType): boolean {
   return endpoint !== undefined || gateway !== undefined || group !== undefined;
 }
 
-function factOf(network: Network, component: Component, type: ComponentType): AvailabilityFact {
+type ZoneFact = Omit<AvailabilityFact, "regional">;
+
+function factOf(network: Network, component: Component, type: ComponentType): ZoneFact {
   const fact = (
     availability: AvailabilityFact["availability"],
     domains: string[],
     evidence: Evidence[],
-  ): AvailabilityFact => ({ component: component.id, availability, domains, evidence });
+  ): ZoneFact => ({ component: component.id, availability, domains, evidence });
   const redundancy = type.traits.redundancy;
   const name = { component: component.id };
   if (redundancy?.managed !== undefined) {
@@ -164,6 +185,193 @@ function factOf(network: Network, component: Component, type: ComponentType): Av
     createEvidence("FAILURE_DOMAINS", { component: component.id, domains: unique.join(", ") }),
   );
   return fact(unique.length >= 2 ? "redundant" : "single", unique, evidence);
+}
+
+/** Where a component runs: the regions known by name, and places whose region is not known. */
+interface Locations {
+  known: Set<string>;
+  /** Ids of the networks or components whose region is not known. */
+  unknown: Set<string>;
+  evidence: Evidence[];
+}
+
+/**
+ * The regions a component runs in: those of the zones it and its group's members are placed in
+ * (for a gateway, attached to), or its own region otherwise. A network or component whose region is not known
+ * counts as one unnamed region. Undecidable when its position is not known.
+ */
+function locationsOf(
+  network: Network,
+  component: Component,
+  type: ComponentType,
+): Locations | { undecidable: Evidence[] } {
+  const locations: Locations = { known: new Set(), unknown: new Set(), evidence: [] };
+  const members = network.members(component);
+  if (!members.known) return { undecidable: members.step.evidence };
+  const placed: string[] = members.value.flatMap((party) =>
+    party.position === undefined ? [] : [party.position],
+  );
+  // A gateway that is not placed is where the zones it is attached to are.
+  if (placed.length === 0 && type.traits.gateway?.connects !== undefined) {
+    const attached = network.attachedZones(component);
+    if (attached.known) placed.push(...attached.value);
+  }
+  for (const position of placed) {
+    const region = network.regionOf(position);
+    if (region.known && region.value) {
+      locations.evidence.push(...region.evidence);
+      locations.known.add(region.value.region);
+    } else {
+      // One network is in one region, even when its name is not known.
+      if (!region.known) locations.evidence.push(...region.step.evidence);
+      locations.unknown.add(network.root(position) ?? position);
+    }
+  }
+  if (placed.length > 0) return locations;
+  const parameter = type.traits.redundancy?.region;
+  if (parameter !== undefined) {
+    const region = network.resolveParameter(component, type, parameter);
+    if (region.known) {
+      locations.evidence.push(...region.evidence);
+      if (typeof region.value === "string") {
+        locations.known.add(region.value);
+        return locations;
+      }
+    } else {
+      locations.evidence.push(...region.step.evidence);
+    }
+  }
+  locations.unknown.add(component.id);
+  return locations;
+}
+
+/**
+ * A component's regions and those of its copies: the components its `replicas` name, the
+ * components whose `replicaOf` names it, and its `replicaRegions`. Unset relations mean no
+ * copies, as an unset placement means no zone.
+ */
+function regionalOf(
+  network: Network,
+  model: SolutionModel,
+  component: Component,
+  type: ComponentType,
+): RegionalFact {
+  const name = { component: component.id };
+  const redundancy = type.traits.redundancy;
+  if (redundancy?.global !== undefined) {
+    const global = network.resolveParameter(component, type, redundancy.global);
+    if (!global.known) {
+      return { availability: "undecidable", regions: [], evidence: global.step.evidence };
+    }
+    if (global.value === true) {
+      return {
+        availability: "global",
+        regions: [],
+        evidence: [...global.evidence, createEvidence("GLOBAL_SERVICE", name)],
+      };
+    }
+  }
+  const own = locationsOf(network, component, type);
+  if ("undecidable" in own) {
+    return { availability: "undecidable", regions: [], evidence: own.undecidable };
+  }
+  const known = new Set(own.known);
+  const unknown = new Set(own.unknown);
+  const evidence = [...own.evidence];
+
+  const copies: Component[] = [];
+  const replicas = redundancy?.replicas && component.properties?.[redundancy.replicas.property];
+  if (Array.isArray(replicas)) {
+    for (const id of sortedUnique(replicas.filter((item) => typeof item === "string"))) {
+      const copy = model.getComponent(id);
+      if (copy && copy.id !== component.id) copies.push(copy);
+    }
+  }
+  const original = redundancy?.replicaOf && component.properties?.[redundancy.replicaOf.property];
+  if (typeof original === "string") {
+    const copy = model.getComponent(original);
+    if (copy && copy.id !== component.id && !copies.some((item) => item.id === copy.id)) {
+      copies.push(copy);
+    }
+  }
+  // Copies go both ways: the original keeps the copy's data too.
+  for (const other of model.components) {
+    if (other.id === component.id) continue;
+    const theirs = model.getType(other)?.traits.redundancy;
+    const names = theirs?.replicas && other.properties?.[theirs.replicas.property];
+    const of = theirs?.replicaOf && other.properties?.[theirs.replicaOf.property];
+    const linked = (Array.isArray(names) && names.includes(component.id)) || of === component.id;
+    if (linked && !copies.some((copy) => copy.id === other.id)) copies.push(other);
+  }
+  for (const copy of copies.sort((a, b) => compareStrings(a.id, b.id))) {
+    const copyType = model.getType(copy);
+    if (!copyType) continue;
+    const where = locationsOf(network, copy, copyType);
+    if ("undecidable" in where) {
+      return { availability: "undecidable", regions: [], evidence: where.undecidable };
+    }
+    for (const region of where.known) known.add(region);
+    for (const id of where.unknown) unknown.add(id);
+    evidence.push(
+      ...where.evidence,
+      createEvidence("REPLICA", {
+        component: component.id,
+        replica: copy.id,
+        regions: [...where.known].sort(compareStrings).join(", ") || "an unnamed region",
+      }),
+    );
+  }
+  const regionList = redundancy?.replicaRegions
+    ? component.properties?.[redundancy.replicaRegions.property]
+    : undefined;
+  if (Array.isArray(regionList)) {
+    const named = sortedUnique(
+      regionList.filter((item): item is string => typeof item === "string"),
+    );
+    for (const region of named) known.add(region);
+    if (named.length > 0) {
+      evidence.push(
+        createEvidence("REPLICA_REGIONS", { component: component.id, regions: named.join(", ") }),
+      );
+    }
+  }
+
+  const regions = [...known].sort(compareStrings);
+  const finish = (availability: RegionalFact["availability"]): RegionalFact => ({
+    availability,
+    regions,
+    evidence: uniqueEvidence(evidence),
+  });
+  if (known.size >= 2) {
+    evidence.push(
+      createEvidence("REGIONS", { component: component.id, regions: regions.join(", ") }),
+    );
+    return finish("redundant");
+  }
+  if (known.size + unknown.size <= 1) {
+    evidence.push(
+      createEvidence("SINGLE_REGION", {
+        component: component.id,
+        region: regions[0] ?? "not named",
+      }),
+    );
+    return finish("single");
+  }
+  for (const id of [...unknown].sort(compareStrings)) {
+    evidence.push(createEvidence("REGION_UNKNOWN", { component: id }));
+  }
+  return finish("undecidable");
+}
+
+/** Evidence without repeats, in its first order. */
+function uniqueEvidence(evidence: readonly Evidence[]): Evidence[] {
+  const seen = new Set<string>();
+  return evidence.filter((item) => {
+    const key = `${item.code}\u0000${JSON.stringify(item.params)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** The components an intent's traffic depends on: its ends and the gateways it passes. */

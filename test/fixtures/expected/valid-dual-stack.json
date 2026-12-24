@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -533,7 +533,29 @@
                   },
                   "message": "batch runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "bucket",
@@ -547,7 +569,29 @@
                   },
                   "message": "The provider runs bucket across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "bucket",
+                      "property": "region"
+                    },
+                    "message": "bucket does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "bucket",
+                      "region": "not named"
+                    },
+                    "message": "bucket and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "eigw",
@@ -561,7 +605,29 @@
                   },
                   "message": "The provider runs eigw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "eigw",
+                      "region": "not named"
+                    },
+                    "message": "eigw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -575,7 +641,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "web",
@@ -599,7 +687,29 @@
                   },
                   "message": "web runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "worker",
@@ -623,7 +733,29 @@
                   },
                   "message": "worker runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "not named"
+                    },
+                    "message": "worker and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -635,11 +767,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -1159,7 +1291,29 @@
                   },
                   "message": "batch runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "bucket",
@@ -1173,7 +1327,29 @@
                   },
                   "message": "The provider runs bucket across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "bucket",
+                      "property": "region"
+                    },
+                    "message": "bucket does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "bucket",
+                      "region": "not named"
+                    },
+                    "message": "bucket and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "eigw",
@@ -1187,7 +1363,29 @@
                   },
                   "message": "The provider runs eigw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "eigw",
+                      "region": "not named"
+                    },
+                    "message": "eigw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -1201,7 +1399,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "web",
@@ -1225,7 +1445,29 @@
                   },
                   "message": "web runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "worker",
@@ -1249,7 +1491,29 @@
                   },
                   "message": "worker runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "not named"
+                    },
+                    "message": "worker and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": []
@@ -1261,11 +1525,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 8,
+      "vocabulary": 9,
       "packs": [
         {
           "id": "aws",
-          "version": "0.12.0"
+          "version": "0.13.0"
         },
         {
           "id": "core",
@@ -1844,7 +2108,29 @@
                   },
                   "message": "batch runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "bucket",
@@ -1858,7 +2144,29 @@
                   },
                   "message": "The provider runs bucket across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "bucket",
+                      "property": "region"
+                    },
+                    "message": "bucket does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "bucket",
+                      "region": "not named"
+                    },
+                    "message": "bucket and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "eigw",
@@ -1872,7 +2180,29 @@
                   },
                   "message": "The provider runs eigw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "eigw",
+                      "region": "not named"
+                    },
+                    "message": "eigw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "igw",
@@ -1886,7 +2216,29 @@
                   },
                   "message": "The provider runs igw across failure domains."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "igw",
+                      "region": "not named"
+                    },
+                    "message": "igw and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "web",
@@ -1910,7 +2262,29 @@
                   },
                   "message": "web runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             },
             {
               "component": "worker",
@@ -1934,7 +2308,29 @@
                   },
                   "message": "worker runs in: us-east-1a."
                 }
-              ]
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vpc",
+                      "property": "region"
+                    },
+                    "message": "vpc does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "not named"
+                    },
+                    "message": "worker and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
             }
           ],
           "findings": [

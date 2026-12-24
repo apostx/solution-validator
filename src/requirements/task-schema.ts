@@ -125,6 +125,13 @@ export const RedundantRequirement = Type.Object(
     ...requirementBase,
     type: Type.Literal("redundant"),
     select: Selector,
+    /** `zone` (default): an availability zone or similar. `region`: a whole region. */
+    level: Type.Optional(Type.Union([Type.Literal("zone"), Type.Literal("region")])),
+    /**
+     * The matching components survive together rather than each on its own, as two single
+     * instances in different zones, or a standby stack in another region. Default: false.
+     */
+    together: Type.Optional(Type.Boolean()),
   },
   closed,
 );
