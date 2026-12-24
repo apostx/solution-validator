@@ -1,7 +1,7 @@
 {
   "id": "serverless-orders",
   "title": "Serverless orders API",
-  "description": "A minimal serverless application: API Gateway, Lambda and DynamoDB, plus an S3 bucket. The function is connected to the bucket but has no permission on it. The task asks that users can write to a data store, that no bucket is directly accessible from the internet, and that the solution uses Lambda.",
+  "description": "A minimal serverless application: API Gateway, Lambda and DynamoDB, plus an S3 bucket. The function is connected to the bucket but has no permission on it. The task asks that users can write to a data store, that no bucket is directly accessible from the internet, and that the solution uses Lambda. It also requires that writes go through a function (via) and that no EC2 instance is used (uses with max 0).",
   "packs": ["core", "aws"],
   "solution": {
     "schemaVersion": 1,
@@ -157,6 +157,32 @@
         "select": {
           "type": "aws.lambda"
         }
+      },
+      {
+        "id": "r4",
+        "type": "reachable",
+        "description": "Writes from the internet go through a function, not straight to the table.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        },
+        "action": "write",
+        "via": [
+          {
+            "category": "compute"
+          }
+        ]
+      },
+      {
+        "id": "r5",
+        "type": "uses",
+        "description": "No servers to manage: the solution uses no EC2 instances.",
+        "select": {
+          "type": "aws.ec2"
+        },
+        "max": 0
       }
     ],
     "meta": {

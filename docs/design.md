@@ -394,6 +394,11 @@ These details implement the decisions above. They are not product decisions; ope
 - **Implied ports** (Q28, #43): a `reachable` requirement with a port accepts a last intent without a port when the target can be reached on that port only, from the pack's data; when the target has several ports, the port is not known and the requirement is `undecidable` rather than `fail`.
 - **API Gateway service integrations** (Q29, #44): `aws` 0.8.0 lets DynamoDB tables and S3 buckets accept reads and writes from API Gateway. A route to the table or bucket stands for the integration and its execution role, as it already authorized the route's target.
 
+### Implementation notes (Iteration 16)
+
+- **Forbidding components** (Q30, #30): `uses` gets `max`; `min` defaults to 0 when `max` is given, so `max: 0` means "none". The evidence lists the matching components.
+- **Paths through components** (Q31, #31): `reachable` gets `via`, an ordered list of selectors that intermediate components of the chain must match. The search tracks how many of them a chain has passed. A requirement whose only working chain bypasses them fails with `PATH_BYPASSES_VIA` and returns that chain, so consumers can show the shortcut. "Only through" is `via` together with `not-reachable` for the direct path.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -435,3 +440,5 @@ These details implement the decisions above. They are not product decisions; ope
 | Q27 | Role tags: tasks declare roles, solvers tag components with `roles`, selectors match `role`; a role nobody has makes `not-reachable` undecidable and is reported. | Decided | [formats.md](formats.md#task) |
 | Q28 | A `reachable` port when the last intent states none: use the target's only port; with several, `undecidable`. | Decided | [formats.md](formats.md#task) |
 | Q29 | API Gateway AWS service integrations: DynamoDB and S3 accept `read` and `write` from API Gateway; the route stands for the execution role. | Decided | Iteration 15 notes above |
+| Q30 | Forbidding components: `uses` with `max` (and `min` defaulting to 0 then). | Decided | [formats.md](formats.md#task) |
+| Q31 | Paths through components: `reachable` with `via`, an ordered list of selectors for intermediate components; a bypassing chain fails with its own evidence. | Decided | [formats.md](formats.md#task) |

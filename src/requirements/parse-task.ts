@@ -96,10 +96,29 @@ function checkTask(task: Task, registry: Registry): Finding[] {
     const path = `/requirements/${index}`;
     if (requirement.type === "uses" || requirement.type === "redundant") {
       checkSelector(requirement.id, `${path}/select`, requirement.select);
+      if (
+        requirement.type === "uses" &&
+        requirement.min !== undefined &&
+        requirement.max !== undefined &&
+        requirement.min > requirement.max
+      ) {
+        findings.push(
+          createFinding("TASK_USES_RANGE_INVALID", [requirement.id], {
+            requirement: requirement.id,
+            min: requirement.min,
+            max: requirement.max,
+          }),
+        );
+      }
       return;
     }
     checkSelector(requirement.id, `${path}/from`, requirement.from);
     checkSelector(requirement.id, `${path}/to`, requirement.to);
+    if (requirement.type === "reachable") {
+      requirement.via?.forEach((selector, position) => {
+        checkSelector(requirement.id, `${path}/via/${position}`, selector);
+      });
+    }
     if (requirement.action !== undefined && !usable(registry.getAction(requirement.action)?.pack)) {
       unknown(requirement.id, `${path}/action`, "action", requirement.action);
     }

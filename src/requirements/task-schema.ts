@@ -57,6 +57,11 @@ export const ReachableRequirement = Type.Object(
     action: Type.Optional(Reference),
     /** The port of the last intent in the chain. */
     port: Type.Optional(Port),
+    /**
+     * Components the chain must pass through, in this order, between the source and the target,
+     * for example a queue or a cache. Each selector matches one component of the chain.
+     */
+    via: Type.Optional(Type.Array(Selector, { minItems: 1 })),
   },
   closed,
 );
@@ -76,14 +81,19 @@ export const NotReachableRequirement = Type.Object(
 );
 export type NotReachableRequirement = Type.Static<typeof NotReachableRequirement>;
 
-/** The solution contains at least `min` matching components. */
+/**
+ * The solution contains at least `min` and at most `max` matching components. `max: 0` forbids
+ * them, for example "do not use EC2 instances".
+ */
 export const UsesRequirement = Type.Object(
   {
     ...requirementBase,
     type: Type.Literal("uses"),
     select: Selector,
-    /** Default: 1. */
-    min: Type.Optional(Type.Integer({ minimum: 1 })),
+    /** Default: 1, or 0 when `max` is given. */
+    min: Type.Optional(Type.Integer({ minimum: 0 })),
+    /** Default: no upper bound. */
+    max: Type.Optional(Type.Integer({ minimum: 0 })),
   },
   closed,
 );

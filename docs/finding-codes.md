@@ -127,6 +127,7 @@ Reported by `parseTask` for invalid tasks and by `checkRequirements` for provide
 | `TASK_ID_DUPLICATE` | error | The id {id} is used by more than one provided component or requirement. | Provided component and requirement ids must be unique within a task. |
 | `TASK_REFERENCE_UNKNOWN` | error | {path} refers to an unknown {kind} {id}. | A provided component or a selector refers to a type, category, trait, action or port that the task's packs do not define. |
 | `TASK_SELECTOR_NOT_PROVIDED` | error | {path} selects {id}, which the task does not provide. | Requirements select by id only components the task provides, because the solver chooses every other id. |
+| `TASK_USES_RANGE_INVALID` | error | Requirement {requirement} asks for at least {min} and at most {max} components. | A `uses` requirement's `min` must not be greater than its `max`. |
 | `TASK_ROLE_UNKNOWN` | error | {path} selects the role {role}, which the task does not declare. | Role selectors name roles from the task's `roles`, so the solver knows which tags to use. |
 | `TASK_ROLE_DUPLICATE` | error | The task declares the role {role} more than once. | Role ids in a task's `roles` are unique. |
 | `TASK_ROLE_UNASSIGNED` | warning | No component has the role {role}, which the task declares. | The solver has not tagged any component with a role the task asks for; requirements that select it match nothing. |
@@ -220,9 +221,11 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `ANALYSIS_MISSING` | The analysis result has no {analysis} report. | The requirement needs an analysis that was not run. |
 | `PATH_FOUND` | Reachable: {path}. | A chain of intents with a pass verdict leads from a source to a target. |
 | `PATH_UNDECIDABLE` | A chain exists, {path}, but these intents are undecidable: {intents}. | The only chains include intents whose verdict is undecidable. |
+| `PATH_BYPASSES_VIA` | Reachable, but not through {via}: {path}. | A chain of passing intents leads to a target, but not through the components the requirement names in `via`. |
 | `PATH_MISSING` | No chain of intents leads from {from} to {to}{purpose}. | No chain of passing or undecidable intents connects a source to a target. |
 | `ACCESSIBLE` | {to} is directly accessible from {from}{purpose}. | The connectivity and authorization checks pass for this pair. |
 | `MAYBE_ACCESSIBLE` | Whether {to} is directly accessible from {from}{purpose} is undecidable. | The checks for this pair are undecidable. |
 | `NOT_ACCESSIBLE` | No matching target is directly accessible from a matching source ({pairs} pairs checked). | The connectivity or authorization check fails for every pair. |
 | `ACCESS_UNMODELED` | {to} has neither an endpoint nor access control, so direct access cannot be decided. | The target's type does not model how it is reached. |
 | `USES_COUNT` | {count} component(s) match {selector}; at least {min} required. | How many components match the selector. |
+| `USES_MAX` | {count} component(s) match {selector}; at most {max} allowed. Matching: {components}. | How many components match the selector of a `uses` requirement with a maximum, and which. |
