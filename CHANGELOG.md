@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/apostx/solution-validator/compare/v0.16.0...v0.17.0) (2026-12-24)
+
+
+### Features
+
+* caching, containers and file storage in the aws pack (iteration 17) ([#52](https://github.com/apostx/solution-validator/issues/52)) ([e0f09d7](https://github.com/apostx/solution-validator/commit/e0f09d78dbd039caa81931a160a29a46f954ae50))
+
 ## [0.16.0](https://github.com/apostx/solution-validator/compare/v0.15.0...v0.16.0) (2026-12-24)
 
 
