@@ -1,0 +1,296 @@
+{
+  "id": "signed-in-orders",
+  "title": "Signed-in orders (Cognito, authorizers)",
+  "description": "Customers sign in with a Cognito user pool before the orders API lets them place orders, and staff reach the admin API through a Lambda authorizer. A status API was added later without an authorizer, and its function reads the orders table, so orders can be read without signing in. Set the status API's authorizer to customers (Properties tab) and watch the Task tab. Endpoints that need a sign-in are not counted as accessible from the internet.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 260
+          }
+        }
+      },
+      {
+        "id": "customers",
+        "type": "aws.cognito-user-pool",
+        "properties": {
+          "selfSignUp": true,
+          "mfa": "optional"
+        },
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 20
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "authorizer": "customers",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "orders-fn"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 140
+          }
+        }
+      },
+      {
+        "id": "orders-fn",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 480,
+            "y": 140
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "meta": {
+          "position": {
+            "x": 760,
+            "y": 260
+          }
+        }
+      },
+      {
+        "id": "admin-api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "authorizer": "staff-check",
+          "routes": [
+            {
+              "path": "/admin",
+              "target": "admin-fn"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 300
+          }
+        }
+      },
+      {
+        "id": "staff-check",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": []
+        },
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 420
+          }
+        }
+      },
+      {
+        "id": "admin-fn",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "read"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 480,
+            "y": 300
+          }
+        }
+      },
+      {
+        "id": "status-api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "routes": [
+            {
+              "path": "/status",
+              "target": "status-fn"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 540
+          }
+        }
+      },
+      {
+        "id": "status-fn",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "read"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 480,
+            "y": 540
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "sign-in",
+        "from": "users",
+        "to": "customers",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "place",
+        "from": "users",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "place-fn",
+        "from": "api",
+        "to": "orders-fn",
+        "action": "invoke"
+      },
+      {
+        "id": "place-write",
+        "from": "orders-fn",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "admin",
+        "from": "users",
+        "to": "admin-api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "admin-call",
+        "from": "admin-api",
+        "to": "admin-fn",
+        "action": "invoke"
+      },
+      {
+        "id": "admin-read",
+        "from": "admin-fn",
+        "to": "orders",
+        "action": "read"
+      },
+      {
+        "id": "status",
+        "from": "users",
+        "to": "status-api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "status-call",
+        "from": "status-api",
+        "to": "status-fn",
+        "action": "invoke"
+      },
+      {
+        "id": "status-read",
+        "from": "status-fn",
+        "to": "orders",
+        "action": "read"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "signed-in-orders",
+    "title": "Only signed-in callers",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "uses",
+        "description": "Use Amazon Cognito for user sign-in.",
+        "select": {
+          "type": "aws.cognito-user-pool"
+        }
+      },
+      {
+        "id": "r2",
+        "type": "authenticated",
+        "description": "Only signed-in customers may place orders.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "type": "aws.dynamodb"
+        },
+        "action": "write"
+      },
+      {
+        "id": "r3",
+        "type": "authenticated",
+        "description": "Nobody reads the orders without signing in.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "type": "aws.dynamodb"
+        },
+        "action": "read"
+      },
+      {
+        "id": "r4",
+        "type": "not-reachable",
+        "description": "No data store is directly accessible from the internet.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        }
+      }
+    ]
+  }
+}

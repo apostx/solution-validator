@@ -14,6 +14,7 @@ import highAvailability from "./scenarios/high-availability.json";
 import onpremWebTier from "./scenarios/onprem-web-tier.json";
 import roleTags from "./scenarios/role-tags.json";
 import serverlessOrders from "./scenarios/serverless-orders.json";
+import signedInOrders from "./scenarios/signed-in-orders.json";
 import webAndWorkers from "./scenarios/web-and-workers.json";
 import webTier from "./scenarios/web-tier.json";
 
@@ -47,6 +48,7 @@ export const SCENARIOS: Scenario[] = [
   containersAndCaches as Scenario,
   decoupledOrders as Scenario,
   encryptedOrders as Scenario,
+  signedInOrders as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,
