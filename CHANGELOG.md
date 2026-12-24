@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/apostx/solution-validator/compare/v0.21.0...v0.22.0) (2026-12-24)
+
+
+### Features
+
+* route traffic with DNS failover (iteration 22) ([#62](https://github.com/apostx/solution-validator/issues/62)) ([6369a5a](https://github.com/apostx/solution-validator/commit/6369a5a3b7c1185e12c2a8209d7ba01d718acc46))
+
 ## [0.21.0](https://github.com/apostx/solution-validator/compare/v0.20.0...v0.21.0) (2026-12-24)
 
 
