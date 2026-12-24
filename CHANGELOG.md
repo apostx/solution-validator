@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/apostx/solution-validator/compare/v0.20.0...v0.21.0) (2026-12-24)
+
+
+### Features
+
+* regions and replication (iteration 21) ([#60](https://github.com/apostx/solution-validator/issues/60)) ([a8b55e2](https://github.com/apostx/solution-validator/commit/a8b55e2b442d2cd0512a0bc95727acb07dbdfefc))
+
 ## [0.20.0](https://github.com/apostx/solution-validator/compare/v0.19.0...v0.20.0) (2026-12-24)
 
 
