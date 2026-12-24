@@ -9,7 +9,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 7,
+      "vocabulary": 8,
       "packs": [
         {
           "id": "core",
@@ -707,7 +707,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 7,
+      "vocabulary": 8,
       "packs": [
         {
           "id": "core",
@@ -1405,7 +1405,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 7,
+      "vocabulary": 8,
       "packs": [
         {
           "id": "core",

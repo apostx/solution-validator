@@ -21,6 +21,7 @@
       "category": "compute",
       "traits": [
         "access-controlled",
+        "authenticator",
         "endpoint",
         "principal",
         "redundancy"

@@ -24,6 +24,7 @@ describe("exportTerraform", () => {
     ["valid-containers", "terraform-containers.tf"],
     ["valid-messaging", "terraform-messaging.tf"],
     ["valid-encryption", "terraform-encryption.tf"],
+    ["valid-authentication", "terraform-authentication.tf"],
   ])("exports %s", async (name, file) => {
     const result = exportTerraform(model(name));
     await expect(result.hcl).toMatchFileSnapshot(`./fixtures/expected/${file}`);
