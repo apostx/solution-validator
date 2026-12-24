@@ -71,7 +71,17 @@ export const CategoryDefinition = Type.Object(
 export type CategoryDefinition = Type.Static<typeof CategoryDefinition>;
 
 export const ActionDefinition = Type.Object(
-  { id: Name, label: Label, description: Description },
+  {
+    id: Name,
+    label: Label,
+    description: Description,
+    /**
+     * Which way data moves. Default: from the intent's source to its target. `reverse`: from the
+     * target to the source, although the source opens the connection, as when a consumer
+     * receives messages from a queue. Requirement chains follow the data.
+     */
+    flow: Type.Optional(Type.Literal("reverse")),
+  },
   closed,
 );
 export type ActionDefinition = Type.Static<typeof ActionDefinition>;

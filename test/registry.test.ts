@@ -6,9 +6,9 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.9.0",
+      "aws@0.10.0",
       "azure@0.2.0",
-      "core@0.2.1",
+      "core@0.2.2",
       "onprem@0.2.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -17,6 +17,11 @@ describe("createRegistry", () => {
       "aws.lambda",
       "aws.dynamodb",
       "aws.s3",
+      "aws.sqs",
+      "aws.sns",
+      "aws.eventbridge",
+      "aws.kinesis",
+      "aws.firehose",
       "aws.vpc",
       "aws.subnet",
       "aws.internet-gateway",
@@ -76,7 +81,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.9.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.10.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });

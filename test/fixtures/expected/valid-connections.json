@@ -13,11 +13,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -1370,11 +1370,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {
@@ -2920,11 +2920,11 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.1"
+          "version": "0.2.2"
         }
       ],
       "options": {

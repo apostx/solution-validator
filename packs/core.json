@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "label": "Core",
   "description": "Provider-neutral basics: common categories, actions, ports and the internet.",
   "vocabulary": 1,
@@ -57,6 +57,17 @@
       "id": "connect",
       "label": "Connect",
       "description": "Open a network connection."
+    },
+    {
+      "id": "send",
+      "label": "Send",
+      "description": "Put a message or a record into a queue, topic or stream."
+    },
+    {
+      "id": "receive",
+      "label": "Receive",
+      "description": "Take messages or records from a queue or stream. The receiver opens the connection, and the data flows to it.",
+      "flow": "reverse"
     }
   ],
   "ports": [

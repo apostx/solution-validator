@@ -406,6 +406,13 @@ These details implement the decisions above. They are not product decisions; ope
 - **Shared ports:** `core` 0.2.1 adds `redis`, `memcached` and `nfs`. As a consequence, exposure facts of components without endpoint ports now also list these ports when the filters allow them.
 - **Not yet:** Kinesis needs the same modeling as message queues, so it waits for Q32. The Kubernetes control plane endpoint, ECS task definitions and EFS access points are not modeled.
 
+### Implementation notes (Iteration 18)
+
+- **Data flow** (Q32): action definitions get `flow: "reverse"`, and `core` 0.2.2 adds `send` and the reverse-flow `receive`. Intents keep the direction of the connection, so the network and permission checks are unchanged: a consumer opens the connection to the queue and needs permission to receive. Requirement chains follow the data instead, so a chain runs from the producer through the queue to the consumer, and `via` works on it. Chain steps of such intents carry `flow: "reverse"`.
+- **Forwarders that receive:** the forwarding check does not apply to reverse-flow intents, because receiving from a source is not forwarding to it (Data Firehose reading a Kinesis stream).
+- **New AWS types** (#32, #37): `aws` 0.10.0 adds SQS queues and Kinesis data streams (access-controlled endpoints with `send` and `receive`), SNS topics and EventBridge buses (forwarders whose subscriptions or rules deliver and authorize), and Data Firehose (a forwarder with a role that can receive from a stream). Lambda accepts deliveries from SNS and EventBridge, queues from topics and buses, S3 from Firehose, and permissions can grant `send` and `receive`.
+- **Not modeled:** queue depth, retries, dead-letter queues, ordering and batching, which are runtime behavior; queue policies and event source mappings appear as Terraform notes.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -449,4 +456,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q29 | API Gateway AWS service integrations: DynamoDB and S3 accept `read` and `write` from API Gateway; the route stands for the execution role. | Decided | Iteration 15 notes above |
 | Q30 | Forbidding components: `uses` with `max` (and `min` defaulting to 0 then). | Decided | [formats.md](formats.md#task) |
 | Q31 | Paths through components: `reachable` with `via`, an ordered list of selectors for intermediate components; a bypassing chain fails with its own evidence. | Decided | [formats.md](formats.md#task) |
-| Q32 | Messaging (#32) and streams: consumers open the connection to a queue, but data flows from the queue to them. Proposal: core actions `send` and `receive`, and an action option `flow: "reverse"` that makes `reachable` chains traverse such an intent from its target to its source; queues and streams are access-controlled endpoints, topics and event buses forwarders whose subscriptions or rules route messages. | Proposed | Iteration 17 notes |
+| Q32 | Messaging and streams: core actions `send` and `receive`; actions may flow in reverse (`flow: "reverse"`), and requirement chains follow the data while intents keep the connection's direction; queues and streams are access-controlled endpoints, topics and event buses forwarders whose subscriptions or rules deliver. | Decided | Iteration 18 notes |

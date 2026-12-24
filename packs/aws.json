@@ -1,9 +1,9 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
   "vocabulary": 6,
   "requires": {
     "core": "^0.2.0"
@@ -125,6 +125,18 @@
             "type": "aws.alb"
           },
           "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "type": "aws.sns"
+          },
+          "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "type": "aws.eventbridge"
+          },
+          "actions": ["invoke"]
         }
       ],
       "properties": {
@@ -148,7 +160,7 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
               }
             },
             "required": ["resource", "access"]
@@ -294,6 +306,12 @@
             "type": "aws.api-gateway"
           },
           "actions": ["read", "write"]
+        },
+        {
+          "from": {
+            "type": "aws.firehose"
+          },
+          "actions": ["write"]
         }
       ],
       "properties": {
@@ -356,6 +374,408 @@
         ],
         "notes": [
           "Public reads also need a bucket policy (aws_s3_bucket_policy), which is not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.sqs",
+      "label": "SQS queue",
+      "description": "A managed message queue. Producers send messages and consumers receive them: the consumer opens the connection (a Lambda function through its event source mapping, with its own role's permission), and the messages flow to it.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"],
+            "receive": ["receive"],
+            "send-receive": ["send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send", "receive"]
+        },
+        {
+          "from": {
+            "type": "aws.api-gateway"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "aws.sns"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "aws.eventbridge"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "fifo": {
+          "type": "boolean",
+          "title": "FIFO",
+          "description": "First-in-first-out ordering. Informational only.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "aws_sqs_queue",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "fifo_queue": {
+            "property": "fifo"
+          }
+        },
+        "notes": [
+          "Queue policies for SNS or EventBridge deliveries and Lambda event source mappings (aws_lambda_event_source_mapping) are not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.sns",
+      "label": "SNS topic",
+      "description": "A managed publish and subscribe topic. Publishers send messages; each subscription delivers them to a queue, a function or another target.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "subscriptions"
+          },
+          "authorizes": true
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"]
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "aws.api-gateway"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "aws.eventbridge"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "subscriptions": {
+          "type": "array",
+          "title": "Subscriptions",
+          "description": "Each subscription delivers the topic's messages to a target. It also stands for the target's permission for the delivery.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              },
+              "filter": {
+                "type": "string",
+                "title": "Filter",
+                "description": "Informational only."
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_sns_topic",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "notes": [
+          "Subscriptions (aws_sns_topic_subscription) and the queue policies they need are not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.eventbridge",
+      "label": "EventBridge event bus",
+      "description": "A managed event bus. Publishers send events; each rule delivers matching events to a target.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "rules"
+          },
+          "authorizes": true
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"]
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "aws.api-gateway"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "title": "Rules",
+          "description": "Each rule delivers matching events to a target. It also stands for the permission for the delivery.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              },
+              "filter": {
+                "type": "string",
+                "title": "Filter",
+                "description": "Informational only."
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_cloudwatch_event_bus",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "notes": [
+          "Rules and targets (aws_cloudwatch_event_rule, aws_cloudwatch_event_target) are not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.kinesis",
+      "label": "Kinesis data stream",
+      "description": "A managed data stream. Producers send records and consumers receive them: the consumer opens the connection, and the records flow to it.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"],
+            "receive": ["receive"],
+            "send-receive": ["send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send", "receive"]
+        },
+        {
+          "from": {
+            "type": "aws.api-gateway"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "aws.firehose"
+          },
+          "actions": ["receive"]
+        }
+      ],
+      "properties": {
+        "onDemand": {
+          "type": "boolean",
+          "title": "On-demand",
+          "description": "On-demand capacity instead of provisioned shards.",
+          "default": true
+        }
+      },
+      "terraform": {
+        "resource": "aws_kinesis_stream",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "blocks": [
+          {
+            "name": "stream_mode_details",
+            "attributes": {
+              "stream_mode": {
+                "property": "onDemand",
+                "map": {
+                  "true": "ON_DEMAND",
+                  "false": "PROVISIONED"
+                }
+              }
+            },
+            "requireAny": ["stream_mode"]
+          }
+        ],
+        "notes": ["Provisioned streams need shard_count."]
+      }
+    },
+    {
+      "id": "aws.firehose",
+      "label": "Data Firehose stream",
+      "description": "Delivers streaming data to a destination such as an S3 bucket. Producers send records to it, or it receives them from a Kinesis data stream with its role's permission.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "destinations"
+          },
+          "authorizes": true
+        },
+        "principal": {
+          "grants": {
+            "property": "permissions"
+          }
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"]
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "aws.api-gateway"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "destinations": {
+          "type": "array",
+          "title": "Destinations",
+          "description": "Where it delivers the data. Each destination also stands for its permission to write there.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              },
+              "filter": {
+                "type": "string",
+                "title": "Filter",
+                "description": "Informational only."
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        },
+        "permissions": {
+          "type": "array",
+          "title": "Permissions",
+          "description": "What its role may do, such as receiving from a Kinesis data stream.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_kinesis_firehose_delivery_stream",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "notes": [
+          "Set destination and its configuration block, such as extended_s3_configuration with the bucket and a role."
         ]
       }
     },
@@ -1018,7 +1438,7 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
               }
             },
             "required": ["resource", "access"]
@@ -1240,7 +1660,7 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
               }
             },
             "required": ["resource", "access"]
@@ -1472,7 +1892,7 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
               }
             },
             "required": ["resource", "access"]
@@ -1580,7 +2000,7 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
               }
             },
             "required": ["resource", "access"]
@@ -1701,7 +2121,7 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
               }
             },
             "required": ["resource", "access"]

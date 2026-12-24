@@ -143,6 +143,8 @@ The table below checks whether the proposed vocabulary covers the components the
 | Object storage | S3 | Blob Storage | File / object server | `endpoint` + `access-controlled` |
 | In-memory cache | ElastiCache, DAX | Azure Cache for Redis | Redis or Memcached server | `endpoint` (+ `access-controlled` for DAX), `redundancy` |
 | Shared file system | EFS | Azure Files | NFS server | `endpoint`, `redundancy` |
+| Message queue, stream | SQS, Kinesis | Service Bus queue, Event Hubs | Message broker | `endpoint` + `access-controlled` (`send`, `receive`) |
+| Topic, event bus | SNS, EventBridge | Service Bus topic, Event Grid | Message broker topic | `endpoint` + `forwarder` + `access-controlled` |
 | Workload identity | IAM role | Managed identity | Service account | grants on `principal` |
 | Failure domain | Availability zone (on a subnet) | Availability zone (on a resource) | Rack, room or site (on a resource) | `zone` (`failureDomain`); Azure and on-premises: `redundancy` (`domains`) |
 | Provider-managed redundancy | S3, DynamoDB, Lambda | Zone-redundant Blob Storage, Cosmos DB, Functions, API Management | — | `redundancy` (`managed`, a setting in Azure) |

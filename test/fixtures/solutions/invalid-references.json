@@ -6,7 +6,7 @@
     { "id": "users", "type": "core.internet" },
     { "id": "fn", "type": "aws.lambda", "placement": ["users", "vpc"] },
     { "id": "fn", "type": "aws.dynamodb" },
-    { "id": "queue", "type": "aws.sqs" }
+    { "id": "queue", "type": "aws.mq-broker" }
   ],
   "intents": [
     { "id": "i1", "from": "users", "to": "api", "port": "https" },

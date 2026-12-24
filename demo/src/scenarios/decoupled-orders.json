@@ -1,0 +1,320 @@
+{
+  "id": "decoupled-orders",
+  "title": "Decoupled orders (SNS, SQS, Kinesis, Firehose)",
+  "description": "Orders come in through API Gateway and a function that publishes them to an SNS topic. The topic delivers them to an SQS queue, from which a worker function receives them, and to an audit function that sends events to a Kinesis stream, which Firehose archives in S3. The worker and Firehose open their connections to the queue and the stream, but the data flows to them, so the task's chains go through the queue and the stream. Remove the worker's receive permission, or a subscription of the topic, and watch the requirements change.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "intake"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "intake",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-topic",
+              "access": "send"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "orders-topic",
+        "type": "aws.sns",
+        "properties": {
+          "subscriptions": [
+            {
+              "target": "orders-queue"
+            },
+            {
+              "target": "audit"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 660,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "orders-queue",
+        "type": "aws.sqs",
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 90
+          }
+        }
+      },
+      {
+        "id": "worker",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-queue",
+              "access": "receive"
+            },
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1100,
+            "y": 90
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "meta": {
+          "position": {
+            "x": 1320,
+            "y": 90
+          }
+        }
+      },
+      {
+        "id": "audit",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "audit-stream",
+              "access": "send"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 330
+          }
+        }
+      },
+      {
+        "id": "audit-stream",
+        "type": "aws.kinesis",
+        "properties": {
+          "onDemand": true
+        },
+        "meta": {
+          "position": {
+            "x": 1100,
+            "y": 330
+          }
+        }
+      },
+      {
+        "id": "archiver",
+        "type": "aws.firehose",
+        "properties": {
+          "destinations": [
+            {
+              "target": "archive"
+            }
+          ],
+          "permissions": [
+            {
+              "resource": "audit-stream",
+              "access": "receive"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1320,
+            "y": 330
+          }
+        }
+      },
+      {
+        "id": "archive",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false
+        },
+        "meta": {
+          "position": {
+            "x": 1540,
+            "y": 330
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "i1",
+        "from": "users",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "i2",
+        "from": "api",
+        "to": "intake",
+        "action": "invoke"
+      },
+      {
+        "id": "i3",
+        "from": "intake",
+        "to": "orders-topic",
+        "action": "send"
+      },
+      {
+        "id": "i4",
+        "from": "orders-topic",
+        "to": "orders-queue",
+        "action": "send"
+      },
+      {
+        "id": "i5",
+        "from": "worker",
+        "to": "orders-queue",
+        "action": "receive"
+      },
+      {
+        "id": "i6",
+        "from": "worker",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "i7",
+        "from": "orders-topic",
+        "to": "audit",
+        "action": "invoke"
+      },
+      {
+        "id": "i8",
+        "from": "audit",
+        "to": "audit-stream",
+        "action": "send"
+      },
+      {
+        "id": "i9",
+        "from": "archiver",
+        "to": "audit-stream",
+        "action": "receive"
+      },
+      {
+        "id": "i10",
+        "from": "archiver",
+        "to": "archive",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "decoupled-orders",
+    "title": "Decoupled order processing",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Orders reach the database through a queue, so intake keeps working when the workers are down.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "type": "aws.dynamodb"
+        },
+        "action": "write",
+        "via": [
+          {
+            "type": "aws.sqs"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "Audit events are archived in S3 through a stream.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "type": "aws.s3"
+        },
+        "action": "write",
+        "via": [
+          {
+            "type": "aws.kinesis"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "type": "not-reachable",
+        "description": "No data store is directly accessible from the internet.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        }
+      },
+      {
+        "id": "r4",
+        "type": "uses",
+        "description": "No servers to manage.",
+        "select": {
+          "type": "aws.ec2"
+        },
+        "max": 0
+      }
+    ]
+  }
+}

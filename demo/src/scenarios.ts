@@ -7,6 +7,7 @@ import azureServerless from "./scenarios/azure-serverless.json";
 import azureWebTier from "./scenarios/azure-web-tier.json";
 import connectionMistakes from "./scenarios/connection-mistakes.json";
 import containersAndCaches from "./scenarios/containers-and-caches.json";
+import decoupledOrders from "./scenarios/decoupled-orders.json";
 import dualStack from "./scenarios/dual-stack.json";
 import highAvailability from "./scenarios/high-availability.json";
 import onpremWebTier from "./scenarios/onprem-web-tier.json";
@@ -43,6 +44,7 @@ export const SCENARIOS: Scenario[] = [
   webTier as Scenario,
   highAvailability as Scenario,
   containersAndCaches as Scenario,
+  decoupledOrders as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,

@@ -1,0 +1,180 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "aws"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "api",
+      "type": "aws.api-gateway",
+      "properties": {
+        "endpoint": "public",
+        "routes": [
+          {
+            "path": "/orders",
+            "target": "intake"
+          }
+        ]
+      }
+    },
+    {
+      "id": "intake",
+      "type": "aws.lambda",
+      "properties": {
+        "permissions": [
+          {
+            "resource": "orders-topic",
+            "access": "send"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders-topic",
+      "type": "aws.sns",
+      "properties": {
+        "subscriptions": [
+          {
+            "target": "orders-queue"
+          },
+          {
+            "target": "audit"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders-queue",
+      "type": "aws.sqs"
+    },
+    {
+      "id": "worker",
+      "type": "aws.lambda",
+      "properties": {
+        "permissions": [
+          {
+            "resource": "orders-queue",
+            "access": "receive"
+          },
+          {
+            "resource": "orders",
+            "access": "write"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "type": "aws.dynamodb"
+    },
+    {
+      "id": "audit",
+      "type": "aws.lambda",
+      "properties": {
+        "permissions": [
+          {
+            "resource": "audit-stream",
+            "access": "send"
+          }
+        ]
+      }
+    },
+    {
+      "id": "audit-stream",
+      "type": "aws.kinesis",
+      "properties": {
+        "onDemand": true
+      }
+    },
+    {
+      "id": "archiver",
+      "type": "aws.firehose",
+      "properties": {
+        "destinations": [
+          {
+            "target": "archive"
+          }
+        ],
+        "permissions": [
+          {
+            "resource": "audit-stream",
+            "access": "receive"
+          }
+        ]
+      }
+    },
+    {
+      "id": "archive",
+      "type": "aws.s3",
+      "properties": {
+        "publicAccess": false
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "i1",
+      "from": "users",
+      "to": "api",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "i2",
+      "from": "api",
+      "to": "intake",
+      "action": "invoke"
+    },
+    {
+      "id": "i3",
+      "from": "intake",
+      "to": "orders-topic",
+      "action": "send"
+    },
+    {
+      "id": "i4",
+      "from": "orders-topic",
+      "to": "orders-queue",
+      "action": "send"
+    },
+    {
+      "id": "i5",
+      "from": "worker",
+      "to": "orders-queue",
+      "action": "receive"
+    },
+    {
+      "id": "i6",
+      "from": "worker",
+      "to": "orders",
+      "action": "write"
+    },
+    {
+      "id": "i7",
+      "from": "orders-topic",
+      "to": "audit",
+      "action": "invoke"
+    },
+    {
+      "id": "i8",
+      "from": "audit",
+      "to": "audit-stream",
+      "action": "send"
+    },
+    {
+      "id": "i9",
+      "from": "archiver",
+      "to": "audit-stream",
+      "action": "receive"
+    },
+    {
+      "id": "i10",
+      "from": "archiver",
+      "to": "archive",
+      "action": "write"
+    }
+  ]
+}
