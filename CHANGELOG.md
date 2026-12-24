@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/apostx/solution-validator/compare/v0.15.0...v0.16.0) (2026-12-24)
+
+
+### Features
+
+* forbid components and require paths through components (iteration 16) ([#50](https://github.com/apostx/solution-validator/issues/50)) ([deffa2b](https://github.com/apostx/solution-validator/commit/deffa2be42ca197d2cfaee707392159ae6318e32))
+
 ## [0.15.0](https://github.com/apostx/solution-validator/compare/v0.14.0...v0.15.0) (2026-12-24)
 
 
