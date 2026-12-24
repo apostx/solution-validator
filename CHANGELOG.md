@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/apostx/solution-validator/compare/v0.18.0...v0.19.0) (2026-12-24)
+
+
+### Features
+
+* encryption and secrets (iteration 19) ([#56](https://github.com/apostx/solution-validator/issues/56)) ([1fdecf9](https://github.com/apostx/solution-validator/commit/1fdecf9eb170963ad31f8341e248007030bc90aa))
+
 ## [0.18.0](https://github.com/apostx/solution-validator/compare/v0.17.0...v0.18.0) (2026-12-24)
 
 
