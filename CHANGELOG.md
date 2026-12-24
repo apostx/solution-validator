@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/apostx/solution-validator/compare/v0.23.1...v0.24.0) (2026-12-24)
+
+
+### Features
+
+* model default security groups and address translation (iteration 24) ([#71](https://github.com/apostx/solution-validator/issues/71)) ([04f64ce](https://github.com/apostx/solution-validator/commit/04f64cee01291786cc8ad04c78499972325f2232))
+
 ## [0.23.1](https://github.com/apostx/solution-validator/compare/v0.23.0...v0.23.1) (2026-12-24)
 
 
