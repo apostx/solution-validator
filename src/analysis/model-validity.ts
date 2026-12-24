@@ -205,7 +205,7 @@ const RULE_PEERS: readonly string[] = PEER_KEYWORDS;
 /**
  * Checks what network traits refer to: routers serve zones and route to gateways, gateways
  * connect zones, traffic filters attach to the kinds their `attachTo` allows, and rule peers are
- * keywords (`any`, `internet`, `network`), IPv4 ranges or existing ids. Missing ids are reported by the property schemas.
+ * keywords (`any`, `internet`, `network`, `members`), address ranges or existing ids. Missing ids are reported by the property schemas.
  */
 /**
  * A component's encryption key must control some of the actions on the data it encrypts, as a

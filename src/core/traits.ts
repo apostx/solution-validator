@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { LevelName, Name, PropertyName } from "./ids";
+import { LevelName, Name, PropertyName, TypeId } from "./ids";
 
 /**
  * The version of the trait vocabulary this library implements. A pack declares the version it
@@ -25,8 +25,11 @@ import { LevelName, Name, PropertyName } from "./ids";
  *   to healthy targets, such as DNS failover.
  * - 11: the `backup` trait: backups, point-in-time recovery, retention and copies in other
  *   regions, kept by a component itself or by a backup plan that covers it.
+ * - 12: `zone.defaultFilter`, the `members` rule peer and `gateway.translates`: filters that
+ *   apply to members of a network without one of their own, and gateways that carry only
+ *   components with public addresses.
  */
-export const TRAIT_VOCABULARY_VERSION = 11;
+export const TRAIT_VOCABULARY_VERSION = 12;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -44,7 +47,7 @@ export const FILTER_ATTACHMENTS = ["component", "zone", "self"] as const;
 export const ENDPOINT_LOCATIONS = ["placement", "provider"] as const;
 export const FILTER_DIRECTIONS = ["inbound", "outbound"] as const;
 /** Rule peers that are keywords rather than ids or address ranges. */
-export const PEER_KEYWORDS = ["any", "internet", "network"] as const;
+export const PEER_KEYWORDS = ["any", "internet", "network", "members"] as const;
 
 /**
  * A traffic filter rule that a type applies itself (`traffic-filter.baseRules`). Its peer is a
@@ -162,6 +165,14 @@ export const TraitParameters = {
        * Azure). Zones placed in it inherit it.
        */
       directInternet: Type.Optional(bindable(Type.Boolean())),
+      /**
+       * A filter for the members of the zone's network that have no filter of `type` attached,
+       * as a network's default security group: a filter of that type with these rules. The
+       * rule peer `members` names the other components it applies to.
+       */
+      defaultFilter: Type.Optional(
+        Type.Object({ type: TypeId, rules: Type.Array(BaseRule) }, closed),
+      ),
     },
     closed,
   ),
@@ -197,6 +208,12 @@ export const TraitParameters = {
       families: Type.Optional(
         Type.Array(Type.Union([Type.Literal(4), Type.Literal(6)]), { minItems: 1 }),
       ),
+      /**
+       * The gateway translates private IPv4 addresses for the connections it carries to the
+       * internet. With `false`, as with an AWS internet gateway, only components with a public
+       * endpoint of their own open connections through it. Default: true.
+       */
+      translates: Type.Optional(bindable(Type.Boolean())),
     },
     closed,
   ),
@@ -463,6 +480,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("gateway", "direction", t.gateway.direction, { kind: "enum", values: GATEWAY_DIRECTIONS });
     add("gateway", "connects", t.gateway.connects, { kind: "references" });
     add("gateway", "services", t.gateway.services, { kind: "references" });
+    add("gateway", "translates", t.gateway.translates, { kind: "boolean" });
   }
   if (t.router) {
     add("router", "routes", t.router.routes, {

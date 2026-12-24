@@ -453,6 +453,57 @@
                         "additionalProperties": false
                       }
                     ]
+                  },
+                  "defaultFilter": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "rules"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      },
+                      "rules": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "direction",
+                            "peer"
+                          ],
+                          "properties": {
+                            "direction": {
+                              "enum": [
+                                "inbound",
+                                "outbound"
+                              ]
+                            },
+                            "peer": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "ports": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "minItems": 1
+                            },
+                            "effect": {
+                              "enum": [
+                                "allow",
+                                "deny"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "additionalProperties": false
@@ -530,6 +581,26 @@
                       ]
                     },
                     "minItems": 1
+                  },
+                  "translates": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
                   }
                 },
                 "additionalProperties": false
