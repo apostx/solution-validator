@@ -464,6 +464,15 @@ These details implement the decisions above. They are not product decisions; ope
 - **Pack:** `aws` 0.16.0. Azure and on-premises packs do not change: an Azure subnet without a network security group is open within the virtual network, and its public IP addresses already decide internet access (`directInternet`).
 - **Not modeled:** changes to the rules of the default security group, which the model treats as AWS creates them, and Elastic IP addresses apart from the public endpoint setting.
 
+### Implementation notes (Iteration 25)
+
+- **Azure DNS routing** (#34 for Azure, Q39): `azure` 0.5.0 adds the Traffic Manager profile, Front Door and the Azure DNS record, the counterparts of the Route 53 record and CloudFront. The `failover` requirement and `reachable` with `via` work with them unchanged.
+- **Trait vocabulary 13:** `forwarder.healthChecks` (bindable) says that the forwarder checks the health of every target. Traffic Manager always monitors its endpoints, so it is constant; Front Door binds it to the origin group's health probes (on by default, as in the portal). A route's `healthCheckField` still counts on its own, so Route 53 is unchanged.
+- **Routing:** Traffic Manager's priority routing method and Front Door's origin priorities are `ordered`; other methods spread traffic over the healthy targets. Front Door's origins are one origin group; its path patterns are informational, as CloudFront's are. An Azure DNS record has a single target (a CNAME or alias) and no health checks.
+- **Access:** these types are not placed in a network, and their targets must be public. Front Door does not authorize its routes: a function app behind it must allow anonymous calls, and a blob container must allow anonymous reads, because Private Link origins are not modeled. Function apps and blob containers accept Front Door, appended after their existing `accepts` rules.
+- **Terraform:** the profile, Front Door profile and endpoint, and the CNAME record are exported; endpoints, origin groups, origins, routes, DNS and monitor settings are notes. Without priority routing, Traffic Manager gets the Weighted method, which with equal weights spreads traffic as the model says. Two variables name the Front Door tier and the DNS zone.
+- **Not modeled:** geographic, subnet and performance routing decisions, nested profiles, Traffic Manager's always-serve endpoints, Front Door's caching rules and WAF policies, and TTLs.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -514,3 +523,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q36 | DNS routing: a record is a `forwarder` with health-checked routes (`healthCheckField`) and failover order (`ordered`); the `failover` requirement checks that a target is left after the loss of a target, zone or region. TTLs and failover time are not modeled. | Decided | Iteration 22 notes |
 | Q37 | Backups: the `backup` trait (own backups or a plan's `covers`; point-in-time recovery, retention, copy regions) and the `recoverable` requirement; no RPO or RTO. | Decided | Iteration 23 notes |
 | Q38 | Network defaults: a zone's default filter for members without one (`zone.defaultFilter`, the `members` peer), as the AWS default security group; gateways that do not translate private addresses (`gateway.translates`), as the AWS internet gateway; `not-reachable` checks each port and takes an optional `port`. | Decided | Iteration 24 notes |
+| Q39 | Azure DNS routing: Traffic Manager, Front Door and Azure DNS records in the azure pack; `forwarder.healthChecks` for forwarders that check every target. | Decided | Iteration 25 notes |
