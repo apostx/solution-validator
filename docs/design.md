@@ -413,6 +413,14 @@ These details implement the decisions above. They are not product decisions; ope
 - **New AWS types** (#32, #37): `aws` 0.10.0 adds SQS queues and Kinesis data streams (access-controlled endpoints with `send` and `receive`), SNS topics and EventBridge buses (forwarders whose subscriptions or rules deliver and authorize), and Data Firehose (a forwarder with a role that can receive from a stream). Lambda accepts deliveries from SNS and EventBridge, queues from topics and buses, S3 from Firehose, and permissions can grant `send` and `receive`.
 - **Not modeled:** queue depth, retries, dead-letter queues, ordering and batching, which are runtime behavior; queue policies and event source mappings appear as Terraform notes.
 
+### Implementation notes (Iteration 19)
+
+- **Encryption** (#36, Q33): trait vocabulary 7 adds `encryption` with `atRest` (bindable) and an optional `key` reference. An unset key means a key the provider manages; it is a statement, not an unknown, as an unplaced component is outside every zone.
+- **Keys in the access analysis:** a customer-managed key is a component that controls access to the same actions as the data (a KMS key: `decrypt` for reading and receiving, `encrypt-decrypt` also for writing and sending, because several services need both). A principal's grants on the data must be matched by a grant on the key; a forwarder's route stands for its role and covers the key; anonymous callers cannot use a key, so public access to data encrypted with one does not pass and is not exposure. A missing key grant gets its own finding, `ACCESS_KEY_PERMISSION_MISSING`.
+- **The `encrypted` requirement** checks the trait for every selected component, optionally with a customer-managed key. Types without the trait are `undecidable`, never `pass`.
+- **AWS:** `aws` 0.11.0 adds KMS keys and Secrets Manager secrets (`core` 0.2.3 adds the `security` category), and the encryption settings and keys of S3, DynamoDB, SQS, SNS, Kinesis, RDS, EFS and DAX (DAX only with a key AWS owns). ElastiCache encryption needs replication groups, which the pack does not model. Defaults follow the AWS API, not the console: RDS, EFS, SNS, Kinesis and DAX are unencrypted unless set.
+- **Not modeled:** encryption in transit, key policies as separate documents (a grant stands for the key policy and the IAM policy together), key rotation beyond an informational setting, and other configuration checks of #36 such as versioning or logging.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -457,3 +465,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q30 | Forbidding components: `uses` with `max` (and `min` defaulting to 0 then). | Decided | [formats.md](formats.md#task) |
 | Q31 | Paths through components: `reachable` with `via`, an ordered list of selectors for intermediate components; a bypassing chain fails with its own evidence. | Decided | [formats.md](formats.md#task) |
 | Q32 | Messaging and streams: core actions `send` and `receive`; actions may flow in reverse (`flow: "reverse"`), and requirement chains follow the data while intents keep the connection's direction; queues and streams are access-controlled endpoints, topics and event buses forwarders whose subscriptions or rules deliver. | Decided | Iteration 18 notes |
+| Q33 | Encryption at rest: trait `encryption` (`atRest`, optional customer-managed `key`); data encrypted with a customer-managed key also needs a grant on the key for the same action; a forwarder's route covers it, public access cannot use it; requirement `encrypted` with optional `customerManagedKey`. | Decided | Iteration 19 notes |

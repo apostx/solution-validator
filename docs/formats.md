@@ -102,7 +102,7 @@ This document describes the implemented JSON formats. The reasoning behind them 
 - **`properties`** use a subset of JSON Schema: `string` (with `enum`, `minLength`, `maxLength`, `pattern`), `number`, `integer`, `boolean`, arrays of those or of objects, and objects whose fields are scalars or arrays of scalars. Objects are closed. `default` documents the value the `pack-defaults` assumption policy uses. `"x-component-ref": true` marks a string as a component id; references are checked.
 - **`required`** lists properties every component of the type must set. Most properties are optional: a missing property limits what can be decided but does not make the model invalid.
 
-### Trait parameters (vocabulary 6)
+### Trait parameters (vocabulary 7)
 
 | Trait | Parameters |
 |---|---|
@@ -116,8 +116,9 @@ This document describes the implemented JSON formats. The reasoning behind them 
 | `traffic-filter` | `stateful`; `attachTo`: `component`, `zone` and/or `self`; `rules`: binding to the rules (below); `baseRules`: rules of the type itself, checked after the component's rules (their peers are keywords or address ranges); `targets`: binding to what it is attached to; `default`: `{ inbound, outbound }` of `allow` or `deny` (default: deny) |
 | `group` | `members`: binding to component references; `size` (bindable integer, informational) |
 | `redundancy` | `managed` (bindable boolean): `true`, the provider spreads the component across failure domains; `false`, it runs in one; `spread` (bindable boolean, default `true`): `false` means one instance runs in only one of the zones it is placed in; `domains`: binding to the component's own list of failure domains, used instead of its zones' |
+| `encryption` | `atRest` (bindable boolean): data at rest is encrypted; `key`: binding to the id of a customer-managed key. Unset key: a key the provider manages, which needs no grant of its own. The key must be `access-controlled` for some of the actions the component controls; otherwise `NETWORK_REFERENCE_INVALID`. |
 
-Vocabulary 2 added `endpoint.via`, `router.zones` and `traffic-filter.targets`, removed `group.zones` (placement says where a group runs), and gave the network traits their behavior. Vocabulary 3 added `gateway.services`. Vocabulary 4 added `zone.failureDomain` and the `redundancy` trait for the [availability analysis](#availability). Vocabulary 5 added `zone.directInternet`, `gateway.implicit`, `traffic-filter.baseRules`, the `network` rule peer, a bindable `redundancy.managed` and `redundancy.domains`, for networks such as Azure's, where public IP addresses, subnet associations and per-resource availability zones decide what zones and routes decide elsewhere. Vocabulary 6 added `zone.ipv6AddressSpace` and `gateway.families` for IPv6 at the [detailed level](#detailed-level). Packs declare the version they need, for example `"vocabulary": 6`.
+Vocabulary 2 added `endpoint.via`, `router.zones` and `traffic-filter.targets`, removed `group.zones` (placement says where a group runs), and gave the network traits their behavior. Vocabulary 3 added `gateway.services`. Vocabulary 4 added `zone.failureDomain` and the `redundancy` trait for the [availability analysis](#availability). Vocabulary 5 added `zone.directInternet`, `gateway.implicit`, `traffic-filter.baseRules`, the `network` rule peer, a bindable `redundancy.managed` and `redundancy.domains`, for networks such as Azure's, where public IP addresses, subnet associations and per-resource availability zones decide what zones and routes decide elsewhere. Vocabulary 6 added `zone.ipv6AddressSpace` and `gateway.families` for IPv6 at the [detailed level](#detailed-level). Vocabulary 7 added the `encryption` trait. Packs declare the version they need, for example `"vocabulary": 7`.
 
 **Traffic filter rules** are objects, checked in order; the first rule that matches the traffic's direction, peer and ports decides, and the `default` policy decides when none matches:
 
@@ -195,7 +196,7 @@ An intent verdict has the shape below. A verdict is never a boolean: `pass` is p
 | `compatibility` | always | B's type accepts the intent from A's type. |
 | `forwarding` | A is a `forwarder` | One of A's routes targets B. |
 | `connectivity` | B has an `endpoint` | See below. If B lists `ports`, the intent's port must be one of them. |
-| `authorization` | B is `access-controlled` | Allowed if A is a forwarder that `authorizes` its routes and routes to B; or A is a `principal` with a grant on B whose access level allows the action; or B's `public` access is on and `publicActions` includes the action. An intent without an action is `undecidable` here. |
+| `authorization` | B is `access-controlled` | Allowed if A is a forwarder that `authorizes` its routes and routes to B; or A is a `principal` with a grant on B whose access level allows the action; or B's `public` access is on and `publicActions` includes the action. If B is encrypted with a customer-managed key that controls the action, a grant must also be on the key and allow the action (`KEY_GRANT_MISSING`, finding `ACCESS_KEY_PERMISSION_MISSING`); a forwarder's route covers the key, and public access cannot use it (`KEY_NOT_PUBLIC`). An intent without an action is `undecidable` here. |
 
 **Connectivity.** A component's position is the zone it is placed in; components without placement are outside every zone (the internet, and provider services such as object storage). The outermost zone of a position is its network.
 
@@ -209,7 +210,7 @@ An intent verdict has the shape below. A verdict is never a boolean: `pass` is p
 - **Several placements and groups:** a component placed in several zones, and a group with `members`, stand for every placement or member; each combination must pass.
 - **Undecidable:** under `strict`, unset routes, targets or rules; an invalid placement; a filter that limits ports when the intent states no port and the endpoint lists none.
 
-**Exposure.** A component is `exposed` when an anonymous caller from outside can reach and use it: its endpoint is public, it is reachable from outside (inside a network, on at least one port through a `both` gateway and the filters; `ports` lists which), and it does not control access or its public access is on (`actions` lists what is allowed). Otherwise it is `not-exposed`. Unset settings make it `undecidable` under `strict`. Components of the `external` category stand for the outside parties themselves and are not listed.
+**Exposure.** A component is `exposed` when an anonymous caller from outside can reach and use it: its endpoint is public, it is reachable from outside (inside a network, on at least one port through a `both` gateway and the filters; `ports` lists which), and it does not control access or its public access is on (`actions` lists what is allowed, without the actions that need a customer-managed key). Otherwise it is `not-exposed`. Unset settings make it `undecidable` under `strict`. Components of the `external` category stand for the outside parties themselves and are not listed.
 
 ```json
 { "component": "uploads", "exposure": "exposed", "actions": ["read"], "evidence": [ … ] }
@@ -291,6 +292,7 @@ The analysis states what the model supports and nothing more: it does not model 
 | `not-reachable` | No matching target is directly accessible from a matching source, whether or not an intent exists. Direct access means the forwarding, connectivity and authorization checks pass for a hypothetical intent, under the assumption policy of the analysis. Without `action`, every action the target controls access for is tried. |
 | `uses` | At least `min` and at most `max` components match `select`. `min` defaults to 1, or to 0 when `max` is given; `max: 0` forbids the components ("do not use EC2 instances"). `parseTask` rejects a `min` above `max` (`TASK_USES_RANGE_INVALID`). |
 | `redundant` | Every component that matches `select` is `managed` or `redundant` in the `availability` report. It fails when nothing matches or one is `single`, and is `undecidable` when one is `undecidable` or the result has no `availability` report. |
+| `encrypted` | Every component that matches `select` encrypts its data at rest, as its type's `encryption` trait says; with `customerManagedKey: true`, also with a customer-managed key (`CUSTOMER_KEY_MISSING`). It fails when nothing matches or one is not encrypted, and is `undecidable` when a setting is unset under `strict` or a type has no `encryption` trait (`ENCRYPTION_NOT_MODELED`). |
 | `meta` | Returned unchanged with each result, so consumers can weight requirements. |
 
 `parseTask(input, registry)` validates the task and its references and never throws for invalid input. `checkRequirements(model, analysis, task)` returns:

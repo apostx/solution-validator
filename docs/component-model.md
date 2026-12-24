@@ -62,6 +62,7 @@ const parsed = parseSolution(json, registry);
 | `access-controlled` | Requires a grant, a resource policy or a public setting before others can use it. | public access; logical resource policy |
 | `group` | A set of equivalent instances. | members or size; zones spanned |
 | `redundancy` | Whether a component survives the loss of one failure domain on its own. | managed by the provider (fixed or a setting); one instance or spread over its placements; its own failure domains |
+| `encryption` | How a component encrypts its data at rest. | encrypted at rest (fixed or a setting); the customer-managed key, whose grants the data's users also need |
 
 ### How an intent is verified
 
@@ -145,6 +146,8 @@ The table below checks whether the proposed vocabulary covers the components the
 | Shared file system | EFS | Azure Files | NFS server | `endpoint`, `redundancy` |
 | Message queue, stream | SQS, Kinesis | Service Bus queue, Event Hubs | Message broker | `endpoint` + `access-controlled` (`send`, `receive`) |
 | Topic, event bus | SNS, EventBridge | Service Bus topic, Event Grid | Message broker topic | `endpoint` + `forwarder` + `access-controlled` |
+| Encryption key | KMS key | Key Vault key | Hardware security module | `access-controlled`; stores name it in `encryption` |
+| Secret store | Secrets Manager secret | Key Vault secret | Vault | `access-controlled` + `encryption` |
 | Workload identity | IAM role | Managed identity | Service account | grants on `principal` |
 | Failure domain | Availability zone (on a subnet) | Availability zone (on a resource) | Rack, room or site (on a resource) | `zone` (`failureDomain`); Azure and on-premises: `redundancy` (`domains`) |
 | Provider-managed redundancy | S3, DynamoDB, Lambda | Zone-redundant Blob Storage, Cosmos DB, Functions, API Management | — | `redundancy` (`managed`, a setting in Azure) |
