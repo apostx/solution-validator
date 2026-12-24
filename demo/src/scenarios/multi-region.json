@@ -1,0 +1,788 @@
+{
+  "id": "multi-region",
+  "title": "Warm standby in two regions",
+  "description": "A web stack in eu-central-1 with a warm standby in us-east-1: each region has its own VPC over two availability zones, the US database is a cross-region read replica, the asset bucket replicates to a bucket in the US, and the orders table is a global table. The sessions table exists only in Europe, so the task's data stores do not all survive the loss of a region: add us-east-1 to its replica regions (Properties tab) and watch the Task tab. The Facts tab lists each component's regions.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": -560,
+            "y": 320
+          }
+        }
+      },
+      {
+        "id": "cdn",
+        "type": "aws.cloudfront",
+        "properties": {
+          "origins": [
+            {
+              "path": "/static/*",
+              "target": "assets"
+            },
+            {
+              "path": "/*",
+              "target": "alb-eu"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": -300,
+            "y": 320
+          }
+        }
+      },
+      {
+        "id": "assets",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false,
+          "region": "eu-central-1",
+          "replicateTo": ["assets-us"]
+        },
+        "meta": {
+          "position": {
+            "x": 1120,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "assets-us",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false,
+          "region": "us-east-1"
+        },
+        "meta": {
+          "position": {
+            "x": 1120,
+            "y": 700
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "properties": {
+          "region": "eu-central-1",
+          "replicaRegions": ["us-east-1"]
+        },
+        "meta": {
+          "position": {
+            "x": 1120,
+            "y": 220
+          }
+        }
+      },
+      {
+        "id": "sessions",
+        "type": "aws.dynamodb",
+        "properties": {
+          "region": "eu-central-1"
+        },
+        "meta": {
+          "position": {
+            "x": 1120,
+            "y": 380
+          }
+        }
+      },
+      {
+        "id": "vpc-eu",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16",
+          "region": "eu-central-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "width": 1000,
+            "height": 580
+          }
+        }
+      },
+      {
+        "id": "public-eu-a",
+        "type": "aws.subnet",
+        "placement": ["vpc-eu"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24",
+          "availabilityZone": "eu-central-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 50
+          },
+          "size": {
+            "width": 460,
+            "height": 180
+          }
+        }
+      },
+      {
+        "id": "public-eu-b",
+        "type": "aws.subnet",
+        "placement": ["vpc-eu"],
+        "properties": {
+          "cidrBlock": "10.0.2.0/24",
+          "availabilityZone": "eu-central-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 510,
+            "y": 50
+          },
+          "size": {
+            "width": 460,
+            "height": 180
+          }
+        }
+      },
+      {
+        "id": "private-eu-a",
+        "type": "aws.subnet",
+        "placement": ["vpc-eu"],
+        "properties": {
+          "cidrBlock": "10.0.11.0/24",
+          "availabilityZone": "eu-central-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 260
+          },
+          "size": {
+            "width": 460,
+            "height": 290
+          }
+        }
+      },
+      {
+        "id": "private-eu-b",
+        "type": "aws.subnet",
+        "placement": ["vpc-eu"],
+        "properties": {
+          "cidrBlock": "10.0.12.0/24",
+          "availabilityZone": "eu-central-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 510,
+            "y": 260
+          },
+          "size": {
+            "width": 460,
+            "height": 290
+          }
+        }
+      },
+      {
+        "id": "igw-eu",
+        "type": "aws.internet-gateway",
+        "properties": {
+          "attachedTo": ["vpc-eu"]
+        },
+        "meta": {
+          "position": {
+            "x": -260,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "public-rt-eu",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "igw-eu"
+            }
+          ],
+          "associations": ["public-eu-a", "public-eu-b"]
+        },
+        "meta": {
+          "position": {
+            "x": -100,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "private-rt-eu",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [],
+          "associations": ["private-eu-a", "private-eu-b"]
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "alb-eu",
+        "type": "aws.alb",
+        "placement": ["public-eu-a", "public-eu-b"],
+        "roles": ["entry"],
+        "properties": {
+          "scheme": "public",
+          "targets": [
+            {
+              "path": "/*",
+              "target": "app-eu"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "alb-sg-eu",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "internet",
+              "ports": ["https"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "app-sg-eu",
+              "ports": ["http"]
+            }
+          ],
+          "attachedTo": ["alb-eu"]
+        },
+        "meta": {
+          "position": {
+            "x": 260,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "app-eu",
+        "type": "aws.autoscaling-group",
+        "placement": ["private-eu-a", "private-eu-b"],
+        "roles": ["web"],
+        "properties": {
+          "endpoint": "private",
+          "permissions": []
+        },
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 310
+          }
+        }
+      },
+      {
+        "id": "app-sg-eu",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "alb-sg-eu",
+              "ports": ["http"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "db-sg-eu",
+              "ports": ["postgresql"]
+            }
+          ],
+          "attachedTo": ["app-eu"]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "db-eu",
+        "type": "aws.rds",
+        "placement": ["private-eu-a", "private-eu-b"],
+        "roles": ["database"],
+        "properties": {
+          "endpoint": "private",
+          "engine": "postgresql",
+          "multiAz": true,
+          "storageEncrypted": true
+        },
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 440
+          }
+        }
+      },
+      {
+        "id": "db-sg-eu",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "app-sg-eu",
+              "ports": ["postgresql"]
+            }
+          ],
+          "attachedTo": ["db-eu"]
+        },
+        "meta": {
+          "position": {
+            "x": 620,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "vpc-us",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.1.0.0/16",
+          "region": "us-east-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 640
+          },
+          "size": {
+            "width": 1000,
+            "height": 580
+          }
+        }
+      },
+      {
+        "id": "public-us-a",
+        "type": "aws.subnet",
+        "placement": ["vpc-us"],
+        "properties": {
+          "cidrBlock": "10.1.1.0/24",
+          "availabilityZone": "us-east-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 690
+          },
+          "size": {
+            "width": 460,
+            "height": 180
+          }
+        }
+      },
+      {
+        "id": "public-us-b",
+        "type": "aws.subnet",
+        "placement": ["vpc-us"],
+        "properties": {
+          "cidrBlock": "10.1.2.0/24",
+          "availabilityZone": "us-east-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 510,
+            "y": 690
+          },
+          "size": {
+            "width": 460,
+            "height": 180
+          }
+        }
+      },
+      {
+        "id": "private-us-a",
+        "type": "aws.subnet",
+        "placement": ["vpc-us"],
+        "properties": {
+          "cidrBlock": "10.1.11.0/24",
+          "availabilityZone": "us-east-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 900
+          },
+          "size": {
+            "width": 460,
+            "height": 290
+          }
+        }
+      },
+      {
+        "id": "private-us-b",
+        "type": "aws.subnet",
+        "placement": ["vpc-us"],
+        "properties": {
+          "cidrBlock": "10.1.12.0/24",
+          "availabilityZone": "us-east-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 510,
+            "y": 900
+          },
+          "size": {
+            "width": 460,
+            "height": 290
+          }
+        }
+      },
+      {
+        "id": "igw-us",
+        "type": "aws.internet-gateway",
+        "properties": {
+          "attachedTo": ["vpc-us"]
+        },
+        "meta": {
+          "position": {
+            "x": -260,
+            "y": 700
+          }
+        }
+      },
+      {
+        "id": "public-rt-us",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "igw-us"
+            }
+          ],
+          "associations": ["public-us-a", "public-us-b"]
+        },
+        "meta": {
+          "position": {
+            "x": 800,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "private-rt-us",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [],
+          "associations": ["private-us-a", "private-us-b"]
+        },
+        "meta": {
+          "position": {
+            "x": 980,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "alb-us",
+        "type": "aws.alb",
+        "placement": ["public-us-a", "public-us-b"],
+        "roles": ["entry"],
+        "properties": {
+          "scheme": "public",
+          "targets": [
+            {
+              "path": "/*",
+              "target": "app-us"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 760
+          }
+        }
+      },
+      {
+        "id": "alb-sg-us",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "internet",
+              "ports": ["https"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "app-sg-us",
+              "ports": ["http"]
+            }
+          ],
+          "attachedTo": ["alb-us"]
+        },
+        "meta": {
+          "position": {
+            "x": 1160,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "app-us",
+        "type": "aws.autoscaling-group",
+        "placement": ["private-us-a", "private-us-b"],
+        "roles": ["web"],
+        "properties": {
+          "endpoint": "private",
+          "permissions": []
+        },
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 950
+          }
+        }
+      },
+      {
+        "id": "app-sg-us",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "alb-sg-us",
+              "ports": ["http"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "db-sg-us",
+              "ports": ["postgresql"]
+            }
+          ],
+          "attachedTo": ["app-us"]
+        },
+        "meta": {
+          "position": {
+            "x": 1340,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "db-us",
+        "type": "aws.rds",
+        "placement": ["private-us-a", "private-us-b"],
+        "roles": ["database"],
+        "properties": {
+          "endpoint": "private",
+          "engine": "postgresql",
+          "multiAz": false,
+          "storageEncrypted": true,
+          "replicaOf": "db-eu"
+        },
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 1080
+          }
+        }
+      },
+      {
+        "id": "db-sg-us",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "app-sg-us",
+              "ports": ["postgresql"]
+            }
+          ],
+          "attachedTo": ["db-us"]
+        },
+        "meta": {
+          "position": {
+            "x": 1520,
+            "y": 1300
+          }
+        }
+      },
+      {
+        "id": "batch-a",
+        "type": "aws.ec2",
+        "placement": ["private-eu-a"],
+        "roles": ["batch"],
+        "properties": {
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 420
+          }
+        }
+      },
+      {
+        "id": "batch-b",
+        "type": "aws.ec2",
+        "placement": ["private-eu-b"],
+        "roles": ["batch"],
+        "properties": {
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": 420
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-cdn",
+        "from": "users",
+        "to": "cdn",
+        "port": "https"
+      },
+      {
+        "id": "cdn-assets",
+        "from": "cdn",
+        "to": "assets",
+        "action": "read"
+      },
+      {
+        "id": "cdn-alb",
+        "from": "cdn",
+        "to": "alb-eu",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "alb-app-eu",
+        "from": "alb-eu",
+        "to": "app-eu",
+        "action": "invoke",
+        "port": "http"
+      },
+      {
+        "id": "app-db-eu",
+        "from": "app-eu",
+        "to": "db-eu",
+        "action": "read",
+        "port": "postgresql"
+      },
+      {
+        "id": "alb-app-us",
+        "from": "alb-us",
+        "to": "app-us",
+        "action": "invoke",
+        "port": "http"
+      },
+      {
+        "id": "app-db-us",
+        "from": "app-us",
+        "to": "db-us",
+        "action": "read",
+        "port": "postgresql"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "multi-region",
+    "title": "Survive the loss of a region",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "roles": [
+      {
+        "id": "web",
+        "label": "Web tier"
+      },
+      {
+        "id": "database",
+        "label": "Database"
+      },
+      {
+        "id": "entry",
+        "label": "Load balancer"
+      },
+      {
+        "id": "batch",
+        "label": "Batch workers"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "redundant",
+        "description": "Each web stack survives the loss of an availability zone.",
+        "select": {
+          "role": "web"
+        }
+      },
+      {
+        "id": "r2",
+        "type": "redundant",
+        "description": "The web tier survives the loss of a region, with a standby stack in another one.",
+        "select": {
+          "role": "web"
+        },
+        "level": "region",
+        "together": true
+      },
+      {
+        "id": "r3",
+        "type": "redundant",
+        "description": "The database survives the loss of a region.",
+        "select": {
+          "role": "database"
+        },
+        "level": "region"
+      },
+      {
+        "id": "r4",
+        "type": "redundant",
+        "description": "Every data store survives the loss of a region.",
+        "select": {
+          "category": "data-store"
+        },
+        "level": "region"
+      },
+      {
+        "id": "r5",
+        "type": "redundant",
+        "description": "The batch workers, single instances, survive the loss of an availability zone together.",
+        "select": {
+          "role": "batch"
+        },
+        "together": true
+      }
+    ]
+  }
+}

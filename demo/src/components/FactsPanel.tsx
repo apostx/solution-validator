@@ -28,6 +28,7 @@ export function FactsPanel({ facts }: { facts: Facts | undefined }) {
             <th>In / out</th>
             <th>Exposure</th>
             <th>Availability</th>
+            <th>Regions</th>
             <th>Meta</th>
           </tr>
         </thead>
@@ -45,6 +46,10 @@ export function FactsPanel({ facts }: { facts: Facts | undefined }) {
               </td>
               <td>{component.exposure ?? "—"}</td>
               <td>{component.availability ?? "—"}</td>
+              <td>
+                {component.regionalAvailability ?? "—"}
+                {component.regions && <div className="hint">{component.regions.join(", ")}</div>}
+              </td>
               <td>
                 <code>{JSON.stringify(withoutPosition(component.meta))}</code>
               </td>
