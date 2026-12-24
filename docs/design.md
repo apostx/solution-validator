@@ -448,6 +448,14 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not modeled:** TTLs and resolver caching, how long failover takes, what health checks probe, and what a target depends on (an origin behind a CDN). The requirement reads the record's targets, not the chains behind them.
 - **Pack:** `aws` 0.14.0 adds `aws.route53-record` (global; targets with health checks; `failover`). Hosted zones are not a type: the Terraform export takes the zone id from the variable `route53_zone_id`. A static site is reached through CloudFront, because S3 website endpoints serve HTTP only and are not modeled. Azure Traffic Manager and Front Door are not added yet.
 
+### Implementation notes (Iteration 23)
+
+- **Backups** (#38, Q37): trait vocabulary 11 adds `backup`: whether backups are taken, point-in-time recovery, retention days (0 keeps none) and the regions that hold copies. A type that does not declare `pointInTime` has none. A component with `covers` is a backup plan; its settings apply to the components it covers, which must be able to be backed up themselves. Unset copy regions and covers mean none, as other unset relations do.
+- **Requirement `recoverable`** with `pointInTime`, `retentionDays` and `otherRegion`. Each component's sources of backups are its own and the plans that cover it; one source must meet every option, so a 7-day database is still recoverable for 30 days when a 90-day plan covers it. "Another region" means a region the component does not run in, from the availability facts; unknown regions give `undecidable`. A replica is not a backup: it copies deletions too.
+- **Packs:** `core` 0.2.4 adds the `management` category, so backup plans are not data stores. `aws` 0.15.0: RDS automated backups (retention, cross-region copies), DynamoDB point-in-time recovery (recovery period), EFS automatic backups (35 days), S3 without backups of its own, and the AWS Backup plan type (resources, retention, continuous backups, copy regions). `azure` 0.4.0: Cosmos DB continuous backup; its retention is not modeled.
+- **Terraform:** the plan exports `aws_backup_plan` with a rule and `aws_backup_selection`; its lifecycle and copy actions are notes, because blocks cannot nest. Two variables name the vault and the role.
+- **Not modeled:** recovery point and recovery time objectives, schedules, whether a restore works, and on-demand backups.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -496,3 +504,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q34 | Authenticated callers: `endpoint.authentication` names an `authenticator`; such endpoints are not exposure; requirement `authenticated`: reachable, and every chain passes an endpoint that requires a sign-in. Accounts are not modeled. | Decided | Iteration 20 notes |
 | Q35 | Regions: a second failure-domain level (`zone.region`, `redundancy.region`, `global`); copies in other regions (`replicas`, `replicaOf`, `replicaRegions`), both ways; `regional` facts; `redundant` with `level: "region"` and `together`. Recovery objectives are not computed. | Decided | Iteration 21 notes |
 | Q36 | DNS routing: a record is a `forwarder` with health-checked routes (`healthCheckField`) and failover order (`ordered`); the `failover` requirement checks that a target is left after the loss of a target, zone or region. TTLs and failover time are not modeled. | Decided | Iteration 22 notes |
+| Q37 | Backups: the `backup` trait (own backups or a plan's `covers`; point-in-time recovery, retention, copy regions) and the `recoverable` requirement; no RPO or RTO. | Decided | Iteration 23 notes |

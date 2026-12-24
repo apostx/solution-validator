@@ -63,6 +63,7 @@ const parsed = parseSolution(json, registry);
 | `group` | A set of equivalent instances. | members or size; zones spanned |
 | `redundancy` | Whether a component survives the loss of one failure domain on its own. | managed by the provider (fixed or a setting); one instance or spread over its placements; its own failure domains; its region, global services, and copies in other regions |
 | `encryption` | How a component encrypts its data at rest. | encrypted at rest (fixed or a setting); the customer-managed key, whose grants the data's users also need |
+| `backup` | Keeps backups the component can be restored from, or, as a backup plan, backs up other components. | backups on (fixed or a setting); point-in-time recovery; retention days; copy regions; the components a plan covers |
 | `authenticator` | Can authenticate the callers of other components' endpoints. | none |
 
 ### How an intent is verified
@@ -156,6 +157,7 @@ The table below checks whether the proposed vocabulary covers the components the
 | Region | Region (on a VPC or a service) | Location (on a virtual network or a service) | Site (on a network) | `zone` (`region`); unplaced services: `redundancy` (`region`) |
 | Cross-region copy | S3 replication, RDS cross-region read replica, DynamoDB global table, CloudFront (global) | Cosmos DB additional locations | Second site | `redundancy` (`replicas`, `replicaOf`, `replicaRegions`, `global`) |
 | DNS routing and failover | Route 53 record (health checks, failover routing) | — | — | `forwarder` (`healthCheckField`, `ordered`), `redundancy` (`global`) |
+| Backups | RDS automated backups, DynamoDB point-in-time recovery, EFS automatic backups, AWS Backup plan | Cosmos DB periodic or continuous backup | — | `backup` (`enabled`, `pointInTime`, `retentionDays`, `copyRegions`, `covers`) |
 
 Every row maps onto the traits. No row needs provider-specific engine code.
 

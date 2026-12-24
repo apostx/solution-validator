@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–22 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–23 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -55,6 +55,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 20 | Authenticated callers | 0.20.0 | Q34 | Done |
 | 21 | Regions and replication | 0.21.0 | Q35 | Done |
 | 22 | DNS routing and failover | 0.22.0 | Q36 | Done |
+| 23 | Backups and point-in-time recovery | 0.23.0 | Q37 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -250,9 +251,17 @@ The owner approved the proposal for #34.
 - **Pack:** `aws` 0.14.0 adds the Route 53 record.
 - **Demo:** DNS failover between regions, to a static site, and a custom domain for an API.
 
+### Iteration 23 — Backups and point-in-time recovery (0.23.0)
+
+The owner approved the second part of the proposal for #38.
+
+- **Library:** trait vocabulary 11 adds `backup`; the new `recoverable` requirement (Q37).
+- **Packs:** `core` 0.2.4 (`management` category), `aws` 0.15.0 (RDS, DynamoDB, EFS and S3 backups, AWS Backup plans) and `azure` 0.4.0 (Cosmos DB continuous backup).
+- **Demo:** backups and point-in-time recovery, with a table that keeps none.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues; see the issues for details.
 
-- **Model extensions, each needing approval:** backups and point-in-time recovery (#38, proposed as Iteration 23, without computing RPO or RTO); DNS-based routing for Azure (Traffic Manager, Front Door); other configuration requirements of #36, such as versioning, logging or encryption in transit.
-- **Mostly out of scope by earlier decisions:** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.
+- **Model extensions, each needing approval:** DNS-based routing for Azure (Traffic Manager, Front Door); other configuration requirements of #36, such as versioning, logging or encryption in transit.
+- **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.
