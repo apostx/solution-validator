@@ -1,9 +1,9 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
   "vocabulary": 6,
   "requires": {
     "core": "^0.2.0"
@@ -222,6 +222,12 @@
         {
           "from": {
             "type": "aws.api-gateway"
+          },
+          "actions": ["read", "write"]
+        },
+        {
+          "from": {
+            "type": "aws.dax"
           },
           "actions": ["read", "write"]
         }
@@ -1356,6 +1362,427 @@
         },
         "notes": [
           "Set instance_class, allocated_storage, the credentials and a DB subnet group with the subnets it is placed in."
+        ]
+      }
+    },
+    {
+      "id": "aws.elasticache",
+      "label": "ElastiCache cluster",
+      "description": "An in-memory cache or data store (Redis, Valkey or Memcached) in a VPC. Place it in the subnets of its subnet group and attach security groups to it. Clients authenticate with the engine's own credentials, which are not modeled.",
+      "category": "data-store",
+      "traits": {
+        "endpoint": {
+          "visibility": "private",
+          "ports": ["redis", "memcached"]
+        },
+        "redundancy": {
+          "spread": {
+            "property": "multiAz"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write", "connect"],
+          "ports": ["redis", "memcached"]
+        }
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "title": "Engine",
+          "enum": ["redis", "valkey", "memcached"],
+          "description": "Informational only."
+        },
+        "multiAz": {
+          "type": "boolean",
+          "title": "Multi-AZ",
+          "description": "Replicas in other availability zones with automatic failover (Redis and Valkey). Without it, the cluster's data lives in one availability zone.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "aws_elasticache_cluster",
+        "attributes": {
+          "cluster_id": {
+            "id": true
+          },
+          "engine": {
+            "property": "engine"
+          },
+          "security_group_ids": {
+            "referencedBy": {
+              "type": "aws.security-group",
+              "property": "attachedTo"
+            },
+            "attribute": "id"
+          }
+        },
+        "notes": [
+          "Set node_type, num_cache_nodes and a subnet group with the subnets it is placed in; Multi-AZ Redis or Valkey needs an aws_elasticache_replication_group instead."
+        ]
+      }
+    },
+    {
+      "id": "aws.dax",
+      "label": "DAX cluster",
+      "description": "DynamoDB Accelerator: a read-through and write-through cache in front of DynamoDB tables, in a VPC. Clients need permission on the cluster; the cluster's own role needs permission on the tables. Place it in subnets and attach security groups to it.",
+      "category": "data-store",
+      "traits": {
+        "endpoint": {
+          "visibility": "private"
+        },
+        "principal": {
+          "grants": {
+            "property": "permissions"
+          }
+        },
+        "access-controlled": {
+          "levels": {
+            "read": ["read"],
+            "write": ["write"],
+            "read-write": ["read", "write"]
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "permissions": {
+          "type": "array",
+          "title": "Permissions",
+          "description": "What the cluster's role may do on the tables it caches.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": ["read", "write", "read-write", "invoke"]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        },
+        "nodes": {
+          "type": "integer",
+          "title": "Nodes",
+          "description": "Number of nodes, spread over the subnets it is placed in. Informational only.",
+          "minimum": 1,
+          "default": 3
+        }
+      },
+      "terraform": {
+        "resource": "aws_dax_cluster",
+        "attributes": {
+          "cluster_name": {
+            "id": true
+          },
+          "replication_factor": {
+            "property": "nodes"
+          },
+          "security_group_ids": {
+            "referencedBy": {
+              "type": "aws.security-group",
+              "property": "attachedTo"
+            },
+            "attribute": "id"
+          }
+        },
+        "notes": [
+          "Set node_type, iam_role_arn (a role whose policies grant its permissions) and a subnet group with the subnets it is placed in. Clients connect on port 8111, or 9111 with encryption in transit."
+        ]
+      }
+    },
+    {
+      "id": "aws.ecs-service",
+      "label": "ECS service",
+      "description": "Containers that run an application as a group of equivalent tasks, on Fargate or on EC2 instances. Place it in subnets and attach security groups to it; its task role decides what it may access.",
+      "category": "compute",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "endpoint"
+          }
+        },
+        "group": {
+          "size": {
+            "property": "desiredCount"
+          }
+        },
+        "principal": {
+          "grants": {
+            "property": "permissions"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["connect", "invoke"],
+          "ports": ["http", "https"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "title": "Endpoint",
+          "description": "public: the tasks have public addresses. private: they are reachable only inside the VPC.",
+          "enum": ["public", "private"],
+          "default": "private"
+        },
+        "launchType": {
+          "type": "string",
+          "title": "Launch type",
+          "enum": ["fargate", "ec2"],
+          "description": "fargate: AWS runs the containers without servers to manage. ec2: on instances of the cluster.",
+          "default": "fargate"
+        },
+        "desiredCount": {
+          "type": "integer",
+          "title": "Desired count",
+          "description": "Number of tasks. Informational only.",
+          "minimum": 0,
+          "default": 2
+        },
+        "permissions": {
+          "type": "array",
+          "title": "Permissions",
+          "description": "What the task role may do.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": ["read", "write", "read-write", "invoke"]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_ecs_service",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "launch_type": {
+            "property": "launchType",
+            "map": {
+              "fargate": "FARGATE",
+              "ec2": "EC2"
+            }
+          },
+          "desired_count": {
+            "property": "desiredCount"
+          }
+        },
+        "blocks": [
+          {
+            "name": "network_configuration",
+            "attributes": {
+              "subnets": {
+                "reference": "placement",
+                "attribute": "id",
+                "list": true
+              },
+              "security_groups": {
+                "referencedBy": {
+                  "type": "aws.security-group",
+                  "property": "attachedTo"
+                },
+                "attribute": "id"
+              },
+              "assign_public_ip": {
+                "property": "endpoint",
+                "map": {
+                  "public": true,
+                  "private": false
+                }
+              }
+            },
+            "requireAny": ["subnets"]
+          }
+        ],
+        "notes": [
+          "Set cluster and task_definition (container image, CPU and memory); the task role (an IAM role whose policies grant its permissions) is not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.eks-cluster",
+      "label": "EKS cluster",
+      "description": "A Kubernetes cluster with its node groups, running containerized applications. Place it in subnets and attach security groups to it; its workloads' roles decide what they may access. The Kubernetes control plane endpoint is not modeled.",
+      "category": "compute",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "endpoint"
+          }
+        },
+        "group": {
+          "size": {
+            "property": "nodes"
+          }
+        },
+        "principal": {
+          "grants": {
+            "property": "permissions"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["connect", "invoke"],
+          "ports": ["http", "https"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "title": "Endpoint",
+          "description": "public: its services are reachable on public addresses. private: only inside the VPC.",
+          "enum": ["public", "private"],
+          "default": "private"
+        },
+        "nodes": {
+          "type": "integer",
+          "title": "Nodes",
+          "description": "Number of worker nodes. Informational only.",
+          "minimum": 0,
+          "default": 2
+        },
+        "permissions": {
+          "type": "array",
+          "title": "Permissions",
+          "description": "What its workloads' roles may do.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": ["read", "write", "read-write", "invoke"]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_eks_cluster",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "blocks": [
+          {
+            "name": "vpc_config",
+            "attributes": {
+              "subnet_ids": {
+                "reference": "placement",
+                "attribute": "id",
+                "list": true
+              },
+              "security_group_ids": {
+                "referencedBy": {
+                  "type": "aws.security-group",
+                  "property": "attachedTo"
+                },
+                "attribute": "id"
+              }
+            },
+            "requireAny": ["subnet_ids"]
+          }
+        ],
+        "notes": [
+          "Set role_arn and add node groups (aws_eks_node_group); the Kubernetes workloads are not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.efs",
+      "label": "EFS file system",
+      "description": "A shared file system that several instances, containers or functions mount over NFS. Place it in the subnets that have mount targets and attach security groups to it.",
+      "category": "data-store",
+      "traits": {
+        "endpoint": {
+          "visibility": "private",
+          "ports": ["nfs"]
+        },
+        "redundancy": {
+          "managed": {
+            "property": "regional"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write", "connect"],
+          "ports": ["nfs"]
+        }
+      ],
+      "properties": {
+        "regional": {
+          "type": "boolean",
+          "title": "Regional",
+          "description": "Stores data in several availability zones. false: One Zone storage, in a single availability zone.",
+          "default": true
+        }
+      },
+      "terraform": {
+        "resource": "aws_efs_file_system",
+        "attributes": {
+          "creation_token": {
+            "id": true
+          }
+        },
+        "notes": [
+          "Add a mount target (aws_efs_mount_target) in each subnet it is placed in, with its security groups; One Zone storage also needs availability_zone_name."
         ]
       }
     },
