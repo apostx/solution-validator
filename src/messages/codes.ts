@@ -620,6 +620,32 @@ export const EVIDENCE_CODES = {
     template: "Whether {component} survives the loss of a region is not known.",
     description: "The regions of the component or its copies are not known.",
   },
+  FAILOVER_SERVED: {
+    template: "If {failure} fails, {forwarder} sends traffic to {targets}.",
+    description: "A target the failure does not affect is left, and the failed ones are skipped.",
+  },
+  FAILOVER_UNCHECKED: {
+    template:
+      "If {failure} fails, {forwarder} still sends traffic to {target}, whose health it does not check.",
+    description:
+      "The forwarder keeps sending traffic to a failed target, because the route has no health check.",
+  },
+  FAILOVER_NO_TARGET: {
+    template: "If {failure} fails, {forwarder} has no target left.",
+    description: "Every target of the forwarder fails with it.",
+  },
+  FAILOVER_UNKNOWN: {
+    template: "Whether {forwarder} still has a healthy target if {failure} fails is not known.",
+    description: "Where some targets run is not known.",
+  },
+  FAILOVER_NO_ROUTES: {
+    template: "{forwarder} sends traffic to no target.",
+    description: "The forwarder has no routes.",
+  },
+  NOT_A_FORWARDER: {
+    template: "{component} does not forward traffic to targets.",
+    description: "The component's type has no forwarder trait.",
+  },
   REDUNDANT_TOGETHER: {
     template: "Together, {components} run in {domains}.",
     description: "The matching components together span two or more failure domains.",

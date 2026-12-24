@@ -219,7 +219,7 @@ describe("access", () => {
     const registry = createRegistry([
       ...officialPacks,
       testPack({
-        requires: { aws: "^0.13.0" },
+        requires: { aws: "^0.14.0" },
         vocabulary: 2,
         types: [{ id: "acme.net", label: "Net", category: "network", traits: { zone: {} } }],
       }),
@@ -249,7 +249,7 @@ describe("access", () => {
     const registry = createRegistry([
       ...officialPacks,
       testPack({
-        requires: { aws: "^0.13.0" },
+        requires: { aws: "^0.14.0" },
         types: [
           {
             id: "acme.worker",

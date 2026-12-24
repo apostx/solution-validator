@@ -458,6 +458,7 @@ function fits(schema: PropertySchema, expectation: BindingExpectation): boolean 
       const fields = schema.items.properties;
       return expectation.fields.every((field) => {
         const fieldSchema = fields[field.name];
+        if (field.boolean) return fieldSchema?.type === "boolean";
         if (fieldSchema?.type !== "string") return false;
         return !field.reference || fieldSchema["x-component-ref"] === true;
       });

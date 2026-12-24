@@ -21,8 +21,10 @@ import { LevelName, Name, PropertyName } from "./ids";
  * - 8: `endpoint.authentication` and the `authenticator` trait: callers that must sign in.
  * - 9: `zone.region` and `redundancy.region`, `global`, `replicas`, `replicaOf` and
  *   `replicaRegions`: regions as a second level of failure domains, and copies in them.
+ * - 10: `forwarder.healthCheckField` and `forwarder.ordered`: forwarders that send traffic only
+ *   to healthy targets, such as DNS failover.
  */
-export const TRAIT_VOCABULARY_VERSION = 9;
+export const TRAIT_VOCABULARY_VERSION = 10;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -94,6 +96,17 @@ export const TraitParameters = {
       targetField: Type.Optional(PropertyName),
       /** A route also authorizes the forwarder on its target, like an integration permission. */
       authorizes: Type.Optional(Type.Boolean()),
+      /**
+       * Boolean field of a route: the forwarder checks the target's health and stops sending it
+       * traffic while it fails. A route without the field set to `true` is not checked.
+       */
+      healthCheckField: Type.Optional(PropertyName),
+      /**
+       * Traffic goes to the first route, in order, whose target is healthy; the routes after it
+       * are standbys (failover or priority routing). Otherwise traffic is spread over all
+       * healthy routes. Default: false.
+       */
+      ordered: Type.Optional(bindable(Type.Boolean())),
     },
     closed,
   ),
@@ -340,7 +353,10 @@ export type BindingExpectation =
   | { kind: "references" }
   | { kind: "reference" }
   | { kind: "strings" }
-  | { kind: "objects"; fields: readonly { name: string; reference: boolean }[] };
+  | {
+      kind: "objects";
+      fields: readonly { name: string; reference: boolean; boolean?: boolean }[];
+    };
 
 export interface BindingSlot {
   trait: TraitId;
@@ -368,8 +384,14 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
   if (t.forwarder) {
     add("forwarder", "routes", t.forwarder.routes, {
       kind: "objects",
-      fields: [{ name: t.forwarder.targetField ?? "target", reference: true }],
+      fields: [
+        { name: t.forwarder.targetField ?? "target", reference: true },
+        ...(t.forwarder.healthCheckField === undefined
+          ? []
+          : [{ name: t.forwarder.healthCheckField, reference: false, boolean: true }]),
+      ],
     });
+    add("forwarder", "ordered", t.forwarder.ordered, { kind: "boolean" });
   }
   if (t.principal) {
     add("principal", "grants", t.principal.grants, {
@@ -468,7 +490,13 @@ export function describeExpectation(expectation: BindingExpectation): string {
       return expectation.fields.length === 0
         ? "an array of objects"
         : `an array of objects with the fields ${expectation.fields
-            .map((field) => (field.reference ? `${field.name} (component reference)` : field.name))
+            .map((field) =>
+              field.reference
+                ? `${field.name} (component reference)`
+                : field.boolean
+                  ? `${field.name} (boolean)`
+                  : field.name,
+            )
             .join(", ")}`;
   }
 }

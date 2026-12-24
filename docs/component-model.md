@@ -57,7 +57,7 @@ const parsed = parseSolution(json, registry);
 | `router` | Decides which gateway traffic leaving a zone uses. | routes: destination → gateway; the zones it serves |
 | `traffic-filter` | Allows or denies traffic by source, destination and port. | stateful or stateless; attaches to `component`, `zone` or `self` (traffic passing through it); what it is attached to; rules; base rules of the type; default policy |
 | `endpoint` | How a component can be called from outside. | visibility: `public`, `private` or `none`; protocols and ports; reached in its placement or at the provider (`via`); the authenticator its callers must sign in with |
-| `forwarder` | Receives requests and forwards them to targets. | routes or targets |
+| `forwarder` | Receives requests and forwards them to targets, optionally only to healthy ones, in order. | routes or targets; health checks; failover routing |
 | `principal` | Has an identity that can be granted access. | grants: resource + access level |
 | `access-controlled` | Requires a grant, a resource policy or a public setting before others can use it. | public access; logical resource policy |
 | `group` | A set of equivalent instances. | members or size; zones spanned |
@@ -155,12 +155,13 @@ The table below checks whether the proposed vocabulary covers the components the
 | Provider-managed redundancy | S3, DynamoDB, Lambda | Zone-redundant Blob Storage, Cosmos DB, Functions, API Management | — | `redundancy` (`managed`, a setting in Azure) |
 | Region | Region (on a VPC or a service) | Location (on a virtual network or a service) | Site (on a network) | `zone` (`region`); unplaced services: `redundancy` (`region`) |
 | Cross-region copy | S3 replication, RDS cross-region read replica, DynamoDB global table, CloudFront (global) | Cosmos DB additional locations | Second site | `redundancy` (`replicas`, `replicaOf`, `replicaRegions`, `global`) |
+| DNS routing and failover | Route 53 record (health checks, failover routing) | — | — | `forwarder` (`healthCheckField`, `ordered`), `redundancy` (`global`) |
 
 Every row maps onto the traits. No row needs provider-specific engine code.
 
 ## 7. Limits
 
-- **Composition, not invention.** A pack cannot add behavior that no trait models. Examples are access that depends on time windows, or routing that depends on DNS resolution. When a pack needs something like this, the right step is to propose a new trait.
+- **Composition, not invention.** A pack cannot add behavior that no trait models. An example is access that depends on time windows. DNS routing became expressible once the `forwarder` trait gained health checks and failover order (vocabulary 10). When a pack needs something like this, the right step is to propose a new trait.
 - **Fidelity.** A pack approximates a real service. A verdict means "works according to the model and the packs used". This matches the vision: a static feasibility check, not a guarantee of a successful deployment.
 - **Versioning.** Changes to the trait vocabulary are library releases under SemVer. Pack changes are pack releases with their own version, reported in every result.
 

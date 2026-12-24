@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–21 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–22 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -54,6 +54,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 19 | Encryption and secrets | 0.19.0 | Q33 | Done |
 | 20 | Authenticated callers | 0.20.0 | Q34 | Done |
 | 21 | Regions and replication | 0.21.0 | Q35 | Done |
+| 22 | DNS routing and failover | 0.22.0 | Q36 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -241,9 +242,17 @@ The owner approved the first part of the proposal for #38.
 - **Packs:** `aws` 0.13.0, `azure` 0.3.0 and `onprem` 0.3.0 name regions, locations and sites, and the AWS and Azure copies.
 - **Demo:** a warm standby in two regions, with a table that has no copy.
 
+### Iteration 22 — DNS routing and failover (0.22.0)
+
+The owner approved the proposal for #34.
+
+- **Library:** trait vocabulary 10 adds health-checked routes and failover order to `forwarder`; the new `failover` requirement (Q36).
+- **Pack:** `aws` 0.14.0 adds the Route 53 record.
+- **Demo:** DNS failover between regions, to a static site, and a custom domain for an API.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues; see the issues for details.
 
-- **Model extensions, each needing approval:** DNS routing and failover (#34, proposed as Iteration 22); backups and point-in-time recovery (#38, proposed as Iteration 23, without computing RPO or RTO); other configuration requirements of #36, such as versioning, logging or encryption in transit.
+- **Model extensions, each needing approval:** backups and point-in-time recovery (#38, proposed as Iteration 23, without computing RPO or RTO); DNS-based routing for Azure (Traffic Manager, Front Door); other configuration requirements of #36, such as versioning, logging or encryption in transit.
 - **Mostly out of scope by earlier decisions:** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

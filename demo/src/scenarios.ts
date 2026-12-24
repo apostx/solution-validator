@@ -8,6 +8,7 @@ import azureWebTier from "./scenarios/azure-web-tier.json";
 import connectionMistakes from "./scenarios/connection-mistakes.json";
 import containersAndCaches from "./scenarios/containers-and-caches.json";
 import decoupledOrders from "./scenarios/decoupled-orders.json";
+import dnsFailover from "./scenarios/dns-failover.json";
 import dualStack from "./scenarios/dual-stack.json";
 import encryptedOrders from "./scenarios/encrypted-orders.json";
 import highAvailability from "./scenarios/high-availability.json";
@@ -51,6 +52,7 @@ export const SCENARIOS: Scenario[] = [
   encryptedOrders as Scenario,
   signedInOrders as Scenario,
   multiRegion as Scenario,
+  dnsFailover as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,
