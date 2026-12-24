@@ -98,6 +98,7 @@ function checkTask(task: Task, registry: Registry): Finding[] {
       requirement.type === "uses" ||
       requirement.type === "redundant" ||
       requirement.type === "failover" ||
+      requirement.type === "recoverable" ||
       requirement.type === "encrypted"
     ) {
       checkSelector(requirement.id, `${path}/select`, requirement.select);

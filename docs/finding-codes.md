@@ -167,6 +167,14 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `REGION_REDUNDANT` | {component} survives the loss of a region ({availability}). | The component is a global service, or it runs or keeps copies in two or more regions. |
 | `NOT_REGION_REDUNDANT` | {component} and any copies of it are in one region. | The loss of that region stops the component. |
 | `REGION_REDUNDANCY_UNKNOWN` | Whether {component} survives the loss of a region is not known. | The regions of the component or its copies are not known. |
+| `BACKUP_SUFFICIENT` | {source} keeps backups of {component} as required. | The backups meet every option of the requirement. |
+| `BACKUP_OFF` | {source} keeps no backups of {component}. | Backups are off, or none are kept. |
+| `POINT_IN_TIME_MISSING` | {source} keeps backups of {component} without point-in-time recovery. | The data can be restored only to the moments backups were taken. |
+| `RETENTION_TOO_SHORT` | {source} keeps backups of {component} for {days} days, fewer than {required}. | The backups are not kept as long as the requirement asks. |
+| `RETENTION_NOT_MODELED` | How long {source} keeps backups of {component} is not modeled. | The type does not say how long backups are kept. |
+| `BACKUP_COPY_MISSING` | {source} keeps no copy of the backups of {component} outside its regions. | The backups are lost with the regions the component runs in. |
+| `BACKUP_COPY_UNKNOWN` | Whether {source} keeps backups of {component} outside its regions is not known. | The regions of the component are not known. |
+| `BACKUP_NOT_MODELED` | {type} does not model backups, and no backup plan covers {component}. | Nothing in the model says whether the component can be restored. |
 | `FAILOVER_SERVED` | If {failure} fails, {forwarder} sends traffic to {targets}. | A target the failure does not affect is left, and the failed ones are skipped. |
 | `FAILOVER_UNCHECKED` | If {failure} fails, {forwarder} still sends traffic to {target}, whose health it does not check. | The forwarder keeps sending traffic to a failed target, because the route has no health check. |
 | `FAILOVER_NO_TARGET` | If {failure} fails, {forwarder} has no target left. | Every target of the forwarder fails with it. |

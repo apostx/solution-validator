@@ -23,8 +23,10 @@ import { LevelName, Name, PropertyName } from "./ids";
  *   `replicaRegions`: regions as a second level of failure domains, and copies in them.
  * - 10: `forwarder.healthCheckField` and `forwarder.ordered`: forwarders that send traffic only
  *   to healthy targets, such as DNS failover.
+ * - 11: the `backup` trait: backups, point-in-time recovery, retention and copies in other
+ *   regions, kept by a component itself or by a backup plan that covers it.
  */
-export const TRAIT_VOCABULARY_VERSION = 10;
+export const TRAIT_VOCABULARY_VERSION = 11;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -300,6 +302,28 @@ export const TraitParameters = {
     },
     closed,
   ),
+  /**
+   * Keeps backups that the component's data can be restored from. With `covers`, the component
+   * is a backup plan, and the settings apply to the components it covers instead.
+   */
+  backup: Type.Object(
+    {
+      /** Whether backups are taken. */
+      enabled: bindable(Type.Boolean()),
+      /** The data can be restored to any point in time within the retention period. */
+      pointInTime: Type.Optional(bindable(Type.Boolean())),
+      /** How many days backups are kept; 0 keeps none. */
+      retentionDays: Type.Optional(bindable(Type.Integer({ minimum: 0 }))),
+      /** Array property with the regions that hold copies of the backups. Unset: none. */
+      copyRegions: Type.Optional(Binding),
+      /**
+       * Array property with the ids of the components a backup plan backs up. Unset: none. They
+       * must be components whose types have this trait without `covers`.
+       */
+      covers: Type.Optional(Binding),
+    },
+    closed,
+  ),
   /** A set of equivalent instances. */
   group: Type.Object(
     {
@@ -334,6 +358,7 @@ export const Traits = Type.Object(
     group: Type.Optional(TraitParameters.group),
     redundancy: Type.Optional(TraitParameters.redundancy),
     encryption: Type.Optional(TraitParameters.encryption),
+    backup: Type.Optional(TraitParameters.backup),
     authenticator: Type.Optional(TraitParameters.authenticator),
   },
   closed,
@@ -416,6 +441,13 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
   if (t.encryption) {
     add("encryption", "atRest", t.encryption.atRest, { kind: "boolean" });
     add("encryption", "key", t.encryption.key, { kind: "reference" });
+  }
+  if (t.backup) {
+    add("backup", "enabled", t.backup.enabled, { kind: "boolean" });
+    add("backup", "pointInTime", t.backup.pointInTime, { kind: "boolean" });
+    add("backup", "retentionDays", t.backup.retentionDays, { kind: "integer" });
+    add("backup", "copyRegions", t.backup.copyRegions, { kind: "strings" });
+    add("backup", "covers", t.backup.covers, { kind: "references" });
   }
   if (t.redundancy) {
     add("redundancy", "managed", t.redundancy.managed, { kind: "boolean" });
