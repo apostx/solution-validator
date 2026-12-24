@@ -1,0 +1,282 @@
+{
+  "id": "default-security-group",
+  "title": "Default security group and internet gateway (AWS)",
+  "description": "The app server and the database have no security group of their own, so the VPC's default security group applies to them: they reach each other, but the load balancer, which has a group of its own, is kept out. The private subnet sends internet traffic to the internet gateway, which does not translate private addresses, so the app server cannot fetch updates from S3. Attaching app-sg to the app server, allowing the load balancer in, fixes the first; a NAT gateway in the public subnet fixes the second.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "label": "Users",
+        "meta": {
+          "position": {
+            "x": -420,
+            "y": 260
+          }
+        }
+      },
+      {
+        "id": "vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16"
+        },
+        "label": "VPC",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "width": 980,
+            "height": 560
+          }
+        }
+      },
+      {
+        "id": "public",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24"
+        },
+        "label": "Public subnet",
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 60
+          },
+          "size": {
+            "width": 330,
+            "height": 460
+          }
+        }
+      },
+      {
+        "id": "private",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.2.0/24"
+        },
+        "label": "Private subnet",
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 60
+          },
+          "size": {
+            "width": 550,
+            "height": 460
+          }
+        }
+      },
+      {
+        "id": "igw",
+        "type": "aws.internet-gateway",
+        "properties": {
+          "attachedTo": ["vpc"]
+        },
+        "label": "Internet gateway",
+        "meta": {
+          "position": {
+            "x": -200,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "public-rt",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "igw"
+            }
+          ],
+          "associations": ["public"]
+        },
+        "label": "Public routes",
+        "meta": {
+          "position": {
+            "x": 40,
+            "y": 620
+          }
+        }
+      },
+      {
+        "id": "private-rt",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "igw"
+            }
+          ],
+          "associations": ["private"]
+        },
+        "label": "Private routes",
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 620
+          }
+        }
+      },
+      {
+        "id": "alb",
+        "type": "aws.alb",
+        "placement": ["public"],
+        "properties": {
+          "scheme": "public",
+          "targets": [
+            {
+              "path": "/*",
+              "target": "app"
+            }
+          ]
+        },
+        "label": "Load balancer",
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 240
+          }
+        }
+      },
+      {
+        "id": "alb-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "internet",
+              "ports": ["https"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "network",
+              "ports": ["http"]
+            }
+          ],
+          "attachedTo": ["alb"]
+        },
+        "label": "alb-sg",
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 620
+          }
+        }
+      },
+      {
+        "id": "app-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "alb-sg",
+              "ports": ["http"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "any"
+            }
+          ],
+          "attachedTo": []
+        },
+        "label": "app-sg (not attached)",
+        "meta": {
+          "position": {
+            "x": 640,
+            "y": 620
+          }
+        }
+      },
+      {
+        "id": "app",
+        "type": "aws.ec2",
+        "placement": ["private"],
+        "properties": {
+          "endpoint": "private",
+          "permissions": [
+            {
+              "resource": "updates",
+              "access": "read"
+            }
+          ]
+        },
+        "label": "App server",
+        "meta": {
+          "position": {
+            "x": 460,
+            "y": 240
+          }
+        }
+      },
+      {
+        "id": "db",
+        "type": "aws.rds",
+        "placement": ["private"],
+        "properties": {
+          "endpoint": "private",
+          "engine": "postgresql"
+        },
+        "label": "Database",
+        "meta": {
+          "position": {
+            "x": 620,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "updates",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false
+        },
+        "label": "Updates bucket",
+        "meta": {
+          "position": {
+            "x": 1060,
+            "y": 240
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-alb",
+        "from": "users",
+        "to": "alb",
+        "port": "https"
+      },
+      {
+        "id": "alb-app",
+        "from": "alb",
+        "to": "app",
+        "port": "http"
+      },
+      {
+        "id": "app-db",
+        "from": "app",
+        "to": "db",
+        "port": "postgresql"
+      },
+      {
+        "id": "app-updates",
+        "from": "app",
+        "to": "updates",
+        "action": "read"
+      }
+    ]
+  }
+}
