@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/apostx/solution-validator/compare/v0.24.0...v0.25.0) (2026-12-24)
+
+
+### Features
+
+* route azure traffic with traffic manager and front door (iteration 25) ([#73](https://github.com/apostx/solution-validator/issues/73)) ([6f1ab4c](https://github.com/apostx/solution-validator/commit/6f1ab4c0882b42983fd182c82d1b4de65cfb5874))
+
 ## [0.24.0](https://github.com/apostx/solution-validator/compare/v0.23.1...v0.24.0) (2026-12-24)
 
 
