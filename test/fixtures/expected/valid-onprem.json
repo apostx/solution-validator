@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "core",
-          "version": "0.2.0"
+          "version": "0.2.1"
         },
         {
           "id": "onprem",
@@ -711,7 +711,7 @@
       "packs": [
         {
           "id": "core",
-          "version": "0.2.0"
+          "version": "0.2.1"
         },
         {
           "id": "onprem",
@@ -1409,7 +1409,7 @@
       "packs": [
         {
           "id": "core",
-          "version": "0.2.0"
+          "version": "0.2.1"
         },
         {
           "id": "onprem",

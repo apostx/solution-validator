@@ -1,0 +1,261 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "aws"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "vpc",
+      "type": "aws.vpc",
+      "properties": {
+        "cidrBlock": "10.2.0.0/16"
+      }
+    },
+    {
+      "id": "public-a",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "cidrBlock": "10.2.1.0/24",
+        "availabilityZone": "eu-central-1a"
+      }
+    },
+    {
+      "id": "public-b",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "cidrBlock": "10.2.2.0/24",
+        "availabilityZone": "eu-central-1b"
+      }
+    },
+    {
+      "id": "private-a",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "cidrBlock": "10.2.11.0/24",
+        "availabilityZone": "eu-central-1a"
+      }
+    },
+    {
+      "id": "private-b",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "cidrBlock": "10.2.12.0/24",
+        "availabilityZone": "eu-central-1b"
+      }
+    },
+    {
+      "id": "igw",
+      "type": "aws.internet-gateway",
+      "properties": {
+        "attachedTo": ["vpc"]
+      }
+    },
+    {
+      "id": "public-rt",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "internet",
+            "gateway": "igw"
+          }
+        ],
+        "associations": ["public-a", "public-b"]
+      }
+    },
+    {
+      "id": "alb",
+      "type": "aws.alb",
+      "placement": ["public-a", "public-b"],
+      "properties": {
+        "scheme": "public",
+        "targets": [
+          {
+            "path": "/*",
+            "target": "web"
+          }
+        ]
+      }
+    },
+    {
+      "id": "web",
+      "type": "aws.ecs-service",
+      "placement": ["private-a", "private-b"],
+      "properties": {
+        "endpoint": "private",
+        "launchType": "fargate",
+        "desiredCount": 4,
+        "permissions": [
+          {
+            "resource": "orders-cache",
+            "access": "read-write"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sessions",
+      "type": "aws.elasticache",
+      "placement": ["private-a", "private-b"],
+      "properties": {
+        "engine": "redis",
+        "multiAz": true
+      }
+    },
+    {
+      "id": "orders-cache",
+      "type": "aws.dax",
+      "placement": ["private-a", "private-b"],
+      "properties": {
+        "nodes": 3,
+        "permissions": [
+          {
+            "resource": "orders",
+            "access": "read-write"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "type": "aws.dynamodb"
+    },
+    {
+      "id": "uploads",
+      "type": "aws.efs",
+      "placement": ["private-a", "private-b"],
+      "properties": {
+        "regional": true
+      }
+    },
+    {
+      "id": "ddb-endpoint",
+      "type": "aws.gateway-endpoint",
+      "properties": {
+        "vpc": ["vpc"],
+        "services": ["orders"]
+      }
+    },
+    {
+      "id": "private-rt",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "orders",
+            "gateway": "ddb-endpoint"
+          }
+        ],
+        "associations": ["private-a", "private-b"]
+      }
+    },
+    {
+      "id": "alb-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "internet",
+            "ports": ["https"]
+          },
+          {
+            "direction": "outbound",
+            "peer": "web-sg",
+            "ports": ["http"]
+          }
+        ],
+        "attachedTo": ["alb"]
+      }
+    },
+    {
+      "id": "web-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "alb-sg",
+            "ports": ["http"]
+          },
+          {
+            "direction": "outbound",
+            "peer": "data-sg"
+          }
+        ],
+        "attachedTo": ["web"]
+      }
+    },
+    {
+      "id": "data-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "web-sg"
+          },
+          {
+            "direction": "outbound",
+            "peer": "any"
+          }
+        ],
+        "attachedTo": ["sessions", "orders-cache", "uploads"]
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "users-alb",
+      "from": "users",
+      "to": "alb",
+      "port": "https"
+    },
+    {
+      "id": "alb-web",
+      "from": "alb",
+      "to": "web",
+      "action": "invoke",
+      "port": "http"
+    },
+    {
+      "id": "web-sessions",
+      "from": "web",
+      "to": "sessions",
+      "action": "read",
+      "port": "redis"
+    },
+    {
+      "id": "web-cache",
+      "from": "web",
+      "to": "orders-cache",
+      "action": "read"
+    },
+    {
+      "id": "cache-orders",
+      "from": "orders-cache",
+      "to": "orders",
+      "action": "read"
+    },
+    {
+      "id": "web-uploads",
+      "from": "web",
+      "to": "uploads",
+      "action": "write",
+      "port": "nfs"
+    },
+    {
+      "id": "web-orders",
+      "from": "web",
+      "to": "orders",
+      "action": "read"
+    }
+  ]
+}

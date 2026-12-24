@@ -21,6 +21,7 @@ describe("exportTerraform", () => {
     ["valid-web-tier", "terraform-web-tier.tf"],
     ["valid-azure-network", "terraform-azure-network.tf"],
     ["valid-dual-stack", "terraform-dual-stack.tf"],
+    ["valid-containers", "terraform-containers.tf"],
   ])("exports %s", async (name, file) => {
     const result = exportTerraform(model(name));
     await expect(result.hcl).toMatchFileSnapshot(`./fixtures/expected/${file}`);

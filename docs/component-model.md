@@ -136,10 +136,13 @@ The table below checks whether the proposed vocabulary covers the components the
 | Perimeter firewall | Network Firewall | Azure Firewall | Firewall | `gateway` + `traffic-filter` (`self`) |
 | Function | Lambda | Azure Functions | App server | `principal` (+ zone membership when placed in a network) |
 | Scaling group | Auto Scaling Group | VM Scale Set | Server cluster | `group` |
+| Container service | ECS service, EKS cluster | AKS | Container platform | `group` + `principal` |
 | API entry point | API Gateway | API Management | Reverse proxy | `endpoint` + `forwarder` |
 | Load balancer | ALB | Application Gateway | Load balancer appliance | `endpoint` + `forwarder` |
 | NoSQL database | DynamoDB | Cosmos DB | Database server | `endpoint` + `access-controlled` |
 | Object storage | S3 | Blob Storage | File / object server | `endpoint` + `access-controlled` |
+| In-memory cache | ElastiCache, DAX | Azure Cache for Redis | Redis or Memcached server | `endpoint` (+ `access-controlled` for DAX), `redundancy` |
+| Shared file system | EFS | Azure Files | NFS server | `endpoint`, `redundancy` |
 | Workload identity | IAM role | Managed identity | Service account | grants on `principal` |
 | Failure domain | Availability zone (on a subnet) | Availability zone (on a resource) | Rack, room or site (on a resource) | `zone` (`failureDomain`); Azure and on-premises: `redundancy` (`domains`) |
 | Provider-managed redundancy | S3, DynamoDB, Lambda | Zone-redundant Blob Storage, Cosmos DB, Functions, API Management | — | `redundancy` (`managed`, a setting in Azure) |

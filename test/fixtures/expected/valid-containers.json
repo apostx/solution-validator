@@ -1,0 +1,4262 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 6,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.9.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.1"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "alb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.alb",
+                        "toType": "aws.ecs-service",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "aws.ecs-service accepts invoke on port http from aws.alb (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cache-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.dax",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 2
+                      },
+                      "message": "aws.dynamodb accepts read from aws.dax (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-alb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.alb",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "aws.alb accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dax",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dax accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.elasticache",
+                        "purpose": "read on port redis",
+                        "rule": 0
+                      },
+                      "message": "aws.elasticache accepts read on port redis from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "alb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.alb",
+                        "toType": "aws.ecs-service",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "aws.ecs-service accepts invoke on port http from aws.alb (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "alb",
+                        "to": "web"
+                      },
+                      "message": "alb has a route to web."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cache-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.dax",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 2
+                      },
+                      "message": "aws.dynamodb accepts read from aws.dax (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 1
+                      },
+                      "message": "data-sg allows outbound traffic with orders (rule 1)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 1
+                      },
+                      "message": "data-sg allows outbound traffic with orders (rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "read"
+                      },
+                      "message": "orders-cache has read-write access to orders, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-alb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.alb",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "aws.alb accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "public-a",
+                        "gateway": "igw"
+                      },
+                      "message": "public-a reaches the internet through igw."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "alb-sg allows inbound traffic with users (rule 0)."
+                    },
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "public-b",
+                        "gateway": "igw"
+                      },
+                      "message": "public-b reaches the internet through igw."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "alb-sg allows inbound traffic with users (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "alb",
+                        "port": "https"
+                      },
+                      "message": "alb listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dax",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dax accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "access": "read-write",
+                        "action": "read"
+                      },
+                      "message": "web has read-write access to orders-cache, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_DENIES",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders"
+                      },
+                      "message": "No rule of web-sg matches outbound traffic with orders; its default denies it."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_DENIES",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders"
+                      },
+                      "message": "No rule of web-sg matches outbound traffic with orders; its default denies it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_MISSING",
+                      "params": {
+                        "from": "web",
+                        "to": "orders",
+                        "action": "read"
+                      },
+                      "message": "web has no grant on orders that allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.elasticache",
+                        "purpose": "read on port redis",
+                        "rule": 0
+                      },
+                      "message": "aws.elasticache accepts read on port redis from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "sessions",
+                        "port": "redis"
+                      },
+                      "message": "sessions listens on port redis."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "uploads",
+                        "port": "nfs"
+                      },
+                      "message": "uploads listens on port nfs."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 1,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "alb",
+              "exposure": "exposed",
+              "ports": [
+                "https"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "alb"
+                  },
+                  "message": "alb has a public endpoint."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "alb-sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "alb-sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-b",
+                    "gateway": "igw"
+                  },
+                  "message": "public-b reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "alb-sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "alb-sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "alb"
+                  },
+                  "message": "alb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-cache",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "orders-cache"
+                  },
+                  "message": "orders-cache has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "sessions has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "uploads has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web"
+                  },
+                  "message": "web has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "alb"
+              ],
+              "params": {
+                "component": "alb"
+              },
+              "message": "alb is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "web-orders"
+              ],
+              "params": {
+                "intent": "web-orders",
+                "from": "web",
+                "to": "orders"
+              },
+              "message": "Intent web-orders: orders cannot be reached from web."
+            },
+            {
+              "code": "ACCESS_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "web-orders"
+              ],
+              "params": {
+                "intent": "web-orders",
+                "from": "web",
+                "to": "orders",
+                "action": "read"
+              },
+              "message": "Intent web-orders: web has no permission to read orders."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "alb",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "alb",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "alb runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "ddb-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "ddb-endpoint"
+                  },
+                  "message": "The provider runs ddb-endpoint across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "igw",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "igw"
+                  },
+                  "message": "The provider runs igw across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-cache",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "orders-cache",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "orders-cache runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "sessions",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "sessions runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "The provider runs uploads across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "web runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 6,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.9.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.1"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "alb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.alb",
+                        "toType": "aws.ecs-service",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "aws.ecs-service accepts invoke on port http from aws.alb (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cache-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.dax",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 2
+                      },
+                      "message": "aws.dynamodb accepts read from aws.dax (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-alb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.alb",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "aws.alb accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dax",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dax accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.elasticache",
+                        "purpose": "read on port redis",
+                        "rule": 0
+                      },
+                      "message": "aws.elasticache accepts read on port redis from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "alb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.alb",
+                        "toType": "aws.ecs-service",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "aws.ecs-service accepts invoke on port http from aws.alb (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "alb",
+                        "to": "web"
+                      },
+                      "message": "alb has a route to web."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cache-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.dax",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 2
+                      },
+                      "message": "aws.dynamodb accepts read from aws.dax (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 1
+                      },
+                      "message": "data-sg allows outbound traffic with orders (rule 1)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 1
+                      },
+                      "message": "data-sg allows outbound traffic with orders (rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "read"
+                      },
+                      "message": "orders-cache has read-write access to orders, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-alb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.alb",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "aws.alb accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "public-a",
+                        "gateway": "igw"
+                      },
+                      "message": "public-a reaches the internet through igw."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "alb-sg allows inbound traffic with users (rule 0)."
+                    },
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "public-b",
+                        "gateway": "igw"
+                      },
+                      "message": "public-b reaches the internet through igw."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "alb-sg allows inbound traffic with users (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "alb",
+                        "port": "https"
+                      },
+                      "message": "alb listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dax",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dax accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "access": "read-write",
+                        "action": "read"
+                      },
+                      "message": "web has read-write access to orders-cache, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_DENIES",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders"
+                      },
+                      "message": "No rule of web-sg matches outbound traffic with orders; its default denies it."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_DENIES",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders"
+                      },
+                      "message": "No rule of web-sg matches outbound traffic with orders; its default denies it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_MISSING",
+                      "params": {
+                        "from": "web",
+                        "to": "orders",
+                        "action": "read"
+                      },
+                      "message": "web has no grant on orders that allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.elasticache",
+                        "purpose": "read on port redis",
+                        "rule": 0
+                      },
+                      "message": "aws.elasticache accepts read on port redis from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "sessions",
+                        "port": "redis"
+                      },
+                      "message": "sessions listens on port redis."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "uploads",
+                        "port": "nfs"
+                      },
+                      "message": "uploads listens on port nfs."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 1,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "alb",
+              "exposure": "exposed",
+              "ports": [
+                "https"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "alb"
+                  },
+                  "message": "alb has a public endpoint."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "alb-sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "alb-sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-b",
+                    "gateway": "igw"
+                  },
+                  "message": "public-b reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "alb-sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "alb-sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "alb"
+                  },
+                  "message": "alb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-cache",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "orders-cache"
+                  },
+                  "message": "orders-cache has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "sessions has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "uploads has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web"
+                  },
+                  "message": "web has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "alb"
+              ],
+              "params": {
+                "component": "alb"
+              },
+              "message": "alb is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "web-orders"
+              ],
+              "params": {
+                "intent": "web-orders",
+                "from": "web",
+                "to": "orders"
+              },
+              "message": "Intent web-orders: orders cannot be reached from web."
+            },
+            {
+              "code": "ACCESS_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "web-orders"
+              ],
+              "params": {
+                "intent": "web-orders",
+                "from": "web",
+                "to": "orders",
+                "action": "read"
+              },
+              "message": "Intent web-orders: web has no permission to read orders."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "alb",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "alb",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "alb runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "ddb-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "ddb-endpoint"
+                  },
+                  "message": "The provider runs ddb-endpoint across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "igw",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "igw"
+                  },
+                  "message": "The provider runs igw across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-cache",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "orders-cache",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "orders-cache runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "sessions",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "sessions runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "The provider runs uploads across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "web runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 6,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.9.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.1"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "alb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.alb",
+                        "toType": "aws.ecs-service",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "aws.ecs-service accepts invoke on port http from aws.alb (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cache-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.dax",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 2
+                      },
+                      "message": "aws.dynamodb accepts read from aws.dax (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-alb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.alb",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "aws.alb accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dax",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dax accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.elasticache",
+                        "purpose": "read on port redis",
+                        "rule": 0
+                      },
+                      "message": "aws.elasticache accepts read on port redis from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "alb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.alb",
+                        "toType": "aws.ecs-service",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "aws.ecs-service accepts invoke on port http from aws.alb (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "alb",
+                        "to": "web"
+                      },
+                      "message": "alb has a route to web."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "alb",
+                        "to": "web",
+                        "network": "vpc"
+                      },
+                      "message": "alb and web are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "outbound",
+                        "peer": "web",
+                        "rule": 1
+                      },
+                      "message": "alb-sg allows outbound traffic with web (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "inbound",
+                        "peer": "alb",
+                        "rule": 0
+                      },
+                      "message": "web-sg allows inbound traffic with alb (rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cache-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.dax",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 2
+                      },
+                      "message": "aws.dynamodb accepts read from aws.dax (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 1
+                      },
+                      "message": "data-sg allows outbound traffic with orders (rule 1)."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 1
+                      },
+                      "message": "data-sg allows outbound traffic with orders (rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "orders-cache",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "read"
+                      },
+                      "message": "orders-cache has read-write access to orders, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-alb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.alb",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "aws.alb accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "public-a",
+                        "gateway": "igw"
+                      },
+                      "message": "public-a reaches the internet through igw."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "alb-sg allows inbound traffic with users (rule 0)."
+                    },
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "public-b",
+                        "gateway": "igw"
+                      },
+                      "message": "public-b reaches the internet through igw."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "alb-sg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "alb-sg allows inbound traffic with users (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "alb",
+                        "port": "https"
+                      },
+                      "message": "alb listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dax",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dax accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "network": "vpc"
+                      },
+                      "message": "web and orders-cache are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders-cache",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with orders-cache (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web",
+                        "to": "orders-cache",
+                        "access": "read-write",
+                        "action": "read"
+                      },
+                      "message": "web has read-write access to orders-cache, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-a",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-a reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_DENIES",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders"
+                      },
+                      "message": "No rule of web-sg matches outbound traffic with orders; its default denies it."
+                    },
+                    {
+                      "code": "PRIVATE_SERVICE_ROUTE",
+                      "params": {
+                        "zone": "private-b",
+                        "gateway": "ddb-endpoint",
+                        "service": "orders"
+                      },
+                      "message": "private-b reaches orders privately through ddb-endpoint."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_DENIES",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "orders"
+                      },
+                      "message": "No rule of web-sg matches outbound traffic with orders; its default denies it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_MISSING",
+                      "params": {
+                        "from": "web",
+                        "to": "orders",
+                        "action": "read"
+                      },
+                      "message": "web has no grant on orders that allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-sessions",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.elasticache",
+                        "purpose": "read on port redis",
+                        "rule": 0
+                      },
+                      "message": "aws.elasticache accepts read on port redis from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "sessions",
+                        "network": "vpc"
+                      },
+                      "message": "web and sessions are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "sessions",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with sessions (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "sessions",
+                        "port": "redis"
+                      },
+                      "message": "sessions listens on port redis."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-uploads",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ecs-service",
+                        "toType": "aws.efs",
+                        "purpose": "write on port nfs",
+                        "rule": 0
+                      },
+                      "message": "aws.efs accepts write on port nfs from aws.ecs-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web",
+                        "to": "uploads",
+                        "network": "vpc"
+                      },
+                      "message": "web and uploads are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "web-sg",
+                        "direction": "outbound",
+                        "peer": "uploads",
+                        "rule": 1
+                      },
+                      "message": "web-sg allows outbound traffic with uploads (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "data-sg",
+                        "direction": "inbound",
+                        "peer": "web",
+                        "rule": 0
+                      },
+                      "message": "data-sg allows inbound traffic with web (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "uploads",
+                        "port": "nfs"
+                      },
+                      "message": "uploads listens on port nfs."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 1,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "alb",
+              "exposure": "exposed",
+              "ports": [
+                "https"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "alb"
+                  },
+                  "message": "alb has a public endpoint."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "alb-sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "alb-sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-b",
+                    "gateway": "igw"
+                  },
+                  "message": "public-b reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "alb-sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "alb-sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "alb"
+                  },
+                  "message": "alb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-cache",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "orders-cache"
+                  },
+                  "message": "orders-cache has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "sessions"
+                  },
+                  "message": "sessions has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "uploads has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web"
+                  },
+                  "message": "web has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "alb"
+              ],
+              "params": {
+                "component": "alb"
+              },
+              "message": "alb is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "web-orders"
+              ],
+              "params": {
+                "intent": "web-orders",
+                "from": "web",
+                "to": "orders"
+              },
+              "message": "Intent web-orders: orders cannot be reached from web."
+            },
+            {
+              "code": "ACCESS_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "web-orders"
+              ],
+              "params": {
+                "intent": "web-orders",
+                "from": "web",
+                "to": "orders",
+                "action": "read"
+              },
+              "message": "Intent web-orders: web has no permission to read orders."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [
+            {
+              "zone": "private-a",
+              "parent": "vpc",
+              "space": "10.2.11.0/24",
+              "size": 256
+            },
+            {
+              "zone": "private-b",
+              "parent": "vpc",
+              "space": "10.2.12.0/24",
+              "size": 256
+            },
+            {
+              "zone": "public-a",
+              "parent": "vpc",
+              "space": "10.2.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "public-b",
+              "parent": "vpc",
+              "space": "10.2.2.0/24",
+              "size": 256
+            },
+            {
+              "zone": "vpc",
+              "space": "10.2.0.0/16",
+              "size": 65536
+            }
+          ],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "alb",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "alb",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "alb runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "ddb-endpoint",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "ddb-endpoint"
+                  },
+                  "message": "The provider runs ddb-endpoint across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "igw",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "igw"
+                  },
+                  "message": "The provider runs igw across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders-cache",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "orders-cache",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "orders-cache runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "sessions",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "sessions",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "sessions runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            },
+            {
+              "component": "uploads",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "uploads"
+                  },
+                  "message": "The provider runs uploads across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "availability": "redundant",
+              "domains": [
+                "eu-central-1a",
+                "eu-central-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "web runs in: eu-central-1a, eu-central-1b."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "label": "Core",
   "description": "Provider-neutral basics: common categories, actions, ports and the internet.",
   "vocabulary": 1,
@@ -89,6 +89,24 @@
       "label": "PostgreSQL",
       "protocol": "tcp",
       "port": 5432
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "protocol": "tcp",
+      "port": 6379
+    },
+    {
+      "id": "memcached",
+      "label": "Memcached",
+      "protocol": "tcp",
+      "port": 11211
+    },
+    {
+      "id": "nfs",
+      "label": "NFS",
+      "protocol": "tcp",
+      "port": 2049
     }
   ],
   "types": [
