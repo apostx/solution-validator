@@ -380,6 +380,15 @@ These details implement the decisions above. They are not product decisions; ope
 - **Honest verdicts:** a `not-reachable` requirement whose target is a role nobody has yet is `undecidable` (`ROLE_UNASSIGNED`), not vacuously met; with a type or category that matches nothing it still passes, because then nothing exists to reach.
 - **No other meaning:** roles are labels for selection only; analyses ignore them.
 
+### Implementation notes (Iteration 14)
+
+- **Fixes from the first consumer** (ArchitectMate issues #41, #42, #45 and #29), none of which changes a decision:
+  - `ROLE_UNASSIGNED` only when no component has the role at all, as Q27 says; a role ruled out by the rest of the selector leaves nothing to reach (#41).
+  - The authorization check of a forwarder whose routes do not lead to the target says so (`FORWARDER_NOT_AUTHORIZED`), next to `NOT_PRINCIPAL`; verdicts do not change (#42).
+  - `reachable` results carry their chain of intents as data (`chain`), so consumers can render it with labels (#45).
+  - Every GitHub release has the built package attached, so released versions can be installed without npm (#29).
+- **Waiting for the owner:** #43 (a `reachable` port when the intent states none) and #44 (API Gateway service integrations) change evaluation results; the others are new capabilities. See the roadmap.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))

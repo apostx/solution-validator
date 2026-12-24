@@ -16,9 +16,13 @@ A deterministic, provider-neutral library that analyzes designed software and in
 
 ## Usage
 
+The package is not on npm yet. Every GitHub release has the built package attached, so install a released version from its release asset (from 0.14.0 on):
+
 ```sh
-npm install solution-validator
+npm install https://github.com/apostx/solution-validator/releases/download/v0.14.0/solution-validator-0.14.0.tgz
 ```
+
+Installing from a Git tag does not work, because the built `dist/` folder is not committed.
 
 ```ts
 import { analyze, createRegistry, parseSolution } from "solution-validator";
@@ -126,7 +130,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/). com
 
 ## Releases
 
-[release-please](https://github.com/googleapis/release-please) runs on every push to `main`. When releasable commits (`feat`, `fix`) are on `main`, it opens or updates a release pull request with the next version and the changelog. Merging that pull request tags the release, creates a GitHub release and, once enabled, publishes to npm.
+[release-please](https://github.com/googleapis/release-please) runs on every push to `main`. When releasable commits (`feat`, `fix`) are on `main`, it opens or updates a release pull request with the next version and the changelog. Merging that pull request tags the release, creates a GitHub release with the built package (`solution-validator-<version>.tgz`) attached, and, once enabled, publishes to npm.
 
 - The first release is `0.1.0`. Versions stay at `0.x`, one minor version per iteration, until the API is declared stable.
 - Merge the release pull request only when an iteration is complete, and release an iteration before merging the next one.
