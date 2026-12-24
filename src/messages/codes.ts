@@ -814,6 +814,15 @@ export const EVIDENCE_CODES = {
     template: "The failure domains of {component} are not known.",
     description: "The availability analysis could not decide.",
   },
+  PORT_IMPLIED: {
+    template: "{intent} states no port, and {to} can only be reached on {port}.",
+    description: "The last intent of the chain uses the only port its target can be reached on.",
+  },
+  PORT_NOT_STATED: {
+    template:
+      "{intent} states no port, and its target can be reached on more than one, so it is not known whether it uses {port}.",
+    description: "The requirement names a port that the last intent of the chain does not state.",
+  },
   SELECTOR_EMPTY: {
     template: "No component matches {selector}.",
     description: "The selector matches nothing in the solution.",
