@@ -347,14 +347,17 @@ function checkNotReachable(
     };
   }
   if (targets.length === 0) {
-    // No component of a type or category means there is nothing to reach. A role that no
-    // component carries only means the solver has not tagged it yet.
+    // No matching component means there is nothing to reach. A role that no component carries
+    // at all only means the solver has not tagged it yet. A role that is assigned, but only to
+    // components the rest of the selector rules out, leaves nothing to reach as well.
     const role = requirement.to.role;
+    const unassigned =
+      role !== undefined && !model.components.some((component) => component.roles?.includes(role));
     return {
-      verdict: role === undefined ? "pass" : "undecidable",
+      verdict: unassigned ? "undecidable" : "pass",
       evidence: [
         createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.to) }),
-        ...(role === undefined ? [] : [createEvidence("ROLE_UNASSIGNED", { role })]),
+        ...(unassigned ? [createEvidence("ROLE_UNASSIGNED", { role })] : []),
       ],
     };
   }

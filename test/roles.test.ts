@@ -82,6 +82,31 @@ describe("role tags", () => {
     expect(result.requirements.find((r) => r.requirement === "entry")?.verdict).toBe("fail");
   });
 
+  it("does not report an assigned role as unassigned when the rest of the selector rules it out", () => {
+    // Issue #41: the role is on a function, and the selector also asks for a data store.
+    const combined = parseTask(
+      {
+        ...task,
+        requirements: [
+          {
+            id: "private",
+            type: "not-reachable",
+            from: { id: "users" },
+            to: { role: "uploads", category: "data-store" },
+          },
+        ],
+      },
+      officialRegistry,
+    );
+    if (!combined.ok) throw new Error(JSON.stringify(combined.findings));
+    const parsed = parseSolution(withRoles({ "orders-fn": ["uploads"] }), officialRegistry);
+    if (!parsed.ok) throw new Error("solution");
+    const result = checkRequirements(parsed.model, analyze(parsed.model), combined.task);
+    const requirement = result.requirements[0];
+    expect(requirement?.verdict).toBe("pass");
+    expect(requirement?.evidence.map((e) => e.code)).toEqual(["SELECTOR_EMPTY"]);
+  });
+
   it("checks role selectors and declarations", () => {
     const undeclared = parseTask(
       {
