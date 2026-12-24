@@ -1,0 +1,153 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "aws"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "api",
+      "type": "aws.api-gateway",
+      "properties": {
+        "endpoint": "public",
+        "routes": [
+          {
+            "path": "/orders",
+            "target": "handler"
+          }
+        ]
+      }
+    },
+    {
+      "id": "handler",
+      "type": "aws.lambda",
+      "properties": {
+        "permissions": [
+          {
+            "resource": "orders",
+            "access": "read-write"
+          },
+          {
+            "resource": "db-credentials",
+            "access": "read"
+          },
+          {
+            "resource": "audit",
+            "access": "send"
+          },
+          {
+            "resource": "data-key",
+            "access": "encrypt-decrypt"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "type": "aws.dynamodb",
+      "properties": {
+        "kmsKey": "data-key"
+      }
+    },
+    {
+      "id": "db-credentials",
+      "type": "aws.secret",
+      "properties": {
+        "kmsKey": "data-key",
+        "rotation": true
+      }
+    },
+    {
+      "id": "audit",
+      "type": "aws.sqs",
+      "properties": {
+        "encrypted": true,
+        "kmsKey": "data-key"
+      }
+    },
+    {
+      "id": "reporter",
+      "type": "aws.lambda",
+      "properties": {
+        "permissions": [
+          {
+            "resource": "orders",
+            "access": "read"
+          },
+          {
+            "resource": "reports",
+            "access": "write"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reports",
+      "type": "aws.s3",
+      "properties": {
+        "publicAccess": true,
+        "kmsKey": "data-key"
+      }
+    },
+    {
+      "id": "data-key",
+      "type": "aws.kms-key",
+      "properties": {
+        "rotation": true
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "i1",
+      "from": "users",
+      "to": "api",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "i2",
+      "from": "api",
+      "to": "handler",
+      "action": "invoke"
+    },
+    {
+      "id": "i3",
+      "from": "handler",
+      "to": "orders",
+      "action": "write"
+    },
+    {
+      "id": "i4",
+      "from": "handler",
+      "to": "db-credentials",
+      "action": "read"
+    },
+    {
+      "id": "i5",
+      "from": "handler",
+      "to": "audit",
+      "action": "send"
+    },
+    {
+      "id": "i6",
+      "from": "reporter",
+      "to": "orders",
+      "action": "read"
+    },
+    {
+      "id": "i7",
+      "from": "reporter",
+      "to": "reports",
+      "action": "write"
+    },
+    {
+      "id": "i8",
+      "from": "users",
+      "to": "reports",
+      "action": "read"
+    }
+  ]
+}

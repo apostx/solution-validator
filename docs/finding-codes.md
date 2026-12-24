@@ -46,7 +46,7 @@ Semantic checks of a parsed solution.
 | `TYPE_UNKNOWN` | error | Component {component} has the unknown type {type}. | A component's type is not defined by any loaded pack. |
 | `TYPE_PACK_NOT_LISTED` | error | Component {component} uses type {type} from pack {pack}, which the solution does not list. | A component's type comes from a pack that is neither listed in the solution's packs nor required by a listed pack. |
 | `PROPERTY_UNKNOWN` | error | Component {component} sets property {property}, which type {type} does not define. | A component sets a property that its type does not declare. |
-| `NETWORK_REFERENCE_INVALID` | error | {path} must refer to {expected}; {id} does not qualify. | A router, gateway, traffic filter or rule refers to a component of the wrong kind: for example a route to a component that is not a gateway. |
+| `NETWORK_REFERENCE_INVALID` | error | {path} must refer to {expected}; {id} does not qualify. | A router, gateway, traffic filter, rule or encryption key refers to a component of the wrong kind: for example a route to a component that is not a gateway. |
 | `REFERENCE_UNKNOWN` | error | {path} refers to {id}, which is not a component of the solution. | An intent, a placement or a property refers to a component id that does not exist. |
 | `PLACEMENT_NOT_ZONE` | error | Component {component} is placed in {zone}, which is not a zone. | A component can only be placed in components that have the zone trait. |
 | `PLACEMENT_CYCLE` | error | Component {component} is placed inside itself: {chain}. | Placements form a cycle. |
@@ -73,6 +73,7 @@ Logical access: forwarding, connectivity and authorization for every intent, and
 | `ACCESS_ROUTE_MISSING` | error | Intent {intent}: {from} has no route to {to}. | The source forwards requests, but none of its routes leads to the target. |
 | `ACCESS_PORT_UNKNOWN` | warning | Intent {intent} cannot be decided: a traffic filter limits ports, and the intent's port is not known. | The intent states no port, its target's endpoint lists none, and a filter on the way only allows some ports. |
 | `ACCESS_NOT_REACHABLE` | error | Intent {intent}: {to} cannot be reached from {from}. | The target's endpoint does not let the source reach it: it is private or has none, or it does not listen on the intent's port. |
+| `ACCESS_KEY_PERMISSION_MISSING` | error | Intent {intent}: {from} may {action} {to}, but has no grant on its key {key}. | The target is encrypted with a customer-managed key, and the principal's grants on the target do not include the key. |
 | `ACCESS_PERMISSION_MISSING` | error | Intent {intent}: {from} has no permission to {action} {to}. | The target controls access, and neither a grant, a forwarder's route nor public access allows the action. |
 | `ACCESS_PROPERTY_UNSET` | warning | Intent {intent} cannot be decided: {component} does not set {property}. | Under the strict assumption policy, a property the verdict depends on is not set. The pack-defaults policy would use the pack's documented default. |
 | `ACCESS_ACTION_MISSING` | warning | Intent {intent} cannot be decided: {to} controls access per action, but the intent states no action. | Authorization is decided per action, and the intent only states a port. |
@@ -163,6 +164,15 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PORT_CLOSED` | {to} does not listen on port {port}; it listens on {ports}. | The intent's port is not one of the endpoint's ports. |
 | `FORWARDER_AUTHORIZED` | {from}'s route to {to} also authorizes it. | A forwarder whose routes authorize their targets may use them. |
 | `FORWARDER_NOT_AUTHORIZED` | {from} has no route to {to}, so its routes do not authorize it. | A forwarder whose routes authorize their targets is not authorized on a target it does not route to. |
+| `ENCRYPTED_WITH_KEY` | {component} is encrypted at rest with the customer-managed key {key}. | The component encrypts its data at rest with a key the solution controls. |
+| `ENCRYPTED_PROVIDER_KEY` | {component} is encrypted at rest with a provider-managed key. | The component encrypts its data at rest with a key the provider manages. |
+| `CUSTOMER_KEY_MISSING` | {component} is encrypted with a provider-managed key, not a customer-managed one. | The requirement asks for a customer-managed key, and the component uses none. |
+| `ENCRYPTION_OFF` | {component} is not encrypted at rest. | The component's data at rest is not encrypted. |
+| `ENCRYPTION_NOT_MODELED` | The pack does not say how {component} ({type}) encrypts its data. | The component's type has no encryption trait, so the requirement cannot be decided for it. |
+| `KEY_GRANT_FOUND` | {from} has {access} access to the key {key}, which allows {action}. | The data is encrypted with a customer-managed key, and the principal may use it. |
+| `KEY_GRANT_MISSING` | {from} has no grant on the key {key} that allows {action}. | The data is encrypted with a customer-managed key, and the principal may not use it for the action. |
+| `KEY_COVERED_BY_ROUTE` | {from}'s route also covers the key {key}. | A forwarder's route stands for its role, which may use the target's key. |
+| `KEY_NOT_PUBLIC` | {to} is encrypted with the key {key}, which anonymous callers cannot use. | Public access does not reach data encrypted with a customer-managed key. |
 | `GRANT_FOUND` | {from} has {access} access to {to}, which allows {action}. | A grant of the source allows the action on the target. |
 | `GRANT_MISSING` | {from} has no grant on {to} that allows {action}. | None of the source's grants allows the action on the target. |
 | `NOT_PRINCIPAL` | {from} has no identity that can be granted access. | The source is not a principal, so only public access could allow the action. |

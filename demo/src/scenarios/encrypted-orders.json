@@ -1,0 +1,298 @@
+{
+  "id": "encrypted-orders",
+  "title": "Encrypted orders (KMS, Secrets Manager)",
+  "description": "An orders API whose table, audit queue, report bucket and database credentials are encrypted with one customer-managed KMS key. The handler has grants on the data and on the key, and reads the credentials from Secrets Manager instead of keeping them in code. The reporter has grants on the table and the bucket but not on the key, so its reads and writes fail: give it encrypt-decrypt on data-key (Properties tab) and watch the Task tab. The bucket allows public reads, but anonymous callers cannot use the key, so nothing is exposed; remove the bucket's key to see it exposed.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "handler"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "handler",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "read-write"
+            },
+            {
+              "resource": "db-credentials",
+              "access": "read"
+            },
+            {
+              "resource": "audit",
+              "access": "send"
+            },
+            {
+              "resource": "data-key",
+              "access": "encrypt-decrypt"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 160
+          }
+        },
+        "roles": ["order-handler"]
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "properties": {
+          "kmsKey": "data-key"
+        },
+        "meta": {
+          "position": {
+            "x": 700,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "db-credentials",
+        "type": "aws.secret",
+        "properties": {
+          "kmsKey": "data-key",
+          "rotation": true
+        },
+        "meta": {
+          "position": {
+            "x": 700,
+            "y": 180
+          }
+        }
+      },
+      {
+        "id": "audit",
+        "type": "aws.sqs",
+        "properties": {
+          "encrypted": true,
+          "kmsKey": "data-key"
+        },
+        "meta": {
+          "position": {
+            "x": 700,
+            "y": 300
+          }
+        }
+      },
+      {
+        "id": "reporter",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "read"
+            },
+            {
+              "resource": "reports",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 420
+          }
+        },
+        "roles": ["reporting"]
+      },
+      {
+        "id": "reports",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": true,
+          "kmsKey": "data-key"
+        },
+        "meta": {
+          "position": {
+            "x": 700,
+            "y": 420
+          }
+        }
+      },
+      {
+        "id": "data-key",
+        "type": "aws.kms-key",
+        "properties": {
+          "rotation": true
+        },
+        "meta": {
+          "position": {
+            "x": 960,
+            "y": 240
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "i1",
+        "from": "users",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "i2",
+        "from": "api",
+        "to": "handler",
+        "action": "invoke"
+      },
+      {
+        "id": "i3",
+        "from": "handler",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "i4",
+        "from": "handler",
+        "to": "db-credentials",
+        "action": "read"
+      },
+      {
+        "id": "i5",
+        "from": "handler",
+        "to": "audit",
+        "action": "send"
+      },
+      {
+        "id": "i6",
+        "from": "reporter",
+        "to": "orders",
+        "action": "read"
+      },
+      {
+        "id": "i7",
+        "from": "reporter",
+        "to": "reports",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "encrypted-orders",
+    "title": "Orders with customer-managed keys",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "roles": [
+      {
+        "id": "order-handler",
+        "label": "Order handler"
+      },
+      {
+        "id": "reporting",
+        "label": "Reporting job"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "encrypted",
+        "description": "Every data store is encrypted with a customer-managed key.",
+        "select": {
+          "category": "data-store"
+        },
+        "customerManagedKey": true
+      },
+      {
+        "id": "r2",
+        "type": "encrypted",
+        "description": "Secrets are encrypted with a customer-managed key.",
+        "select": {
+          "type": "aws.secret"
+        },
+        "customerManagedKey": true
+      },
+      {
+        "id": "r3",
+        "type": "reachable",
+        "description": "Users can place orders.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "type": "aws.dynamodb"
+        },
+        "action": "write"
+      },
+      {
+        "id": "r4",
+        "type": "reachable",
+        "description": "The order handler reads its database credentials from Secrets Manager.",
+        "from": {
+          "role": "order-handler"
+        },
+        "to": {
+          "type": "aws.secret"
+        },
+        "action": "read"
+      },
+      {
+        "id": "r5",
+        "type": "reachable",
+        "description": "The reporting job writes reports to the bucket.",
+        "from": {
+          "role": "reporting"
+        },
+        "to": {
+          "type": "aws.s3"
+        },
+        "action": "write"
+      },
+      {
+        "id": "r6",
+        "type": "not-reachable",
+        "description": "No data store is directly accessible from the internet.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        }
+      }
+    ]
+  }
+}

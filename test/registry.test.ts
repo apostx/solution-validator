@@ -6,9 +6,9 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.10.0",
+      "aws@0.11.0",
       "azure@0.2.0",
-      "core@0.2.2",
+      "core@0.2.3",
       "onprem@0.2.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -40,6 +40,8 @@ describe("createRegistry", () => {
       "aws.ecs-service",
       "aws.eks-cluster",
       "aws.efs",
+      "aws.kms-key",
+      "aws.secret",
       "aws.gateway-endpoint",
       "azure.function-app",
       "azure.api-management",
@@ -81,7 +83,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.10.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.11.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });

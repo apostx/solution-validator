@@ -17,6 +17,7 @@ export function checkModelValidity(model: SolutionModel): Finding[] {
     ...checkIds(model),
     ...checkComponents(model),
     ...checkNetworkReferences(model),
+    ...checkEncryptionKeys(model),
     ...checkIntents(model),
   ];
 }
@@ -203,6 +204,35 @@ const RULE_PEERS: readonly string[] = PEER_KEYWORDS;
  * connect zones, traffic filters attach to the kinds their `attachTo` allows, and rule peers are
  * keywords (`any`, `internet`, `network`), IPv4 ranges or existing ids. Missing ids are reported by the property schemas.
  */
+/**
+ * A component's encryption key must control some of the actions on the data it encrypts, as a
+ * KMS key does: whoever uses the data needs a grant on the key for the same action.
+ */
+function checkEncryptionKeys(model: SolutionModel): Finding[] {
+  const findings: Finding[] = [];
+  model.components.forEach((component, index) => {
+    const binding = model.getType(component)?.traits.encryption?.key;
+    const id = binding ? component.properties?.[binding.property] : undefined;
+    if (!binding || typeof id !== "string") return;
+    const key = model.getComponent(id);
+    // A missing id is reported by the property schemas.
+    if (!key) return;
+    const actions = (levels: Record<string, string[]> | undefined) =>
+      new Set(Object.values(levels ?? {}).flat());
+    const dataActions = actions(model.getType(component)?.traits["access-controlled"]?.levels);
+    const keyActions = actions(model.getType(key)?.traits["access-controlled"]?.levels);
+    if ([...keyActions].some((action) => dataActions.has(action))) return;
+    findings.push(
+      createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
+        path: `/components/${index}/properties/${binding.property}`,
+        expected: "a key, a component that controls access to the same actions",
+        id,
+      }),
+    );
+  });
+  return findings;
+}
+
 function checkNetworkReferences(model: SolutionModel): Finding[] {
   const findings: Finding[] = [];
   const isZone = (id: string) => {

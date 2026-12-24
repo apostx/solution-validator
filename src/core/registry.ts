@@ -438,6 +438,8 @@ function fits(schema: PropertySchema, expectation: BindingExpectation): boolean 
         schema.items.type === "string" &&
         schema.items["x-component-ref"] === true
       );
+    case "reference":
+      return schema.type === "string" && schema["x-component-ref"] === true;
     case "strings":
       return (
         schema.type === "array" &&

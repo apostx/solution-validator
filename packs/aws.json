@@ -1,9 +1,9 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
   "vocabulary": 6,
   "requires": {
     "core": "^0.2.0"
@@ -160,7 +160,16 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -222,6 +231,12 @@
         },
         "redundancy": {
           "managed": true
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          }
         }
       },
       "accepts": [
@@ -253,7 +268,30 @@
         },
         "notes": [
           "Set hash_key with its attribute block, and billing_mode or the read and write capacities."
+        ],
+        "blocks": [
+          {
+            "name": "server_side_encryption",
+            "attributes": {
+              "enabled": {
+                "value": true
+              },
+              "kms_key_arn": {
+                "reference": "kmsKey",
+                "attribute": "arn"
+              }
+            },
+            "requireAny": ["kms_key_arn"]
+          }
         ]
+      },
+      "properties": {
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the table. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
+        }
       }
     },
     {
@@ -279,6 +317,12 @@
         },
         "redundancy": {
           "managed": true
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          }
         }
       },
       "accepts": [
@@ -320,6 +364,12 @@
           "title": "Public access",
           "description": "Whether anyone on the internet may read objects. New buckets block public access by default.",
           "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the objects. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -373,7 +423,8 @@
           }
         ],
         "notes": [
-          "Public reads also need a bucket policy (aws_s3_bucket_policy), which is not exported."
+          "Public reads also need a bucket policy (aws_s3_bucket_policy), which is not exported.",
+          "Encryption with a KMS key (aws_s3_bucket_server_side_encryption_configuration) is not exported."
         ]
       }
     },
@@ -396,6 +447,14 @@
         },
         "redundancy": {
           "managed": true
+        },
+        "encryption": {
+          "atRest": {
+            "property": "encrypted"
+          },
+          "key": {
+            "property": "kmsKey"
+          }
         }
       },
       "accepts": [
@@ -430,6 +489,18 @@
           "title": "FIFO",
           "description": "First-in-first-out ordering. Informational only.",
           "default": false
+        },
+        "encrypted": {
+          "type": "boolean",
+          "title": "Encrypted",
+          "description": "Server-side encryption, on by default for new queues.",
+          "default": true
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -440,6 +511,10 @@
           },
           "fifo_queue": {
             "property": "fifo"
+          },
+          "kms_master_key_id": {
+            "reference": "kmsKey",
+            "attribute": "id"
           }
         },
         "notes": [
@@ -470,6 +545,14 @@
         },
         "redundancy": {
           "managed": true
+        },
+        "encryption": {
+          "atRest": {
+            "property": "encrypted"
+          },
+          "key": {
+            "property": "kmsKey"
+          }
         }
       },
       "accepts": [
@@ -514,6 +597,18 @@
             "required": ["target"]
           },
           "default": []
+        },
+        "encrypted": {
+          "type": "boolean",
+          "title": "Encrypted",
+          "description": "Server-side encryption, off by default.",
+          "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -521,10 +616,15 @@
         "attributes": {
           "name": {
             "id": true
+          },
+          "kms_master_key_id": {
+            "reference": "kmsKey",
+            "attribute": "id"
           }
         },
         "notes": [
-          "Subscriptions (aws_sns_topic_subscription) and the queue policies they need are not exported."
+          "Subscriptions (aws_sns_topic_subscription) and the queue policies they need are not exported.",
+          "Encryption without a customer-managed key needs kms_master_key_id = \"alias/aws/sns\"."
         ]
       }
     },
@@ -622,6 +722,14 @@
         },
         "redundancy": {
           "managed": true
+        },
+        "encryption": {
+          "atRest": {
+            "property": "encrypted"
+          },
+          "key": {
+            "property": "kmsKey"
+          }
         }
       },
       "accepts": [
@@ -650,6 +758,18 @@
           "title": "On-demand",
           "description": "On-demand capacity instead of provisioned shards.",
           "default": true
+        },
+        "encrypted": {
+          "type": "boolean",
+          "title": "Encrypted",
+          "description": "Server-side encryption, off by default.",
+          "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the records. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -657,6 +777,17 @@
         "attributes": {
           "name": {
             "id": true
+          },
+          "encryption_type": {
+            "property": "encrypted",
+            "map": {
+              "true": "KMS",
+              "false": "NONE"
+            }
+          },
+          "kms_key_id": {
+            "reference": "kmsKey",
+            "attribute": "arn"
           }
         },
         "blocks": [
@@ -674,7 +805,10 @@
             "requireAny": ["stream_mode"]
           }
         ],
-        "notes": ["Provisioned streams need shard_count."]
+        "notes": [
+          "Provisioned streams need shard_count.",
+          "Encryption without a customer-managed key needs kms_key_id = \"alias/aws/kinesis\"."
+        ]
       }
     },
     {
@@ -759,7 +893,16 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -1438,7 +1581,16 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -1660,7 +1812,16 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -1717,6 +1878,14 @@
           "spread": {
             "property": "multiAz"
           }
+        },
+        "encryption": {
+          "atRest": {
+            "property": "storageEncrypted"
+          },
+          "key": {
+            "property": "kmsKey"
+          }
         }
       },
       "accepts": [
@@ -1747,6 +1916,18 @@
           "title": "Multi-AZ",
           "description": "A standby in another availability zone of the DB subnet group.",
           "default": false
+        },
+        "storageEncrypted": {
+          "type": "boolean",
+          "title": "Storage encrypted",
+          "description": "Encryption of the storage, snapshots and backups. The API default is off.",
+          "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the storage. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -1778,6 +1959,13 @@
               "property": "attachedTo"
             },
             "attribute": "id"
+          },
+          "storage_encrypted": {
+            "property": "storageEncrypted"
+          },
+          "kms_key_id": {
+            "reference": "kmsKey",
+            "attribute": "arn"
           }
         },
         "notes": [
@@ -1866,6 +2054,11 @@
             "write": ["write"],
             "read-write": ["read", "write"]
           }
+        },
+        "encryption": {
+          "atRest": {
+            "property": "encrypted"
+          }
         }
       },
       "accepts": [
@@ -1892,7 +2085,16 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -1905,6 +2107,12 @@
           "description": "Number of nodes, spread over the subnets it is placed in. Informational only.",
           "minimum": 1,
           "default": 3
+        },
+        "encrypted": {
+          "type": "boolean",
+          "title": "Encrypted",
+          "description": "Server-side encryption with a key AWS owns; DAX does not take a customer-managed key.",
+          "default": false
         }
       },
       "terraform": {
@@ -1926,6 +2134,17 @@
         },
         "notes": [
           "Set node_type, iam_role_arn (a role whose policies grant its permissions) and a subnet group with the subnets it is placed in. Clients connect on port 8111, or 9111 with encryption in transit."
+        ],
+        "blocks": [
+          {
+            "name": "server_side_encryption",
+            "attributes": {
+              "enabled": {
+                "property": "encrypted"
+              }
+            },
+            "requireAny": ["enabled"]
+          }
         ]
       }
     },
@@ -2000,7 +2219,16 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -2121,7 +2349,16 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke", "send", "receive"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -2175,6 +2412,14 @@
           "managed": {
             "property": "regional"
           }
+        },
+        "encryption": {
+          "atRest": {
+            "property": "encrypted"
+          },
+          "key": {
+            "property": "kmsKey"
+          }
         }
       },
       "accepts": [
@@ -2192,6 +2437,18 @@
           "title": "Regional",
           "description": "Stores data in several availability zones. false: One Zone storage, in a single availability zone.",
           "default": true
+        },
+        "encrypted": {
+          "type": "boolean",
+          "title": "Encrypted",
+          "description": "Encryption at rest. The API default is off.",
+          "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the file system. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -2199,10 +2456,133 @@
         "attributes": {
           "creation_token": {
             "id": true
+          },
+          "encrypted": {
+            "property": "encrypted"
+          },
+          "kms_key_id": {
+            "reference": "kmsKey",
+            "attribute": "arn"
           }
         },
         "notes": [
           "Add a mount target (aws_efs_mount_target) in each subnet it is placed in, with its security groups; One Zone storage also needs availability_zone_name."
+        ]
+      }
+    },
+    {
+      "id": "aws.kms-key",
+      "label": "KMS key",
+      "description": "A customer-managed encryption key. Stores that name it encrypt with it, and whoever reads or writes their data needs a grant on the key as well: decrypt for reading and receiving, encrypt-decrypt also for writing and sending, as several services need both.",
+      "category": "security",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "decrypt": ["read", "receive"],
+            "encrypt-decrypt": ["read", "write", "send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "rotation": {
+          "type": "boolean",
+          "title": "Automatic rotation",
+          "description": "Yearly rotation of the key material. Informational only.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "aws_kms_key",
+        "attributes": {
+          "description": {
+            "id": true
+          },
+          "enable_key_rotation": {
+            "property": "rotation"
+          }
+        },
+        "notes": [
+          "The key policy (policy) must allow the services that use the key; aliases (aws_kms_alias) are not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.secret",
+      "label": "Secrets Manager secret",
+      "description": "A stored secret, such as database credentials. Applications read it at run time with a grant, instead of keeping it in code or configuration. It is always encrypted, with a key AWS manages or a customer-managed key.",
+      "category": "security",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "read": ["read"],
+            "write": ["write"],
+            "read-write": ["read", "write"]
+          }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "kmsKey": {
+          "type": "string",
+          "title": "KMS key",
+          "description": "The customer-managed KMS key that encrypts the secret. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "x-component-ref": true
+        },
+        "rotation": {
+          "type": "boolean",
+          "title": "Automatic rotation",
+          "description": "Rotation of the secret's value by a function. Informational only.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "aws_secretsmanager_secret",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "kms_key_id": {
+            "reference": "kmsKey",
+            "attribute": "arn"
+          }
+        },
+        "notes": [
+          "The secret's value (aws_secretsmanager_secret_version) and rotation (aws_secretsmanager_secret_rotation) are not exported."
         ]
       }
     },

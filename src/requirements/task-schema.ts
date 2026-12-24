@@ -113,11 +113,28 @@ export const RedundantRequirement = Type.Object(
 );
 export type RedundantRequirement = Type.Static<typeof RedundantRequirement>;
 
+/**
+ * Every matching component encrypts its data at rest, as its type's `encryption` trait says.
+ * With `customerManagedKey`, it must also use a customer-managed key.
+ */
+export const EncryptedRequirement = Type.Object(
+  {
+    ...requirementBase,
+    type: Type.Literal("encrypted"),
+    select: Selector,
+    /** Require a customer-managed key, not the provider's. Default: false. */
+    customerManagedKey: Type.Optional(Type.Boolean()),
+  },
+  closed,
+);
+export type EncryptedRequirement = Type.Static<typeof EncryptedRequirement>;
+
 export const Requirement = Type.Union([
   ReachableRequirement,
   NotReachableRequirement,
   UsesRequirement,
   RedundantRequirement,
+  EncryptedRequirement,
 ]);
 export type Requirement = Type.Static<typeof Requirement>;
 

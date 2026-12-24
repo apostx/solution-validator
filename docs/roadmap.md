@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–18 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–19 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -51,6 +51,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 16 | Forbidding components and paths through components | 0.16.0 | Q30, Q31 | Done |
 | 17 | Caching, containers and file storage | 0.17.0 | — | Done |
 | 18 | Messaging and streams | 0.18.0 | Q32 | Done |
+| 19 | Encryption and secrets | 0.19.0 | Q33 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -214,9 +215,17 @@ The owner approved the Q32 proposal.
 - **Packs:** `aws` 0.10.0 adds SQS, SNS, EventBridge, Kinesis and Data Firehose (#32, #37).
 - **Demo:** a decoupled orders scenario with a topic, a queue, a stream and Firehose.
 
+### Iteration 19 — Encryption and secrets (0.19.0)
+
+The owner approved the encryption proposal for #36.
+
+- **Library:** trait vocabulary 7 adds `encryption`; the access analysis requires grants on customer-managed keys; the `encrypted` requirement (Q33).
+- **Packs:** `core` 0.2.3 adds the `security` category; `aws` 0.11.0 adds KMS keys, Secrets Manager secrets and the encryption settings of its stores, queues and streams.
+- **Demo:** an encrypted orders scenario whose reporting job lacks its key grant.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues; see the issues for details.
 
-- **Model extensions, each needing a trait proposal:** configuration requirements and encryption keys (#36); authenticated callers and authorizers (#35); DNS routing, without runtime failover (#34); regions as failure domains, replication and backups (#38, without computing RPO or RTO).
+- **Model extensions, each needing a trait proposal:** other configuration requirements of #36, such as versioning, logging or encryption in transit; authenticated callers and authorizers (#35); DNS routing, without runtime failover (#34); regions as failure domains, replication and backups (#38, without computing RPO or RTO).
 - **Mostly out of scope by earlier decisions:** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

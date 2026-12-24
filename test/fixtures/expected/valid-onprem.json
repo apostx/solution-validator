@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 6,
+      "vocabulary": 7,
       "packs": [
         {
           "id": "core",
-          "version": "0.2.2"
+          "version": "0.2.3"
         },
         {
           "id": "onprem",
@@ -707,11 +707,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 6,
+      "vocabulary": 7,
       "packs": [
         {
           "id": "core",
-          "version": "0.2.2"
+          "version": "0.2.3"
         },
         {
           "id": "onprem",
@@ -1405,11 +1405,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 6,
+      "vocabulary": 7,
       "packs": [
         {
           "id": "core",
-          "version": "0.2.2"
+          "version": "0.2.3"
         },
         {
           "id": "onprem",

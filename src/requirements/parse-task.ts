@@ -94,7 +94,11 @@ function checkTask(task: Task, registry: Registry): Finding[] {
 
   task.requirements.forEach((requirement, index) => {
     const path = `/requirements/${index}`;
-    if (requirement.type === "uses" || requirement.type === "redundant") {
+    if (
+      requirement.type === "uses" ||
+      requirement.type === "redundant" ||
+      requirement.type === "encrypted"
+    ) {
       checkSelector(requirement.id, `${path}/select`, requirement.select);
       if (
         requirement.type === "uses" &&
