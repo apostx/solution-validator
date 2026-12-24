@@ -28,8 +28,10 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  * - 12: `zone.defaultFilter`, the `members` rule peer and `gateway.translates`: filters that
  *   apply to members of a network without one of their own, and gateways that carry only
  *   components with public addresses.
+ * - 13: `forwarder.healthChecks`: a forwarder that checks the health of every target, as DNS
+ *   load balancers and global load balancers with health probes do.
  */
-export const TRAIT_VOCABULARY_VERSION = 12;
+export const TRAIT_VOCABULARY_VERSION = 13;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -106,6 +108,11 @@ export const TraitParameters = {
        * traffic while it fails. A route without the field set to `true` is not checked.
        */
       healthCheckField: Type.Optional(PropertyName),
+      /**
+       * The forwarder checks the health of every route's target, as with endpoint monitoring
+       * or a health probe for all origins. Default: false (only `healthCheckField` counts).
+       */
+      healthChecks: Type.Optional(bindable(Type.Boolean())),
       /**
        * Traffic goes to the first route, in order, whose target is healthy; the routes after it
        * are standbys (failover or priority routing). Otherwise traffic is spread over all
@@ -433,6 +440,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
           : [{ name: t.forwarder.healthCheckField, reference: false, boolean: true }]),
       ],
     });
+    add("forwarder", "healthChecks", t.forwarder.healthChecks, { kind: "boolean" });
     add("forwarder", "ordered", t.forwarder.ordered, { kind: "boolean" });
   }
   if (t.principal) {

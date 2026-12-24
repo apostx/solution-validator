@@ -1233,6 +1233,18 @@ function failoverOf(
     target,
     checked: field !== undefined && item[field] === true,
   }));
+  // A forwarder that checks every target makes the routes' own flags irrelevant.
+  if (params.healthChecks !== undefined && targets.some((route) => !route.checked)) {
+    const value = resolver.resolve(component, type, params.healthChecks);
+    evidence.push(...value.evidence);
+    if (!value.known) {
+      verdicts.push("undecidable");
+      return done();
+    }
+    if (value.value === true) {
+      for (const route of targets) route.checked = true;
+    }
+  }
 
   let ordered = false;
   if (targets.length >= 2 && params.ordered !== undefined) {
