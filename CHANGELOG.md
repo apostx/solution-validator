@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/apostx/solution-validator/compare/v0.14.0...v0.15.0) (2026-12-24)
+
+
+### Features
+
+* implied ports and API Gateway service integrations (iteration 15) ([#48](https://github.com/apostx/solution-validator/issues/48)) ([70dbd44](https://github.com/apostx/solution-validator/commit/70dbd4428b3801d66f496a29b8524b6418527c99))
+
 ## [0.14.0](https://github.com/apostx/solution-validator/compare/v0.13.0...v0.14.0) (2026-12-24)
 
 
