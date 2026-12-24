@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–19 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–20 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -52,6 +52,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 17 | Caching, containers and file storage | 0.17.0 | — | Done |
 | 18 | Messaging and streams | 0.18.0 | Q32 | Done |
 | 19 | Encryption and secrets | 0.19.0 | Q33 | Done |
+| 20 | Authenticated callers | 0.20.0 | Q34 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -223,9 +224,17 @@ The owner approved the encryption proposal for #36.
 - **Packs:** `core` 0.2.3 adds the `security` category; `aws` 0.11.0 adds KMS keys, Secrets Manager secrets and the encryption settings of its stores, queues and streams.
 - **Demo:** an encrypted orders scenario whose reporting job lacks its key grant.
 
+### Iteration 20 — Authenticated callers (0.20.0)
+
+The owner approved the proposal for #35.
+
+- **Library:** trait vocabulary 8 adds `endpoint.authentication` and `authenticator`; endpoints that need a sign-in are not exposure; the `authenticated` requirement (Q34).
+- **Packs:** `aws` 0.12.0 adds Cognito user pools, API Gateway authorizers and load balancer authentication, and declares vocabulary 8.
+- **Demo:** a signed-in orders scenario with an open status API.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues; see the issues for details.
 
-- **Model extensions, each needing a trait proposal:** other configuration requirements of #36, such as versioning, logging or encryption in transit; authenticated callers and authorizers (#35); DNS routing, without runtime failover (#34); regions as failure domains, replication and backups (#38, without computing RPO or RTO).
+- **Model extensions, each needing a trait proposal:** other configuration requirements of #36, such as versioning, logging or encryption in transit; DNS routing, without runtime failover (#34); regions as failure domains, replication and backups (#38, without computing RPO or RTO).
 - **Mostly out of scope by earlier decisions:** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.
