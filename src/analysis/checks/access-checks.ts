@@ -297,6 +297,16 @@ export function checkAuthorization(
       ],
       missing: [],
     });
+  } else if (routes) {
+    // The forwarder could be authorized by a route, but none of its routes leads here.
+    paths.push({
+      verdict: "fail",
+      evidence: [
+        ...routes.evidence,
+        createEvidence("FORWARDER_NOT_AUTHORIZED", { from: from.id, to: to.id }),
+      ],
+      missing: [],
+    });
   }
 
   const principal = fromType.traits.principal;

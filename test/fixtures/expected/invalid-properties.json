@@ -236,6 +236,14 @@
                   "verdict": "fail",
                   "evidence": [
                     {
+                      "code": "FORWARDER_NOT_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "fn"
+                      },
+                      "message": "api has no route to fn, so its routes do not authorize it."
+                    },
+                    {
                       "code": "NOT_PRINCIPAL",
                       "params": {
                         "from": "api"
@@ -622,6 +630,14 @@
                   "check": "authorization",
                   "verdict": "fail",
                   "evidence": [
+                    {
+                      "code": "FORWARDER_NOT_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "fn"
+                      },
+                      "message": "api has no route to fn, so its routes do not authorize it."
+                    },
                     {
                       "code": "NOT_PRINCIPAL",
                       "params": {
@@ -1010,6 +1026,14 @@
                   "check": "authorization",
                   "verdict": "fail",
                   "evidence": [
+                    {
+                      "code": "FORWARDER_NOT_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "fn"
+                      },
+                      "message": "api has no route to fn, so its routes do not authorize it."
+                    },
                     {
                       "code": "NOT_PRINCIPAL",
                       "params": {

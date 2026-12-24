@@ -589,6 +589,11 @@ export const EVIDENCE_CODES = {
     template: "{from}'s route to {to} also authorizes it.",
     description: "A forwarder whose routes authorize their targets may use them.",
   },
+  FORWARDER_NOT_AUTHORIZED: {
+    template: "{from} has no route to {to}, so its routes do not authorize it.",
+    description:
+      "A forwarder whose routes authorize their targets is not authorized on a target it does not route to.",
+  },
   GRANT_FOUND: {
     template: "{from} has {access} access to {to}, which allows {action}.",
     description: "A grant of the source allows the action on the target.",

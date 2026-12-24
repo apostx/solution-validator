@@ -34,6 +34,23 @@ const users = { id: "users", type: "core.internet" };
 const table = { id: "table", type: "aws.dynamodb" };
 
 describe("access", () => {
+  it("says that a forwarder without a route to the target is not authorized by its routes", () => {
+    // Issue #42: the authorization evidence must point at the missing route.
+    const report = accessReport(
+      [
+        users,
+        { id: "api", type: "aws.api-gateway", properties: { endpoint: "public", routes: [] } },
+        { id: "fn", type: "aws.lambda" },
+      ],
+      [{ id: "x", from: "api", to: "fn", action: "invoke" }],
+    );
+    const authorization = report.intents[0]?.checks.find((c) => c.check === "authorization");
+    expect(authorization?.verdict).toBe("fail");
+    expect(authorization?.evidence.map((e) => e.code)).toEqual(
+      expect.arrayContaining(["FORWARDER_NOT_AUTHORIZED", "NOT_PRINCIPAL"]),
+    );
+  });
+
   it("allows a function with a grant and denies one without", () => {
     const report = accessReport(
       [
