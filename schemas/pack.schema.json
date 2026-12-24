@@ -247,6 +247,26 @@
                     "type": "string",
                     "pattern": "^[a-z][A-Za-z0-9]*$"
                   },
+                  "healthChecks": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
                   "ordered": {
                     "anyOf": [
                       {

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–24 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–25 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -267,9 +267,17 @@ The owner approved the fixes for #64, #65 and #66; #64 was released first as 0.2
 - **Pack:** `aws` 0.16.0: the VPC's default security group, and an internet gateway that carries IPv4 connections only for components with public addresses.
 - **Demo:** a default security group that keeps the load balancer out, and a private subnet routed to the internet gateway.
 
+### Iteration 25 — Azure DNS routing (0.25.0)
+
+The owner approved the next backlog item: DNS-based routing for Azure.
+
+- **Library:** trait vocabulary 13 adds `forwarder.healthChecks`, for forwarders that check every target (Q39).
+- **Pack:** `azure` 0.5.0 adds the Traffic Manager profile, Front Door and the Azure DNS record.
+- **Demo:** an API in two regions behind Traffic Manager and a custom domain, and a website behind Front Door that falls back to a static site.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues; see the issues for details.
 
-- **Model extensions, each needing approval:** DNS-based routing for Azure (Traffic Manager, Front Door); other configuration requirements of #36, such as versioning, logging or encryption in transit.
+- **Model extensions, each needing approval:** other configuration requirements of #36, such as versioning, logging or encryption in transit.
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

@@ -157,14 +157,15 @@ The table below checks whether the proposed vocabulary covers the components the
 | Provider-managed redundancy | S3, DynamoDB, Lambda | Zone-redundant Blob Storage, Cosmos DB, Functions, API Management | — | `redundancy` (`managed`, a setting in Azure) |
 | Region | Region (on a VPC or a service) | Location (on a virtual network or a service) | Site (on a network) | `zone` (`region`); unplaced services: `redundancy` (`region`) |
 | Cross-region copy | S3 replication, RDS cross-region read replica, DynamoDB global table, CloudFront (global) | Cosmos DB additional locations | Second site | `redundancy` (`replicas`, `replicaOf`, `replicaRegions`, `global`) |
-| DNS routing and failover | Route 53 record (health checks, failover routing) | — | — | `forwarder` (`healthCheckField`, `ordered`), `redundancy` (`global`) |
+| DNS routing and failover | Route 53 record (health checks, failover routing) | Traffic Manager profile (endpoint monitoring, priority routing); DNS record (no health checks) | — | `forwarder` (`healthCheckField` or `healthChecks`, `ordered`), `redundancy` (`global`) |
+| Global HTTP entry with failover | CloudFront | Front Door (health probes, origin priorities) | — | `forwarder` (`healthChecks`, `ordered`), `redundancy` (`global`) |
 | Backups | RDS automated backups, DynamoDB point-in-time recovery, EFS automatic backups, AWS Backup plan | Cosmos DB periodic or continuous backup | — | `backup` (`enabled`, `pointInTime`, `retentionDays`, `copyRegions`, `covers`) |
 
 Every row maps onto the traits. No row needs provider-specific engine code.
 
 ## 7. Limits
 
-- **Composition, not invention.** A pack cannot add behavior that no trait models. An example is access that depends on time windows. DNS routing became expressible once the `forwarder` trait gained health checks and failover order (vocabulary 10). When a pack needs something like this, the right step is to propose a new trait.
+- **Composition, not invention.** A pack cannot add behavior that no trait models. An example is access that depends on time windows. DNS routing became expressible once the `forwarder` trait gained health checks and failover order (vocabulary 10), and forwarders that check every target (vocabulary 13). When a pack needs something like this, the right step is to propose a new trait.
 - **Fidelity.** A pack approximates a real service. A verdict means "works according to the model and the packs used". This matches the vision: a static feasibility check, not a guarantee of a successful deployment.
 - **Versioning.** Changes to the trait vocabulary are library releases under SemVer. Pack changes are pack releases with their own version, reported in every result.
 

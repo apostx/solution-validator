@@ -7,7 +7,7 @@ describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
       "aws@0.16.0",
-      "azure@0.4.0",
+      "azure@0.5.0",
       "core@0.2.4",
       "onprem@0.3.0",
     ]);
@@ -57,6 +57,9 @@ describe("createRegistry", () => {
       "azure.vm",
       "azure.vm-scale-set",
       "azure.application-gateway",
+      "azure.traffic-manager-profile",
+      "azure.front-door",
+      "azure.dns-record",
       "onprem.network",
       "onprem.vlan",
       "onprem.firewall",
@@ -96,6 +99,7 @@ describe("createRegistry", () => {
       backup: 11,
       "zone.defaultFilter": 12,
       "gateway.translates": 12,
+      "forwarder.healthChecks": 13,
     };
     for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
       let needed = 1;

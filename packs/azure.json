@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "label": "Microsoft Azure",
-  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets) and networking (virtual networks, subnets, NAT gateways, network security groups), with backups.",
-  "vocabulary": 11,
+  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups), with backups.",
+  "vocabulary": 13,
   "requires": {
     "core": "^0.2.0"
   },
@@ -68,6 +68,12 @@
           },
           "actions": ["invoke"],
           "ports": ["https"]
+        },
+        {
+          "from": {
+            "type": "azure.front-door"
+          },
+          "actions": ["invoke"]
         }
       ],
       "properties": {
@@ -393,6 +399,12 @@
           },
           "actions": ["read"],
           "ports": ["https"]
+        },
+        {
+          "from": {
+            "type": "azure.front-door"
+          },
+          "actions": ["read"]
         }
       ],
       "properties": {
@@ -1165,6 +1177,252 @@
           "Set the sku, a gateway_ip_configuration in its subnet, the frontend, backend pools, listeners and routing rules."
         ]
       }
+    },
+    {
+      "id": "azure.traffic-manager-profile",
+      "label": "Traffic Manager profile",
+      "description": "DNS-based traffic routing across regions. Users resolve its name and connect to one of its endpoints, such as application gateways, API Management services, function apps or Front Door. It monitors every endpoint and stops answering with endpoints that fail; with priority routing the first healthy endpoint gets the traffic.",
+      "category": "edge",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["http", "https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "endpoints"
+          },
+          "healthChecks": true,
+          "ordered": {
+            "property": "priorityRouting"
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["read", "invoke"],
+          "ports": ["http", "https"]
+        }
+      ],
+      "properties": {
+        "priorityRouting": {
+          "type": "boolean",
+          "title": "Priority routing",
+          "description": "Traffic goes to the first endpoint while it is healthy and to the next one when it fails (the Priority routing method). Otherwise it is spread over the healthy endpoints, as the Weighted, Performance and MultiValue methods do.",
+          "default": false
+        },
+        "endpoints": {
+          "type": "array",
+          "title": "Endpoints",
+          "description": "Where the name resolves to, in order of priority.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_traffic_manager_profile",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "traffic_routing_method": {
+            "property": "priorityRouting",
+            "map": {
+              "true": "Priority",
+              "false": "Weighted"
+            }
+          }
+        },
+        "notes": [
+          "Set dns_config (relative_name, ttl) and monitor_config (protocol, port, path).",
+          "Each endpoint becomes an azurerm_traffic_manager_azure_endpoint (or external or nested endpoint) with its priority or weight; they are not exported. Without priority routing, Weighted with equal weights spreads traffic as the model says; Performance or MultiValue spread it too."
+        ]
+      }
+    },
+    {
+      "id": "azure.front-door",
+      "label": "Front Door",
+      "description": "A global entry point and content delivery network in front of origins such as application gateways, function apps, API Management services or public blob containers (a static site). Its health probes stop sending requests to origins that fail; with priority routing the first healthy origin gets the traffic.",
+      "category": "edge",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["http", "https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "origins"
+          },
+          "healthChecks": {
+            "property": "healthProbes"
+          },
+          "ordered": {
+            "property": "priorityRouting"
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["read", "invoke"],
+          "ports": ["http", "https"]
+        }
+      ],
+      "properties": {
+        "origins": {
+          "type": "array",
+          "title": "Origins",
+          "description": "Where requests go, in order of priority, with an optional path pattern. The origins are one origin group; private blob containers need Private Link, which is not modeled, so a container origin must allow anonymous reads.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "title": "Path"
+              },
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        },
+        "healthProbes": {
+          "type": "boolean",
+          "title": "Health probes",
+          "description": "The origin group probes its origins and stops sending requests to those that fail. On by default in the portal; Azure suggests turning it off for a single origin.",
+          "default": true
+        },
+        "priorityRouting": {
+          "type": "boolean",
+          "title": "Priority routing",
+          "description": "Origins get different priorities: the first healthy one gets the traffic and the others are standbys. Otherwise all origins share the traffic by latency and weight.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_cdn_frontdoor_profile",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "sku_name": {
+            "variable": "front_door_sku_name"
+          }
+        },
+        "extra": [
+          {
+            "resource": "azurerm_cdn_frontdoor_endpoint",
+            "suffix": "endpoint",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "cdn_frontdoor_profile_id": {
+                "self": "id"
+              }
+            }
+          }
+        ],
+        "notes": [
+          "The origin group (azurerm_cdn_frontdoor_origin_group with load_balancing and health_probe), its origins (azurerm_cdn_frontdoor_origin with priorities) and routes (azurerm_cdn_frontdoor_route with path patterns) are not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.dns-record",
+      "label": "DNS record",
+      "description": "A name in an Azure DNS zone, such as a custom domain for an API, that points to a Traffic Manager profile, a Front Door or another public endpoint. Azure DNS does not check health.",
+      "category": "edge",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["http", "https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "targets"
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["read", "invoke"],
+          "ports": ["http", "https"]
+        }
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Record name",
+          "description": "The name in the zone, such as api or www. The zone is the Terraform variable dns_zone_name."
+        },
+        "targets": {
+          "type": "array",
+          "title": "Target",
+          "description": "What the name points to. A CNAME or alias record holds one target.",
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_dns_cname_record",
+        "attributes": {
+          "name": {
+            "property": "name"
+          },
+          "zone_name": {
+            "variable": "dns_zone_name"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          }
+        },
+        "notes": [
+          "Set ttl, and record (the target's host name) or target_resource_id (an alias to a Traffic Manager profile or Front Door endpoint). A name at the zone apex needs an azurerm_dns_a_record alias instead."
+        ]
+      }
     }
   ],
   "terraform": {
@@ -1185,6 +1443,14 @@
       },
       "vm_size": {
         "description": "The size of virtual machines, for example Standard_B2s.",
+        "type": "string"
+      },
+      "front_door_sku_name": {
+        "description": "The Front Door tier, Standard_AzureFrontDoor or Premium_AzureFrontDoor.",
+        "type": "string"
+      },
+      "dns_zone_name": {
+        "description": "The Azure DNS zone of every DNS record, for example example.com.",
         "type": "string"
       }
     }
