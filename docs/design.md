@@ -389,6 +389,11 @@ These details implement the decisions above. They are not product decisions; ope
   - Every GitHub release has the built package attached, so released versions can be installed without npm (#29).
 - **Waiting for the owner:** #43 (a `reachable` port when the intent states none) and #44 (API Gateway service integrations) change evaluation results; the others are new capabilities. See the roadmap.
 
+### Implementation notes (Iteration 15)
+
+- **Implied ports** (Q28, #43): a `reachable` requirement with a port accepts a last intent without a port when the target can be reached on that port only, from the pack's data; when the target has several ports, the port is not known and the requirement is `undecidable` rather than `fail`.
+- **API Gateway service integrations** (Q29, #44): `aws` 0.8.0 lets DynamoDB tables and S3 buckets accept reads and writes from API Gateway. A route to the table or bucket stands for the integration and its execution role, as it already authorized the route's target.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -428,3 +433,5 @@ These details implement the decisions above. They are not product decisions; ope
 | Q25 | IPv6: optional per zone (`zone.ipv6AddressSpace`), every zone keeps IPv4; each address family both ends have is checked on its own and one working family is enough; ranges, default routes (`::/0`) and gateways (`families`) apply to their own family; the logical level stays IPv4. | Decided | [formats.md](formats.md#detailed-level) |
 | Q26 | Terraform export: pack-level declarative mappings (values, properties, references, blocks, extra resources, variables), output as HCL and Terraform JSON; never guess, so unknown arguments become variables or notes and inexpressible items are reported. | Decided | [formats.md](formats.md#terraform-export) |
 | Q27 | Role tags: tasks declare roles, solvers tag components with `roles`, selectors match `role`; a role nobody has makes `not-reachable` undecidable and is reported. | Decided | [formats.md](formats.md#task) |
+| Q28 | A `reachable` port when the last intent states none: use the target's only port; with several, `undecidable`. | Decided | [formats.md](formats.md#task) |
+| Q29 | API Gateway AWS service integrations: DynamoDB and S3 accept `read` and `write` from API Gateway; the route stands for the execution role. | Decided | Iteration 15 notes above |
