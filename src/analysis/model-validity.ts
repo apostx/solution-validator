@@ -18,6 +18,7 @@ export function checkModelValidity(model: SolutionModel): Finding[] {
     ...checkComponents(model),
     ...checkNetworkReferences(model),
     ...checkEncryptionKeys(model),
+    ...checkAuthenticators(model),
     ...checkIntents(model),
   ];
 }
@@ -226,6 +227,27 @@ function checkEncryptionKeys(model: SolutionModel): Finding[] {
       createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
         path: `/components/${index}/properties/${binding.property}`,
         expected: "a key, a component that controls access to the same actions",
+        id,
+      }),
+    );
+  });
+  return findings;
+}
+
+/** The component an endpoint's callers sign in with must be an authenticator. */
+function checkAuthenticators(model: SolutionModel): Finding[] {
+  const findings: Finding[] = [];
+  model.components.forEach((component, index) => {
+    const binding = model.getType(component)?.traits.endpoint?.authentication;
+    const id = binding ? component.properties?.[binding.property] : undefined;
+    if (!binding || typeof id !== "string") return;
+    const authenticator = model.getComponent(id);
+    // A missing id is reported by the property schemas.
+    if (!authenticator || model.getType(authenticator)?.traits.authenticator) return;
+    findings.push(
+      createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
+        path: `/components/${index}/properties/${binding.property}`,
+        expected: "an authenticator",
         id,
       }),
     );

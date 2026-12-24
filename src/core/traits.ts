@@ -18,8 +18,9 @@ import { LevelName, Name, PropertyName } from "./ids";
  *   internet access and failure domains belong to components rather than routes and zones.
  * - 6: `zone.ipv6AddressSpace` and `gateway.families`, for IPv6 at the detailed level.
  * - 7: the `encryption` trait: encryption at rest and customer-managed keys.
+ * - 8: `endpoint.authentication` and the `authenticator` trait: callers that must sign in.
  */
-export const TRAIT_VOCABULARY_VERSION = 7;
+export const TRAIT_VOCABULARY_VERSION = 8;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -72,9 +73,16 @@ export const TraitParameters = {
        * traffic (for example a function attached to a private network).
        */
       via: Type.Optional(Type.Enum([...ENDPOINT_LOCATIONS])),
+      /**
+       * Property with the id of the `authenticator` that callers must sign in with, such as a
+       * user pool or an authorizer function. Unset: callers need not authenticate.
+       */
+      authentication: Type.Optional(Binding),
     },
     closed,
   ),
+  /** Can authenticate the callers of other components' endpoints. */
+  authenticator: Type.Object({}, closed),
   /** Receives requests and forwards them to targets. */
   forwarder: Type.Object(
     {
@@ -293,6 +301,7 @@ export const Traits = Type.Object(
     group: Type.Optional(TraitParameters.group),
     redundancy: Type.Optional(TraitParameters.redundancy),
     encryption: Type.Optional(TraitParameters.encryption),
+    authenticator: Type.Optional(TraitParameters.authenticator),
   },
   closed,
 );
@@ -334,6 +343,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
   const t = traits;
   if (t.endpoint) {
     add("endpoint", "visibility", t.endpoint.visibility, { kind: "enum", values: VISIBILITIES });
+    add("endpoint", "authentication", t.endpoint.authentication, { kind: "reference" });
   }
   if (t.forwarder) {
     add("forwarder", "routes", t.forwarder.routes, {

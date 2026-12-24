@@ -200,6 +200,19 @@
                       "placement",
                       "provider"
                     ]
+                  },
+                  "authentication": {
+                    "type": "object",
+                    "required": [
+                      "property"
+                    ],
+                    "properties": {
+                      "property": {
+                        "type": "string",
+                        "pattern": "^[a-z][A-Za-z0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "additionalProperties": false
@@ -760,6 +773,11 @@
                     "additionalProperties": false
                   }
                 },
+                "additionalProperties": false
+              },
+              "authenticator": {
+                "type": "object",
+                "properties": {},
                 "additionalProperties": false
               }
             },
