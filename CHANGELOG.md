@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/apostx/solution-validator/compare/v0.17.0...v0.18.0) (2026-12-24)
+
+
+### Features
+
+* messaging and streams (iteration 18) ([#54](https://github.com/apostx/solution-validator/issues/54)) ([141e897](https://github.com/apostx/solution-validator/commit/141e89718d92cc6dcd2efacfaae801cc9f5b8fef))
+
 ## [0.17.0](https://github.com/apostx/solution-validator/compare/v0.16.0...v0.17.0) (2026-12-24)
 
 
