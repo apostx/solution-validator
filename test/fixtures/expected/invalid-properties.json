@@ -9,15 +9,15 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 6,
+      "vocabulary": 7,
       "packs": [
         {
           "id": "aws",
-          "version": "0.10.0"
+          "version": "0.11.0"
         },
         {
           "id": "core",
-          "version": "0.2.2"
+          "version": "0.2.3"
         }
       ],
       "options": {
@@ -129,9 +129,9 @@
               ],
               "params": {
                 "path": "/components/1/properties/permissions/0/access",
-                "allowed": "read, write, read-write, invoke, send, receive"
+                "allowed": "read, write, read-write, invoke, send, receive, decrypt, encrypt-decrypt"
               },
-              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive."
+              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive, decrypt, encrypt-decrypt."
             },
             {
               "code": "SCHEMA_UNKNOWN_FIELD",
@@ -404,15 +404,15 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 6,
+      "vocabulary": 7,
       "packs": [
         {
           "id": "aws",
-          "version": "0.10.0"
+          "version": "0.11.0"
         },
         {
           "id": "core",
-          "version": "0.2.2"
+          "version": "0.2.3"
         }
       ],
       "options": {
@@ -524,9 +524,9 @@
               ],
               "params": {
                 "path": "/components/1/properties/permissions/0/access",
-                "allowed": "read, write, read-write, invoke, send, receive"
+                "allowed": "read, write, read-write, invoke, send, receive, decrypt, encrypt-decrypt"
               },
-              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive."
+              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive, decrypt, encrypt-decrypt."
             },
             {
               "code": "SCHEMA_UNKNOWN_FIELD",
@@ -799,15 +799,15 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 6,
+      "vocabulary": 7,
       "packs": [
         {
           "id": "aws",
-          "version": "0.10.0"
+          "version": "0.11.0"
         },
         {
           "id": "core",
-          "version": "0.2.2"
+          "version": "0.2.3"
         }
       ],
       "options": {
@@ -920,9 +920,9 @@
               ],
               "params": {
                 "path": "/components/1/properties/permissions/0/access",
-                "allowed": "read, write, read-write, invoke, send, receive"
+                "allowed": "read, write, read-write, invoke, send, receive, decrypt, encrypt-decrypt"
               },
-              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive."
+              "message": "/components/1/properties/permissions/0/access must be one of: read, write, read-write, invoke, send, receive, decrypt, encrypt-decrypt."
             },
             {
               "code": "SCHEMA_UNKNOWN_FIELD",

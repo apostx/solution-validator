@@ -1,0 +1,3215 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 7,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.11.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.3"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.secret accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.s3",
+                        "purpose": "read",
+                        "rule": 1
+                      },
+                      "message": "aws.s3 accepts read from core.internet (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "api has a route to handler."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "handler has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "api's route to handler also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "handler has read-write access to orders, which allows write."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "write"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.secret accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "db-credentials"
+                      },
+                      "message": "db-credentials has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "db-credentials",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "handler has read access to db-credentials, which allows read."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "read"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "audit",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "handler has send access to audit, which allows send."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "send"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "reporter",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "reporter",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "reporter has read access to orders, which allows read."
+                    },
+                    {
+                      "code": "KEY_GRANT_MISSING",
+                      "params": {
+                        "from": "reporter",
+                        "key": "data-key",
+                        "action": "read"
+                      },
+                      "message": "reporter has no grant on the key data-key that allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "reporter",
+                        "to": "reports"
+                      },
+                      "message": "reports has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "reporter",
+                        "to": "reports",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "reporter has write access to reports, which allows write."
+                    },
+                    {
+                      "code": "KEY_GRANT_MISSING",
+                      "params": {
+                        "from": "reporter",
+                        "key": "data-key",
+                        "action": "write"
+                      },
+                      "message": "reporter has no grant on the key data-key that allows write."
+                    },
+                    {
+                      "code": "PUBLIC_DENIED",
+                      "params": {
+                        "to": "reports",
+                        "action": "write"
+                      },
+                      "message": "reports does not allow public write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.s3",
+                        "purpose": "read",
+                        "rule": 1
+                      },
+                      "message": "aws.s3 accepts read from core.internet (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "reports"
+                      },
+                      "message": "reports has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "NOT_PRINCIPAL",
+                      "params": {
+                        "from": "users"
+                      },
+                      "message": "users has no identity that can be granted access."
+                    },
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "reports",
+                        "action": "read"
+                      },
+                      "message": "reports allows public read."
+                    },
+                    {
+                      "code": "KEY_NOT_PUBLIC",
+                      "params": {
+                        "to": "reports",
+                        "key": "data-key"
+                      },
+                      "message": "reports is encrypted with the key data-key, which anonymous callers cannot use."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 5,
+            "fail": 3,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "data-key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "data-key"
+                  },
+                  "message": "data-key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "data-key"
+                  },
+                  "message": "data-key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "db-credentials",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "db-credentials"
+                  },
+                  "message": "db-credentials has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "db-credentials"
+                  },
+                  "message": "db-credentials does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "handler",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "handler"
+                  },
+                  "message": "handler has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "handler"
+                  },
+                  "message": "handler does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "reporter",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "reporter"
+                  },
+                  "message": "reporter has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "reporter"
+                  },
+                  "message": "reporter does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "reports",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "reports"
+                  },
+                  "message": "reports has a public endpoint."
+                },
+                {
+                  "code": "KEY_NOT_PUBLIC",
+                  "params": {
+                    "to": "reports",
+                    "key": "data-key"
+                  },
+                  "message": "reports is encrypted with the key data-key, which anonymous callers cannot use."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_KEY_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i6"
+              ],
+              "params": {
+                "intent": "i6",
+                "from": "reporter",
+                "to": "orders",
+                "action": "read",
+                "key": "data-key"
+              },
+              "message": "Intent i6: reporter may read orders, but has no grant on its key data-key."
+            },
+            {
+              "code": "ACCESS_KEY_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i7"
+              ],
+              "params": {
+                "intent": "i7",
+                "from": "reporter",
+                "to": "reports",
+                "action": "write",
+                "key": "data-key"
+              },
+              "message": "Intent i7: reporter may write reports, but has no grant on its key data-key."
+            },
+            {
+              "code": "ACCESS_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i8"
+              ],
+              "params": {
+                "intent": "i8",
+                "from": "users",
+                "to": "reports",
+                "action": "read"
+              },
+              "message": "Intent i8: users has no permission to read reports."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "data-key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "data-key"
+                  },
+                  "message": "The provider runs data-key across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "db-credentials",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db-credentials"
+                  },
+                  "message": "The provider runs db-credentials across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "handler",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "handler"
+                  },
+                  "message": "The provider runs handler across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "reporter",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "reporter"
+                  },
+                  "message": "The provider runs reporter across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "reports",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "reports"
+                  },
+                  "message": "The provider runs reports across failure domains."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 7,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.11.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.3"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.secret accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.s3",
+                        "purpose": "read",
+                        "rule": 1
+                      },
+                      "message": "aws.s3 accepts read from core.internet (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "api has a route to handler."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "handler has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "api's route to handler also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "handler has read-write access to orders, which allows write."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "write"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.secret accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "db-credentials"
+                      },
+                      "message": "db-credentials has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "db-credentials",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "handler has read access to db-credentials, which allows read."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "read"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "audit",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "handler has send access to audit, which allows send."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "send"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "reporter",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "reporter",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "reporter has read access to orders, which allows read."
+                    },
+                    {
+                      "code": "KEY_GRANT_MISSING",
+                      "params": {
+                        "from": "reporter",
+                        "key": "data-key",
+                        "action": "read"
+                      },
+                      "message": "reporter has no grant on the key data-key that allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "reporter",
+                        "to": "reports"
+                      },
+                      "message": "reports has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "reporter",
+                        "to": "reports",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "reporter has write access to reports, which allows write."
+                    },
+                    {
+                      "code": "KEY_GRANT_MISSING",
+                      "params": {
+                        "from": "reporter",
+                        "key": "data-key",
+                        "action": "write"
+                      },
+                      "message": "reporter has no grant on the key data-key that allows write."
+                    },
+                    {
+                      "code": "PUBLIC_DENIED",
+                      "params": {
+                        "to": "reports",
+                        "action": "write"
+                      },
+                      "message": "reports does not allow public write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.s3",
+                        "purpose": "read",
+                        "rule": 1
+                      },
+                      "message": "aws.s3 accepts read from core.internet (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "reports"
+                      },
+                      "message": "reports has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "NOT_PRINCIPAL",
+                      "params": {
+                        "from": "users"
+                      },
+                      "message": "users has no identity that can be granted access."
+                    },
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "reports",
+                        "action": "read"
+                      },
+                      "message": "reports allows public read."
+                    },
+                    {
+                      "code": "KEY_NOT_PUBLIC",
+                      "params": {
+                        "to": "reports",
+                        "key": "data-key"
+                      },
+                      "message": "reports is encrypted with the key data-key, which anonymous callers cannot use."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 5,
+            "fail": 3,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "data-key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "data-key"
+                  },
+                  "message": "data-key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "data-key"
+                  },
+                  "message": "data-key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "db-credentials",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "db-credentials"
+                  },
+                  "message": "db-credentials has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "db-credentials"
+                  },
+                  "message": "db-credentials does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "handler",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "handler"
+                  },
+                  "message": "handler has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "handler"
+                  },
+                  "message": "handler does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "reporter",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "reporter"
+                  },
+                  "message": "reporter has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "reporter"
+                  },
+                  "message": "reporter does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "reports",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "reports"
+                  },
+                  "message": "reports has a public endpoint."
+                },
+                {
+                  "code": "KEY_NOT_PUBLIC",
+                  "params": {
+                    "to": "reports",
+                    "key": "data-key"
+                  },
+                  "message": "reports is encrypted with the key data-key, which anonymous callers cannot use."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_KEY_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i6"
+              ],
+              "params": {
+                "intent": "i6",
+                "from": "reporter",
+                "to": "orders",
+                "action": "read",
+                "key": "data-key"
+              },
+              "message": "Intent i6: reporter may read orders, but has no grant on its key data-key."
+            },
+            {
+              "code": "ACCESS_KEY_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i7"
+              ],
+              "params": {
+                "intent": "i7",
+                "from": "reporter",
+                "to": "reports",
+                "action": "write",
+                "key": "data-key"
+              },
+              "message": "Intent i7: reporter may write reports, but has no grant on its key data-key."
+            },
+            {
+              "code": "ACCESS_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i8"
+              ],
+              "params": {
+                "intent": "i8",
+                "from": "users",
+                "to": "reports",
+                "action": "read"
+              },
+              "message": "Intent i8: users has no permission to read reports."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "data-key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "data-key"
+                  },
+                  "message": "The provider runs data-key across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "db-credentials",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db-credentials"
+                  },
+                  "message": "The provider runs db-credentials across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "handler",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "handler"
+                  },
+                  "message": "The provider runs handler across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "reporter",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "reporter"
+                  },
+                  "message": "The provider runs reporter across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "reports",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "reports"
+                  },
+                  "message": "The provider runs reports across failure domains."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 7,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.11.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.3"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.secret accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.s3",
+                        "purpose": "read",
+                        "rule": 1
+                      },
+                      "message": "aws.s3 accepts read from core.internet (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "i1",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.api-gateway",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.api-gateway accepts invoke on port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i2",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.api-gateway",
+                        "toType": "aws.lambda",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "aws.lambda accepts invoke from aws.api-gateway (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "api has a route to handler."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "handler has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "handler"
+                      },
+                      "message": "api's route to handler also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i3",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "handler has read-write access to orders, which allows write."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "write"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i4",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.secret accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "db-credentials"
+                      },
+                      "message": "db-credentials has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "db-credentials",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "handler has read access to db-credentials, which allows read."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "read"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i5",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts send from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "handler",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "to": "audit",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "handler has send access to audit, which allows send."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "handler",
+                        "key": "data-key",
+                        "access": "encrypt-decrypt",
+                        "action": "send"
+                      },
+                      "message": "handler has encrypt-decrypt access to the key data-key, which allows send."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i6",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.dynamodb",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "aws.dynamodb accepts read from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "reporter",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "reporter",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "reporter has read access to orders, which allows read."
+                    },
+                    {
+                      "code": "KEY_GRANT_MISSING",
+                      "params": {
+                        "from": "reporter",
+                        "key": "data-key",
+                        "action": "read"
+                      },
+                      "message": "reporter has no grant on the key data-key that allows read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i7",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.s3",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "aws.s3 accepts write from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "reporter",
+                        "to": "reports"
+                      },
+                      "message": "reports has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "reporter",
+                        "to": "reports",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "reporter has write access to reports, which allows write."
+                    },
+                    {
+                      "code": "KEY_GRANT_MISSING",
+                      "params": {
+                        "from": "reporter",
+                        "key": "data-key",
+                        "action": "write"
+                      },
+                      "message": "reporter has no grant on the key data-key that allows write."
+                    },
+                    {
+                      "code": "PUBLIC_DENIED",
+                      "params": {
+                        "to": "reports",
+                        "action": "write"
+                      },
+                      "message": "reports does not allow public write."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "i8",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "aws.s3",
+                        "purpose": "read",
+                        "rule": 1
+                      },
+                      "message": "aws.s3 accepts read from core.internet (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "reports"
+                      },
+                      "message": "reports has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "NOT_PRINCIPAL",
+                      "params": {
+                        "from": "users"
+                      },
+                      "message": "users has no identity that can be granted access."
+                    },
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "reports",
+                        "action": "read"
+                      },
+                      "message": "reports allows public read."
+                    },
+                    {
+                      "code": "KEY_NOT_PUBLIC",
+                      "params": {
+                        "to": "reports",
+                        "key": "data-key"
+                      },
+                      "message": "reports is encrypted with the key data-key, which anonymous callers cannot use."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 5,
+            "fail": 3,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "data-key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "data-key"
+                  },
+                  "message": "data-key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "data-key"
+                  },
+                  "message": "data-key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "db-credentials",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "db-credentials"
+                  },
+                  "message": "db-credentials has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "db-credentials"
+                  },
+                  "message": "db-credentials does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "handler",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "handler"
+                  },
+                  "message": "handler has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "handler"
+                  },
+                  "message": "handler does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "reporter",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "reporter"
+                  },
+                  "message": "reporter has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "reporter"
+                  },
+                  "message": "reporter does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "reports",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "reports"
+                  },
+                  "message": "reports has a public endpoint."
+                },
+                {
+                  "code": "KEY_NOT_PUBLIC",
+                  "params": {
+                    "to": "reports",
+                    "key": "data-key"
+                  },
+                  "message": "reports is encrypted with the key data-key, which anonymous callers cannot use."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_KEY_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i6"
+              ],
+              "params": {
+                "intent": "i6",
+                "from": "reporter",
+                "to": "orders",
+                "action": "read",
+                "key": "data-key"
+              },
+              "message": "Intent i6: reporter may read orders, but has no grant on its key data-key."
+            },
+            {
+              "code": "ACCESS_KEY_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i7"
+              ],
+              "params": {
+                "intent": "i7",
+                "from": "reporter",
+                "to": "reports",
+                "action": "write",
+                "key": "data-key"
+              },
+              "message": "Intent i7: reporter may write reports, but has no grant on its key data-key."
+            },
+            {
+              "code": "ACCESS_PERMISSION_MISSING",
+              "severity": "error",
+              "subjects": [
+                "i8"
+              ],
+              "params": {
+                "intent": "i8",
+                "from": "users",
+                "to": "reports",
+                "action": "read"
+              },
+              "message": "Intent i8: users has no permission to read reports."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "data-key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "data-key"
+                  },
+                  "message": "The provider runs data-key across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "db-credentials",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db-credentials"
+                  },
+                  "message": "The provider runs db-credentials across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "handler",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "handler"
+                  },
+                  "message": "The provider runs handler across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "reporter",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "reporter"
+                  },
+                  "message": "The provider runs reporter across failure domains."
+                }
+              ]
+            },
+            {
+              "component": "reports",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "reports"
+                  },
+                  "message": "The provider runs reports across failure domains."
+                }
+              ]
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}

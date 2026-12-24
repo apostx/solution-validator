@@ -39,6 +39,7 @@
       "category": "data-store",
       "traits": [
         "access-controlled",
+        "encryption",
         "endpoint",
         "redundancy"
       ],
@@ -54,6 +55,7 @@
       "category": "data-store",
       "traits": [
         "access-controlled",
+        "encryption",
         "endpoint",
         "redundancy"
       ],
