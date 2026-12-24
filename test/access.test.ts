@@ -51,6 +51,37 @@ describe("access", () => {
     );
   });
 
+  it("lets API Gateway call DynamoDB and S3 through service integrations", () => {
+    // Issue #44: a route to a table or bucket stands for an AWS service integration.
+    const report = accessReport(
+      [
+        users,
+        {
+          id: "api",
+          type: "aws.api-gateway",
+          properties: {
+            endpoint: "public",
+            routes: [
+              { path: "/orders", target: "table" },
+              { path: "/files", target: "files" },
+            ],
+          },
+        },
+        table,
+        { id: "files", type: "aws.s3", properties: { publicAccess: false } },
+      ],
+      [
+        { id: "x", from: "api", to: "table", action: "write" },
+        { id: "y", from: "api", to: "files", action: "read" },
+      ],
+      "pack-defaults",
+    );
+    expect(report.intents.map((v) => [v.intent, v.verdict])).toEqual([
+      ["x", "pass"],
+      ["y", "pass"],
+    ]);
+  });
+
   it("allows a function with a grant and denies one without", () => {
     const report = accessReport(
       [
@@ -188,7 +219,7 @@ describe("access", () => {
     const registry = createRegistry([
       ...officialPacks,
       testPack({
-        requires: { aws: "^0.7.0" },
+        requires: { aws: "^0.8.0" },
         vocabulary: 2,
         types: [{ id: "acme.net", label: "Net", category: "network", traits: { zone: {} } }],
       }),
@@ -218,7 +249,7 @@ describe("access", () => {
     const registry = createRegistry([
       ...officialPacks,
       testPack({
-        requires: { aws: "^0.7.0" },
+        requires: { aws: "^0.8.0" },
         types: [
           {
             id: "acme.worker",

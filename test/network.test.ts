@@ -215,7 +215,7 @@ describe("network connectivity", () => {
     const registry = createRegistry([
       ...officialPacks,
       testPack({
-        requires: { aws: "^0.7.0" },
+        requires: { aws: "^0.8.0" },
         vocabulary: 2,
         types: [
           {

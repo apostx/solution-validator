@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
   "vocabulary": 6,
@@ -12,7 +12,7 @@
     {
       "id": "aws.api-gateway",
       "label": "API Gateway",
-      "description": "A managed HTTPS API that routes requests to integrations such as Lambda functions.",
+      "description": "A managed HTTPS API that routes requests to integrations: Lambda functions, or AWS services such as DynamoDB tables and S3 buckets directly.",
       "category": "edge",
       "traits": {
         "endpoint": {
@@ -48,7 +48,7 @@
         "routes": {
           "type": "array",
           "title": "Routes",
-          "description": "Each route forwards requests on a path to a target. A route also grants the API permission to invoke its target.",
+          "description": "Each route forwards requests on a path to a target: a function, or a table or bucket through an AWS service integration. A route also grants the API permission to call its target (the integration's execution role).",
           "items": {
             "type": "object",
             "properties": {
@@ -218,6 +218,12 @@
             "category": "compute"
           },
           "actions": ["read", "write"]
+        },
+        {
+          "from": {
+            "type": "aws.api-gateway"
+          },
+          "actions": ["read", "write"]
         }
       ],
       "terraform": {
@@ -276,6 +282,12 @@
             "type": "aws.cloudfront"
           },
           "actions": ["read"]
+        },
+        {
+          "from": {
+            "type": "aws.api-gateway"
+          },
+          "actions": ["read", "write"]
         }
       ],
       "properties": {
