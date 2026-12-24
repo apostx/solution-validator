@@ -56,13 +56,14 @@ const parsed = parseSolution(json, registry);
 | `gateway` | Connects a zone to another zone or to an external network. | direction: `both` or `outbound-only`; what it connects; services it reaches privately; whether the zones it connects use it without a route |
 | `router` | Decides which gateway traffic leaving a zone uses. | routes: destination → gateway; the zones it serves |
 | `traffic-filter` | Allows or denies traffic by source, destination and port. | stateful or stateless; attaches to `component`, `zone` or `self` (traffic passing through it); what it is attached to; rules; base rules of the type; default policy |
-| `endpoint` | How a component can be called from outside. | visibility: `public`, `private` or `none`; protocols and ports; reached in its placement or at the provider (`via`) |
+| `endpoint` | How a component can be called from outside. | visibility: `public`, `private` or `none`; protocols and ports; reached in its placement or at the provider (`via`); the authenticator its callers must sign in with |
 | `forwarder` | Receives requests and forwards them to targets. | routes or targets |
 | `principal` | Has an identity that can be granted access. | grants: resource + access level |
 | `access-controlled` | Requires a grant, a resource policy or a public setting before others can use it. | public access; logical resource policy |
 | `group` | A set of equivalent instances. | members or size; zones spanned |
 | `redundancy` | Whether a component survives the loss of one failure domain on its own. | managed by the provider (fixed or a setting); one instance or spread over its placements; its own failure domains |
 | `encryption` | How a component encrypts its data at rest. | encrypted at rest (fixed or a setting); the customer-managed key, whose grants the data's users also need |
+| `authenticator` | Can authenticate the callers of other components' endpoints. | none |
 
 ### How an intent is verified
 
@@ -147,6 +148,7 @@ The table below checks whether the proposed vocabulary covers the components the
 | Message queue, stream | SQS, Kinesis | Service Bus queue, Event Hubs | Message broker | `endpoint` + `access-controlled` (`send`, `receive`) |
 | Topic, event bus | SNS, EventBridge | Service Bus topic, Event Grid | Message broker topic | `endpoint` + `forwarder` + `access-controlled` |
 | Encryption key | KMS key | Key Vault key | Hardware security module | `access-controlled`; stores name it in `encryption` |
+| Identity provider, authorizer | Cognito user pool, Lambda authorizer | Entra ID | Directory with single sign-on | `authenticator`; endpoints name it in `endpoint.authentication` |
 | Secret store | Secrets Manager secret | Key Vault secret | Vault | `access-controlled` + `encryption` |
 | Workload identity | IAM role | Managed identity | Service account | grants on `principal` |
 | Failure domain | Availability zone (on a subnet) | Availability zone (on a resource) | Rack, room or site (on a resource) | `zone` (`failureDomain`); Azure and on-premises: `redundancy` (`domains`) |

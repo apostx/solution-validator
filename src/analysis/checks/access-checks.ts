@@ -451,6 +451,13 @@ export function checkAuthorization(
   return outcome("authorization", verdict, evidence, missing);
 }
 
+/** The id of the authenticator a component's callers must sign in with, if any. */
+export function authenticatorOf(component: Component, type: ComponentType): string | undefined {
+  const binding = type.traits.endpoint?.authentication;
+  const id = binding ? component.properties?.[binding.property] : undefined;
+  return typeof id === "string" ? id : undefined;
+}
+
 /**
  * The customer-managed key that encrypts a component, when its type has the `encryption` trait,
  * the component names a key, and the key controls the action. A component without a key uses
@@ -579,6 +586,12 @@ export function exposureOf(
     extra.ports = open;
   }
 
+  // Callers that must sign in are not anonymous.
+  const by = authenticatorOf(component, type);
+  if (by !== undefined) {
+    evidence.push(createEvidence("AUTHENTICATION_REQUIRED", { component: component.id, by }));
+    return fact("not-exposed", evidence);
+  }
   const controlled = type.traits["access-controlled"];
   if (!controlled) {
     evidence.push(createEvidence("ANONYMOUS_ALLOWED", { component: component.id }));

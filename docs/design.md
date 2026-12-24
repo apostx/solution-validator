@@ -421,6 +421,15 @@ These details implement the decisions above. They are not product decisions; ope
 - **AWS:** `aws` 0.11.0 adds KMS keys and Secrets Manager secrets (`core` 0.2.3 adds the `security` category), and the encryption settings and keys of S3, DynamoDB, SQS, SNS, Kinesis, RDS, EFS and DAX (DAX only with a key AWS owns). ElastiCache encryption needs replication groups, which the pack does not model. Defaults follow the AWS API, not the console: RDS, EFS, SNS, Kinesis and DAX are unencrypted unless set.
 - **Not modeled:** encryption in transit, key policies as separate documents (a grant stands for the key policy and the IAM policy together), key rotation beyond an informational setting, and other configuration checks of #36 such as versioning or logging.
 
+### Implementation notes (Iteration 20)
+
+- **Authenticated callers** (#35, Q34): trait vocabulary 8 adds `endpoint.authentication`, a reference to the component callers must sign in with, and the `authenticator` trait for components that can do that. An unset reference means no sign-in, as an unset key means the provider's key.
+- **Exposure:** exposure is about anonymous callers, so an endpoint that requires a sign-in is `not-exposed`. Intents are not affected: the model does not say who holds an account, so a caller that should sign in is assumed to be able to.
+- **The `authenticated` requirement** says that a target is reachable, and only through an endpoint that requires a sign-in. It fails with the chain that gets there without one. The chain search of `reachable` is now shared, with stages for `via` and for authentication.
+- **AWS:** `aws` 0.12.0 adds Cognito user pools, an `authorizer` on API Gateway (a user pool or a Lambda authorizer), `authentication` on the Application Load Balancer, and the `authenticator` trait on Lambda functions. IAM authorization of API calls is not modeled here; it is the `access-controlled` grant model. Authorizers and listener actions are Terraform notes.
+- **Fix:** the `aws` pack declared trait vocabulary 6 while 0.11.0 already used `encryption` (vocabulary 7). It now declares 8, and a test checks that the official packs declare the vocabulary of the traits and parameters they use.
+- **Not modeled:** tokens, scopes and groups, per-route authorizers, and sessions.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -466,3 +475,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q31 | Paths through components: `reachable` with `via`, an ordered list of selectors for intermediate components; a bypassing chain fails with its own evidence. | Decided | [formats.md](formats.md#task) |
 | Q32 | Messaging and streams: core actions `send` and `receive`; actions may flow in reverse (`flow: "reverse"`), and requirement chains follow the data while intents keep the connection's direction; queues and streams are access-controlled endpoints, topics and event buses forwarders whose subscriptions or rules deliver. | Decided | Iteration 18 notes |
 | Q33 | Encryption at rest: trait `encryption` (`atRest`, optional customer-managed `key`); data encrypted with a customer-managed key also needs a grant on the key for the same action; a forwarder's route covers it, public access cannot use it; requirement `encrypted` with optional `customerManagedKey`. | Decided | Iteration 19 notes |
+| Q34 | Authenticated callers: `endpoint.authentication` names an `authenticator`; such endpoints are not exposure; requirement `authenticated`: reachable, and every chain passes an endpoint that requires a sign-in. Accounts are not modeled. | Decided | Iteration 20 notes |

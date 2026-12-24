@@ -2,6 +2,7 @@ import type { AnalysisResult, VerdictSummary } from "../analysis/analyze";
 import type { AvailabilityFact } from "../analysis/availability";
 import {
   type AccessContext,
+  authenticatorOf,
   checkAuthorization,
   checkConnectivity,
   checkForwarding,
@@ -23,6 +24,7 @@ import { isTraitId } from "../core/traits";
 import { createFinding, type Finding, sortFindings } from "../messages/finding";
 import { compareStrings, sortedUnique } from "../util/compare";
 import type {
+  AuthenticatedRequirement,
   EncryptedRequirement,
   NotReachableRequirement,
   ReachableRequirement,
@@ -188,6 +190,8 @@ function checkRequirement(context: RequirementContext, requirement: Requirement)
       return checkReachable(context, requirement);
     case "not-reachable":
       return checkNotReachable(context, requirement);
+    case "authenticated":
+      return checkAuthenticated(context, requirement);
     case "uses":
       return checkUses(context, requirement);
     case "redundant":
@@ -279,83 +283,38 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
   // Chains follow the data: an intent whose action flows in reverse (a consumer receiving from
   // a queue) carries data from its target to its source.
   const flow = (intent: Intent) => dataFlow(model, intent);
-  // Whether an intent can end the chain. An intent without a port uses the only port its target
-  // can be reached on; if the target has several, its port is not known.
-  const lastHop = (intent: Intent): "yes" | "unknown" | "no" => {
-    if (!targetIds.has(flow(intent).to)) return "no";
-    if (requirement.action !== undefined && intent.action !== requirement.action) return "no";
-    if (requirement.port === undefined) return "yes";
-    const port = intent.port ?? impliedPort(model, intent.to);
-    if (port === undefined) return "unknown";
-    return samePurposePort(model, requirement.port, port) ? "yes" : "no";
-  };
+  const lastHop = chainEnd(model, targetIds, requirement.action, requirement.port);
 
   // The components the chain must pass through, in order: one set of matching ids per selector.
   const via = (requirement.via ?? []).map(
     (selector) => new Set(selectComponents(model, selector).map((component) => component.id)),
   );
 
-  // Breadth-first search for a chain of intents, first through passing intents only, then also
-  // through undecidable ones and last intents whose port is not known. A state is a component
-  // and how many of the `via` selectors the chain has passed so far; the target only counts as
-  // reached once all of them are.
+  // First through passing intents only, then also through undecidable ones and last intents
+  // whose port is not known. A stage counts the `via` selectors the chain has passed; the target
+  // only counts as reached once all of them are.
   const search = (
     allowed: readonly Verdict[],
     ends: readonly ("yes" | "unknown")[],
     useVia = true,
   ): Intent[] | undefined => {
     const need = useVia ? via.length : 0;
-    const key = (node: string, passed: number) => `${passed}\u0000${node}`;
-    const previous = new Map<string, { intent: Intent; from: string } | null>();
-    const queue: { node: string; passed: number }[] = [];
-    for (const source of sources) {
-      previous.set(key(source.id, 0), null);
-      queue.push({ node: source.id, passed: 0 });
-    }
-    const trace = (state: string): Intent[] => {
-      const found: Intent[] = [];
-      let step = previous.get(state);
-      while (step) {
-        found.unshift(step.intent);
-        step = previous.get(step.from);
-      }
-      return found;
-    };
-    while (queue.length > 0) {
-      const current = queue.shift() as { node: string; passed: number };
-      const currentKey = key(current.node, current.passed);
-      for (const intent of intents) {
-        const { from, to } = flow(intent);
-        if (from !== current.node) continue;
-        const verdict = intentVerdicts.get(intent.id);
-        if (!verdict || !allowed.includes(verdict)) continue;
-        const hop = lastHop(intent);
-        if (hop !== "no" && ends.includes(hop) && current.passed === need) {
-          return [...trace(currentKey), intent];
-        }
-        const passed =
-          current.passed < need && via[current.passed]?.has(to)
-            ? current.passed + 1
-            : current.passed;
-        const nextKey = key(to, passed);
-        if (!previous.has(nextKey)) {
-          previous.set(nextKey, { intent, from: currentKey });
-          queue.push({ node: to, passed });
-        }
-      }
-    }
-    return undefined;
+    return findChain({
+      model,
+      intents,
+      verdicts: intentVerdicts,
+      sources,
+      allowed,
+      ends,
+      lastHop,
+      stages: need,
+      advance: (intent, passed) =>
+        passed < need && via[passed]?.has(flow(intent).to) ? passed + 1 : passed,
+    });
   };
   const viaText = (requirement.via ?? []).map(describeSelector).join(", then ");
 
-  const steps = (found: readonly Intent[]): ChainStep[] =>
-    found.map((intent) => ({
-      intent: intent.id,
-      from: intent.from,
-      to: intent.to,
-      ...(flow(intent).reverse ? { flow: "reverse" as const } : {}),
-      verdict: intentVerdicts.get(intent.id) ?? "undecidable",
-    }));
+  const steps = (found: readonly Intent[]) => chainSteps(model, intentVerdicts, found);
   const portEvidence = (found: readonly Intent[]): Evidence[] => {
     const last = found[found.length - 1];
     if (!last || requirement.port === undefined || last.port !== undefined) return [];
@@ -418,6 +377,209 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       }),
     ],
   };
+}
+
+function checkAuthenticated(
+  context: RequirementContext,
+  requirement: AuthenticatedRequirement,
+): Outcome {
+  const { model, intentVerdicts } = context;
+  const sources = selectComponents(model, requirement.from);
+  const targets = selectComponents(model, requirement.to);
+  const empty = emptySelectors(requirement.from, sources, requirement.to, targets);
+  if (empty.length > 0) return { verdict: "fail", evidence: empty };
+  if (!intentVerdicts) {
+    return {
+      verdict: "undecidable",
+      evidence: [createEvidence("ANALYSIS_MISSING", { analysis: "access" })],
+    };
+  }
+  const intents = [...model.intents].sort((a, b) => compareStrings(a.id, b.id));
+  const lastHop = chainEnd(
+    model,
+    new Set(targets.map((target) => target.id)),
+    requirement.action,
+    undefined,
+  );
+  // A hop is authenticated when it calls an endpoint whose callers must sign in. Data received
+  // from a queue does not enter the receiver through its endpoint.
+  const authenticated = (intent: Intent): boolean => {
+    if (dataFlow(model, intent).reverse) return false;
+    const target = model.getComponent(intent.to);
+    const type = target ? model.getType(target) : undefined;
+    return (
+      target !== undefined && type !== undefined && authenticatorOf(target, type) !== undefined
+    );
+  };
+  const base = { model, intents, verdicts: intentVerdicts, sources, lastHop };
+  // A chain that never authenticates, and a chain that does at least once.
+  const unauthenticated = (allowed: readonly Verdict[], ends: readonly ("yes" | "unknown")[]) =>
+    findChain({ ...base, allowed, ends, stages: 0, advance: () => 0, skip: authenticated });
+  const withAuthentication = (allowed: readonly Verdict[], ends: readonly ("yes" | "unknown")[]) =>
+    findChain({
+      ...base,
+      allowed,
+      ends,
+      stages: 1,
+      advance: (intent, stage) => (stage === 1 || authenticated(intent) ? 1 : 0),
+      countLast: true,
+    });
+  const steps = (found: readonly Intent[]) => chainSteps(model, intentVerdicts, found);
+  const undecidableEvidence = (found: readonly Intent[]): Evidence[] => {
+    const undecidable = found.filter((intent) => intentVerdicts.get(intent.id) === "undecidable");
+    return undecidable.length > 0
+      ? [
+          createEvidence("PATH_UNDECIDABLE", {
+            path: describeChain(model, found),
+            intents: undecidable.map((intent) => intent.id).join(", "),
+          }),
+        ]
+      : [];
+  };
+
+  const open = unauthenticated(["pass"], ["yes"]);
+  if (open) {
+    return {
+      verdict: "fail",
+      evidence: [createEvidence("PATH_UNAUTHENTICATED", { path: describeChain(model, open) })],
+      chain: steps(open),
+    };
+  }
+  const passing = withAuthentication(["pass"], ["yes"]);
+  if (passing) {
+    const possiblyOpen = unauthenticated(["pass", "undecidable"], ["yes", "unknown"]);
+    if (possiblyOpen) {
+      return {
+        verdict: "undecidable",
+        evidence: undecidableEvidence(possiblyOpen),
+        chain: steps(possiblyOpen),
+      };
+    }
+    const at = passing.find(authenticated)?.to ?? "";
+    return {
+      verdict: "pass",
+      evidence: [createEvidence("PATH_AUTHENTICATED", { at, path: describeChain(model, passing) })],
+      chain: steps(passing),
+    };
+  }
+  const possible = withAuthentication(["pass", "undecidable"], ["yes", "unknown"]);
+  if (possible) {
+    return {
+      verdict: "undecidable",
+      evidence: undecidableEvidence(possible),
+      chain: steps(possible),
+    };
+  }
+  return {
+    verdict: "fail",
+    evidence: [
+      createEvidence("PATH_MISSING", {
+        from: describeSelector(requirement.from),
+        to: describeSelector(requirement.to),
+        purpose: `${describePurpose(requirement.action, undefined)} after authentication`,
+      }),
+    ],
+  };
+}
+
+/**
+ * Whether an intent can end a chain to one of the targets. An intent without a port uses the
+ * only port its target can be reached on; if the target has several, its port is not known.
+ */
+function chainEnd(
+  model: SolutionModel,
+  targetIds: ReadonlySet<string>,
+  action: string | undefined,
+  port: string | number | undefined,
+): (intent: Intent) => "yes" | "unknown" | "no" {
+  return (intent) => {
+    if (!targetIds.has(dataFlow(model, intent).to)) return "no";
+    if (action !== undefined && intent.action !== action) return "no";
+    if (port === undefined) return "yes";
+    const used = intent.port ?? impliedPort(model, intent.to);
+    if (used === undefined) return "unknown";
+    return samePurposePort(model, port, used) ? "yes" : "no";
+  };
+}
+
+interface ChainSearch {
+  model: SolutionModel;
+  /** All intents, in a stable order. */
+  intents: readonly Intent[];
+  verdicts: Map<string, Verdict>;
+  sources: readonly Component[];
+  /** Intent verdicts the chain may use. */
+  allowed: readonly Verdict[];
+  /** Which answers of `lastHop` may end the chain. */
+  ends: readonly ("yes" | "unknown")[];
+  lastHop: (intent: Intent) => "yes" | "unknown" | "no";
+  /** The stage the chain must have reached when it ends. */
+  stages: number;
+  /** The stage after taking an intent. */
+  advance: (intent: Intent, stage: number) => number;
+  /** Whether the last intent's own stage counts; otherwise the stage before it. */
+  countLast?: boolean;
+  /** Intents the chain may not take. */
+  skip?: (intent: Intent) => boolean;
+}
+
+/**
+ * Breadth-first search for the shortest chain of intents along the data flow. A state is a
+ * component and the chain's stage, so a chain may pass a component again at a later stage.
+ */
+function findChain(search: ChainSearch): Intent[] | undefined {
+  const key = (node: string, stage: number) => `${stage}\u0000${node}`;
+  const previous = new Map<string, { intent: Intent; from: string } | null>();
+  const queue: { node: string; stage: number }[] = [];
+  for (const source of search.sources) {
+    previous.set(key(source.id, 0), null);
+    queue.push({ node: source.id, stage: 0 });
+  }
+  const trace = (state: string): Intent[] => {
+    const found: Intent[] = [];
+    let step = previous.get(state);
+    while (step) {
+      found.unshift(step.intent);
+      step = previous.get(step.from);
+    }
+    return found;
+  };
+  while (queue.length > 0) {
+    const current = queue.shift() as { node: string; stage: number };
+    const currentKey = key(current.node, current.stage);
+    for (const intent of search.intents) {
+      const { from, to } = dataFlow(search.model, intent);
+      if (from !== current.node || search.skip?.(intent)) continue;
+      const verdict = search.verdicts.get(intent.id);
+      if (!verdict || !search.allowed.includes(verdict)) continue;
+      const stage = search.advance(intent, current.stage);
+      const hop = search.lastHop(intent);
+      const reached = (search.countLast ? stage : current.stage) === search.stages;
+      if (hop !== "no" && search.ends.includes(hop) && reached) {
+        return [...trace(currentKey), intent];
+      }
+      const nextKey = key(to, stage);
+      if (!previous.has(nextKey)) {
+        previous.set(nextKey, { intent, from: currentKey });
+        queue.push({ node: to, stage });
+      }
+    }
+  }
+  return undefined;
+}
+
+function chainSteps(
+  model: SolutionModel,
+  verdicts: Map<string, Verdict>,
+  found: readonly Intent[],
+): ChainStep[] {
+  return found.map((intent) => ({
+    intent: intent.id,
+    from: intent.from,
+    to: intent.to,
+    ...(dataFlow(model, intent).reverse ? { flow: "reverse" as const } : {}),
+    verdict: verdicts.get(intent.id) ?? "undecidable",
+  }));
 }
 
 /** Which way an intent carries data: from `from` to `to`, unless its action flows in reverse. */

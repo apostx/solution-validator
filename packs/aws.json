@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
-  "vocabulary": 6,
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs).",
+  "vocabulary": 8,
   "requires": {
     "core": "^0.2.0"
   },
@@ -19,7 +19,10 @@
           "visibility": {
             "property": "endpoint"
           },
-          "ports": ["https"]
+          "ports": ["https"],
+          "authentication": {
+            "property": "authorizer"
+          }
         },
         "forwarder": {
           "routes": {
@@ -66,6 +69,12 @@
             "required": ["path", "target"]
           },
           "default": []
+        },
+        "authorizer": {
+          "type": "string",
+          "title": "Authorizer",
+          "description": "The Cognito user pool whose tokens callers must present, or a Lambda authorizer function. Unset: callers need not authenticate. IAM authorization is not modeled.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -79,14 +88,14 @@
           }
         },
         "notes": [
-          "Routes, integrations and a stage (aws_apigatewayv2_route, aws_apigatewayv2_integration, aws_apigatewayv2_stage) are not exported. A private endpoint needs a REST API instead."
+          "Routes, integrations, the authorizer and a stage (aws_apigatewayv2_route, aws_apigatewayv2_integration, aws_apigatewayv2_authorizer, aws_apigatewayv2_stage) are not exported. A private endpoint needs a REST API instead."
         ]
       }
     },
     {
       "id": "aws.lambda",
       "label": "Lambda function",
-      "description": "Runs code on demand. Its execution role decides what it may access. It is invoked through the Lambda API; placed in a VPC's subnets, its outbound traffic goes through the VPC.",
+      "description": "Runs code on demand. Its execution role decides what it may access. It is invoked through the Lambda API; placed in a VPC's subnets, its outbound traffic goes through the VPC. It can also act as a custom authorizer for API Gateway.",
       "category": "compute",
       "traits": {
         "endpoint": {
@@ -105,7 +114,8 @@
         },
         "redundancy": {
           "managed": true
-        }
+        },
+        "authenticator": {}
       },
       "accepts": [
         {
@@ -1678,7 +1688,10 @@
           "visibility": {
             "property": "scheme"
           },
-          "ports": ["http", "https"]
+          "ports": ["http", "https"],
+          "authentication": {
+            "property": "authentication"
+          }
         },
         "forwarder": {
           "routes": {
@@ -1721,6 +1734,12 @@
             "required": ["target"]
           },
           "default": []
+        },
+        "authentication": {
+          "type": "string",
+          "title": "Authentication",
+          "description": "The Cognito user pool that users must sign in with before their requests reach the targets (an authenticate-cognito listener action). Unset: no sign-in.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -1753,7 +1772,7 @@
           }
         },
         "notes": [
-          "Targets become target groups and listeners (aws_lb_target_group, aws_lb_listener), which are not exported."
+          "Targets become target groups and listeners (aws_lb_target_group, aws_lb_listener), which are not exported, nor is the listener's authenticate-cognito action."
         ]
       }
     },
@@ -2583,6 +2602,69 @@
         },
         "notes": [
           "The secret's value (aws_secretsmanager_secret_version) and rotation (aws_secretsmanager_secret_rotation) are not exported."
+        ]
+      }
+    },
+    {
+      "id": "aws.cognito-user-pool",
+      "label": "Cognito user pool",
+      "description": "A user directory for sign-in. Endpoints that name it (an API Gateway authorizer, an Application Load Balancer's authentication) only serve callers with a valid token from it.",
+      "category": "security",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "authenticator": {},
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "external"
+          },
+          "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "selfSignUp": {
+          "type": "boolean",
+          "title": "Self sign-up",
+          "description": "Anyone may create an account. Informational only.",
+          "default": true
+        },
+        "mfa": {
+          "type": "string",
+          "title": "Multi-factor authentication",
+          "enum": ["off", "optional", "on"],
+          "default": "off"
+        }
+      },
+      "terraform": {
+        "resource": "aws_cognito_user_pool",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "mfa_configuration": {
+            "property": "mfa",
+            "map": {
+              "off": "OFF",
+              "optional": "OPTIONAL",
+              "on": "ON"
+            }
+          }
+        },
+        "notes": [
+          "App clients and the hosted UI domain (aws_cognito_user_pool_client, aws_cognito_user_pool_domain) are not exported. Self sign-up is set in admin_create_user_config; multi-factor authentication needs a configuration such as software_token_mfa_configuration."
         ]
       }
     },

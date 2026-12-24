@@ -164,6 +164,9 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PORT_CLOSED` | {to} does not listen on port {port}; it listens on {ports}. | The intent's port is not one of the endpoint's ports. |
 | `FORWARDER_AUTHORIZED` | {from}'s route to {to} also authorizes it. | A forwarder whose routes authorize their targets may use them. |
 | `FORWARDER_NOT_AUTHORIZED` | {from} has no route to {to}, so its routes do not authorize it. | A forwarder whose routes authorize their targets is not authorized on a target it does not route to. |
+| `AUTHENTICATION_REQUIRED` | {component} requires callers to authenticate with {by}. | The component's endpoint only serves callers that signed in with an authenticator. |
+| `PATH_AUTHENTICATED` | Reachable after authentication at {at}: {path}. | A chain of passing intents reaches the target, and every such chain passes an endpoint whose callers must authenticate. |
+| `PATH_UNAUTHENTICATED` | Reachable without authentication: {path}. | A chain of passing intents reaches the target without passing an endpoint whose callers must authenticate. |
 | `ENCRYPTED_WITH_KEY` | {component} is encrypted at rest with the customer-managed key {key}. | The component encrypts its data at rest with a key the solution controls. |
 | `ENCRYPTED_PROVIDER_KEY` | {component} is encrypted at rest with a provider-managed key. | The component encrypts its data at rest with a key the provider manages. |
 | `CUSTOMER_KEY_MISSING` | {component} is encrypted with a provider-managed key, not a customer-managed one. | The requirement asks for a customer-managed key, and the component uses none. |

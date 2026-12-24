@@ -82,6 +82,23 @@ export const NotReachableRequirement = Type.Object(
 export type NotReachableRequirement = Type.Static<typeof NotReachableRequirement>;
 
 /**
+ * A matching target can be reached from a matching source, and every chain of intents that
+ * reaches it passes an endpoint whose callers must authenticate.
+ */
+export const AuthenticatedRequirement = Type.Object(
+  {
+    ...requirementBase,
+    type: Type.Literal("authenticated"),
+    from: Selector,
+    to: Selector,
+    /** The action of the last intent in the chain. */
+    action: Type.Optional(Reference),
+  },
+  closed,
+);
+export type AuthenticatedRequirement = Type.Static<typeof AuthenticatedRequirement>;
+
+/**
  * The solution contains at least `min` and at most `max` matching components. `max: 0` forbids
  * them, for example "do not use EC2 instances".
  */
@@ -132,6 +149,7 @@ export type EncryptedRequirement = Type.Static<typeof EncryptedRequirement>;
 export const Requirement = Type.Union([
   ReachableRequirement,
   NotReachableRequirement,
+  AuthenticatedRequirement,
   UsesRequirement,
   RedundantRequirement,
   EncryptedRequirement,

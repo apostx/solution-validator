@@ -6,7 +6,7 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.11.0",
+      "aws@0.12.0",
       "azure@0.2.0",
       "core@0.2.3",
       "onprem@0.2.0",
@@ -42,6 +42,7 @@ describe("createRegistry", () => {
       "aws.efs",
       "aws.kms-key",
       "aws.secret",
+      "aws.cognito-user-pool",
       "aws.gateway-endpoint",
       "azure.function-app",
       "azure.api-management",
@@ -68,6 +69,38 @@ describe("createRegistry", () => {
     expect(officialRegistry.getPort("https")?.port).toBe(443);
   });
 
+  it("declares the trait vocabulary the official packs use", () => {
+    // The vocabulary version that introduced each trait or parameter, from version 4 on.
+    const introduced: Record<string, number> = {
+      redundancy: 4,
+      "zone.failureDomain": 4,
+      "zone.directInternet": 5,
+      "gateway.implicit": 5,
+      "traffic-filter.baseRules": 5,
+      "redundancy.domains": 5,
+      "zone.ipv6AddressSpace": 6,
+      "gateway.families": 6,
+      encryption: 7,
+      authenticator: 8,
+      "endpoint.authentication": 8,
+    };
+    for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
+      let needed = 1;
+      for (const type of (pack.types ?? []) as { traits?: Record<string, object> }[]) {
+        for (const [trait, parameters] of Object.entries(type.traits ?? {})) {
+          needed = Math.max(needed, introduced[trait] ?? 1);
+          for (const parameter of Object.keys(parameters)) {
+            needed = Math.max(needed, introduced[`${trait}.${parameter}`] ?? 1);
+          }
+        }
+      }
+      expect({ pack: pack.id, vocabulary: pack.vocabulary >= needed }).toEqual({
+        pack: pack.id,
+        vocabulary: true,
+      });
+    }
+  });
+
   it("does not depend on the order of the packs", () => {
     const reversed = createRegistry([...officialPacks].reverse());
     expect(reversed.packs).toEqual(officialRegistry.packs);
@@ -83,7 +116,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.11.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.12.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });

@@ -607,6 +607,21 @@ export const EVIDENCE_CODES = {
     description:
       "A forwarder whose routes authorize their targets is not authorized on a target it does not route to.",
   },
+  AUTHENTICATION_REQUIRED: {
+    template: "{component} requires callers to authenticate with {by}.",
+    description:
+      "The component's endpoint only serves callers that signed in with an authenticator.",
+  },
+  PATH_AUTHENTICATED: {
+    template: "Reachable after authentication at {at}: {path}.",
+    description:
+      "A chain of passing intents reaches the target, and every such chain passes an endpoint whose callers must authenticate.",
+  },
+  PATH_UNAUTHENTICATED: {
+    template: "Reachable without authentication: {path}.",
+    description:
+      "A chain of passing intents reaches the target without passing an endpoint whose callers must authenticate.",
+  },
   ENCRYPTED_WITH_KEY: {
     template: "{component} is encrypted at rest with the customer-managed key {key}.",
     description: "The component encrypts its data at rest with a key the solution controls.",
