@@ -66,8 +66,13 @@ export function routeTargets(
 /** Check 2, forwarding: if the source is a forwarder, its routes must lead to the target. */
 export function checkForwarding(
   context: AccessContext,
-  { from, fromType, to }: ResolvedIntent,
+  { intent, from, fromType, to }: ResolvedIntent,
 ): CheckOutcome | undefined {
+  // An action whose data flows back to the source, such as receiving from a stream, is not a
+  // forward: a forwarder may receive from a source it does not route to.
+  const action =
+    intent.action === undefined ? undefined : context.model.registry.getAction(intent.action);
+  if (action?.flow === "reverse") return undefined;
   const routes = routeTargets(context, from, fromType);
   if (!routes) return undefined;
   if (!routes.known) {

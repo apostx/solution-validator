@@ -35,8 +35,11 @@ import type {
 /** One intent of the chain a `reachable` verdict is based on. */
 export interface ChainStep {
   intent: string;
+  /** The intent's own ends: `from` opens the connection. */
   from: string;
   to: string;
+  /** `reverse` when the data flows from `to` to `from`, as when receiving from a queue. */
+  flow?: "reverse";
   /** The intent's access verdict: `pass`, or `undecidable` in an undecidable chain. */
   verdict: Verdict;
 }
@@ -270,10 +273,13 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
 
   const targetIds = new Set(targets.map((target) => target.id));
   const intents = [...model.intents].sort((a, b) => compareStrings(a.id, b.id));
+  // Chains follow the data: an intent whose action flows in reverse (a consumer receiving from
+  // a queue) carries data from its target to its source.
+  const flow = (intent: Intent) => dataFlow(model, intent);
   // Whether an intent can end the chain. An intent without a port uses the only port its target
   // can be reached on; if the target has several, its port is not known.
   const lastHop = (intent: Intent): "yes" | "unknown" | "no" => {
-    if (!targetIds.has(intent.to)) return "no";
+    if (!targetIds.has(flow(intent).to)) return "no";
     if (requirement.action !== undefined && intent.action !== requirement.action) return "no";
     if (requirement.port === undefined) return "yes";
     const port = intent.port ?? impliedPort(model, intent.to);
@@ -316,7 +322,8 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       const current = queue.shift() as { node: string; passed: number };
       const currentKey = key(current.node, current.passed);
       for (const intent of intents) {
-        if (intent.from !== current.node) continue;
+        const { from, to } = flow(intent);
+        if (from !== current.node) continue;
         const verdict = intentVerdicts.get(intent.id);
         if (!verdict || !allowed.includes(verdict)) continue;
         const hop = lastHop(intent);
@@ -324,13 +331,13 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
           return [...trace(currentKey), intent];
         }
         const passed =
-          current.passed < need && via[current.passed]?.has(intent.to)
+          current.passed < need && via[current.passed]?.has(to)
             ? current.passed + 1
             : current.passed;
-        const nextKey = key(intent.to, passed);
+        const nextKey = key(to, passed);
         if (!previous.has(nextKey)) {
           previous.set(nextKey, { intent, from: currentKey });
-          queue.push({ node: intent.to, passed });
+          queue.push({ node: to, passed });
         }
       }
     }
@@ -343,6 +350,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       intent: intent.id,
       from: intent.from,
       to: intent.to,
+      ...(flow(intent).reverse ? { flow: "reverse" as const } : {}),
       verdict: intentVerdicts.get(intent.id) ?? "undecidable",
     }));
   const portEvidence = (found: readonly Intent[]): Evidence[] => {
@@ -358,7 +366,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     return {
       verdict: "pass",
       evidence: [
-        createEvidence("PATH_FOUND", { path: describeChain(passing) }),
+        createEvidence("PATH_FOUND", { path: describeChain(model, passing) }),
         ...portEvidence(passing),
       ],
       chain: steps(passing),
@@ -375,7 +383,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
         ...(undecidable.length > 0
           ? [
               createEvidence("PATH_UNDECIDABLE", {
-                path: describeChain(possible),
+                path: describeChain(model, possible),
                 intents: undecidable.map((intent) => intent.id).join(", "),
               }),
             ]
@@ -390,7 +398,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     return {
       verdict: "fail",
       evidence: [
-        createEvidence("PATH_BYPASSES_VIA", { path: describeChain(bypass), via: viaText }),
+        createEvidence("PATH_BYPASSES_VIA", { path: describeChain(model, bypass), via: viaText }),
       ],
       chain: steps(bypass),
     };
@@ -409,10 +417,25 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
   };
 }
 
-function describeChain(intents: readonly Intent[]): string {
+/** Which way an intent carries data: from `from` to `to`, unless its action flows in reverse. */
+function dataFlow(
+  model: SolutionModel,
+  intent: Intent,
+): { from: string; to: string; reverse: boolean } {
+  const reverse =
+    intent.action !== undefined && model.registry.getAction(intent.action)?.flow === "reverse";
+  return reverse
+    ? { from: intent.to, to: intent.from, reverse }
+    : { from: intent.from, to: intent.to, reverse };
+}
+
+function describeChain(model: SolutionModel, intents: readonly Intent[]): string {
   const first = intents[0];
   if (!first) return "";
-  return [first.from, ...intents.map((intent) => `${intent.to} (${intent.id})`)].join(" → ");
+  return [
+    dataFlow(model, first).from,
+    ...intents.map((intent) => `${dataFlow(model, intent).to} (${intent.id})`),
+  ].join(" → ");
 }
 
 function emptySelectors(
