@@ -1,0 +1,4032 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 13,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.5.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.4"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-tm",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.dns-record",
+                        "toType": "azure.traffic-manager-profile",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.traffic-manager-profile accepts invoke on port https from azure.dns-record (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-site",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.blob-storage",
+                        "purpose": "read on port https",
+                        "rule": 2
+                      },
+                      "message": "azure.blob-storage accepts read on port https from azure.front-door (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 4
+                      },
+                      "message": "azure.function-app accepts invoke on port https from azure.front-door (accepts rule 4)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "ne-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-ne",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-we",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.dns-record",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.dns-record accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-www",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.front-door",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.front-door accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "we-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 9,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-tm",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.dns-record",
+                        "toType": "azure.traffic-manager-profile",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.traffic-manager-profile accepts invoke on port https from azure.dns-record (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "dns-api",
+                        "to": "tm"
+                      },
+                      "message": "dns-api has a route to tm."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "dns-api",
+                        "to": "tm"
+                      },
+                      "message": "tm has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "tm",
+                        "port": "https"
+                      },
+                      "message": "tm listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-site",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.blob-storage",
+                        "purpose": "read on port https",
+                        "rule": 2
+                      },
+                      "message": "azure.blob-storage accepts read on port https from azure.front-door (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "fd",
+                        "to": "site"
+                      },
+                      "message": "fd has a route to site."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "fd",
+                        "to": "site"
+                      },
+                      "message": "site has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "site",
+                        "port": "https"
+                      },
+                      "message": "site listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "site",
+                        "action": "read"
+                      },
+                      "message": "site allows public read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 4
+                      },
+                      "message": "azure.function-app accepts invoke on port https from azure.front-door (accepts rule 4)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "fd",
+                        "to": "web-we"
+                      },
+                      "message": "fd has a route to web-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "fd",
+                        "to": "web-we"
+                      },
+                      "message": "web-we has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "web-we",
+                        "port": "https"
+                      },
+                      "message": "web-we listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "web-we",
+                        "action": "invoke"
+                      },
+                      "message": "web-we allows public invoke."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "ne-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "apim-ne has a route to orders-ne."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "orders-ne has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "apim-ne's route to orders-ne also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-ne",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-ne"
+                      },
+                      "message": "tm has a route to apim-ne."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-ne"
+                      },
+                      "message": "apim-ne has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "apim-ne",
+                        "port": "https"
+                      },
+                      "message": "apim-ne listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-we",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-we"
+                      },
+                      "message": "tm has a route to apim-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-we"
+                      },
+                      "message": "apim-we has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "apim-we",
+                        "port": "https"
+                      },
+                      "message": "apim-we listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.dns-record",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.dns-record accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "dns-api"
+                      },
+                      "message": "dns-api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "dns-api",
+                        "port": "https"
+                      },
+                      "message": "dns-api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-www",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.front-door",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.front-door accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "fd"
+                      },
+                      "message": "fd has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "fd",
+                        "port": "https"
+                      },
+                      "message": "fd listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "we-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "apim-we has a route to orders-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "orders-we has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "apim-we's route to orders-we also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 9,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "apim-ne",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "apim-ne"
+                  },
+                  "message": "apim-ne has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "apim-ne"
+                  },
+                  "message": "apim-ne does not control access."
+                }
+              ]
+            },
+            {
+              "component": "apim-we",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "apim-we"
+                  },
+                  "message": "apim-we has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "apim-we"
+                  },
+                  "message": "apim-we does not control access."
+                }
+              ]
+            },
+            {
+              "component": "dns-api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "dns-api"
+                  },
+                  "message": "dns-api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "dns-api"
+                  },
+                  "message": "dns-api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "fd",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "fd"
+                  },
+                  "message": "fd has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "fd"
+                  },
+                  "message": "fd does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders-ne",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-ne"
+                  },
+                  "message": "orders-ne has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-ne"
+                  },
+                  "message": "orders-ne does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-we",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-we"
+                  },
+                  "message": "orders-we has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-we"
+                  },
+                  "message": "orders-we does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "site",
+              "exposure": "exposed",
+              "actions": [
+                "read"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "site"
+                  },
+                  "message": "site has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "site",
+                    "actions": "read"
+                  },
+                  "message": "site allows public read."
+                }
+              ]
+            },
+            {
+              "component": "tm",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "tm"
+                  },
+                  "message": "tm has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "tm"
+                  },
+                  "message": "tm does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web-we",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "web-we"
+                  },
+                  "message": "web-we has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "web-we",
+                    "actions": "invoke"
+                  },
+                  "message": "web-we allows public invoke."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "apim-ne"
+              ],
+              "params": {
+                "component": "apim-ne"
+              },
+              "message": "apim-ne is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "apim-we"
+              ],
+              "params": {
+                "component": "apim-we"
+              },
+              "message": "apim-we is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "dns-api"
+              ],
+              "params": {
+                "component": "dns-api"
+              },
+              "message": "dns-api is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "fd"
+              ],
+              "params": {
+                "component": "fd"
+              },
+              "message": "fd is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "site"
+              ],
+              "params": {
+                "component": "site"
+              },
+              "message": "site is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "tm"
+              ],
+              "params": {
+                "component": "tm"
+              },
+              "message": "tm is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "web-we"
+              ],
+              "params": {
+                "component": "web-we"
+              },
+              "message": "web-we is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "apim-ne",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "apim-ne"
+                  },
+                  "message": "The provider runs apim-ne across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "northeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "apim-ne",
+                      "region": "northeurope"
+                    },
+                    "message": "apim-ne and any copies of it are in one region (northeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "apim-we",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "apim-we"
+                  },
+                  "message": "The provider runs apim-we across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "apim-we",
+                      "region": "westeurope"
+                    },
+                    "message": "apim-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "dns-api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "dns-api"
+                  },
+                  "message": "The provider runs dns-api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "dns-api"
+                    },
+                    "message": "The provider runs dns-api in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "fd",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "fd"
+                  },
+                  "message": "The provider runs fd across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "fd"
+                    },
+                    "message": "The provider runs fd in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders-ne",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-ne"
+                  },
+                  "message": "The provider runs orders-ne across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "northeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-ne",
+                      "region": "northeurope"
+                    },
+                    "message": "orders-ne and any copies of it are in one region (northeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders-we",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-we"
+                  },
+                  "message": "The provider runs orders-we across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-we",
+                      "region": "westeurope"
+                    },
+                    "message": "orders-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "site",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "site"
+                  },
+                  "message": "The provider runs site across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "site",
+                      "region": "not named"
+                    },
+                    "message": "site and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "tm",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "tm"
+                  },
+                  "message": "The provider runs tm across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "tm"
+                    },
+                    "message": "The provider runs tm in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-we",
+              "availability": "undecidable",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "PROPERTY_UNSET",
+                  "params": {
+                    "component": "web-we",
+                    "property": "zoneRedundant"
+                  },
+                  "message": "web-we does not set zoneRedundant."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-we",
+                      "region": "westeurope"
+                    },
+                    "message": "web-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 13,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.5.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.4"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-tm",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.dns-record",
+                        "toType": "azure.traffic-manager-profile",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.traffic-manager-profile accepts invoke on port https from azure.dns-record (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-site",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.blob-storage",
+                        "purpose": "read on port https",
+                        "rule": 2
+                      },
+                      "message": "azure.blob-storage accepts read on port https from azure.front-door (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 4
+                      },
+                      "message": "azure.function-app accepts invoke on port https from azure.front-door (accepts rule 4)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "ne-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-ne",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-we",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.dns-record",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.dns-record accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-www",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.front-door",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.front-door accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "we-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 9,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-tm",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.dns-record",
+                        "toType": "azure.traffic-manager-profile",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.traffic-manager-profile accepts invoke on port https from azure.dns-record (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "dns-api",
+                        "to": "tm"
+                      },
+                      "message": "dns-api has a route to tm."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "dns-api",
+                        "to": "tm"
+                      },
+                      "message": "tm has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "tm",
+                        "port": "https"
+                      },
+                      "message": "tm listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-site",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.blob-storage",
+                        "purpose": "read on port https",
+                        "rule": 2
+                      },
+                      "message": "azure.blob-storage accepts read on port https from azure.front-door (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "fd",
+                        "to": "site"
+                      },
+                      "message": "fd has a route to site."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "fd",
+                        "to": "site"
+                      },
+                      "message": "site has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "site",
+                        "port": "https"
+                      },
+                      "message": "site listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "site",
+                        "action": "read"
+                      },
+                      "message": "site allows public read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 4
+                      },
+                      "message": "azure.function-app accepts invoke on port https from azure.front-door (accepts rule 4)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "fd",
+                        "to": "web-we"
+                      },
+                      "message": "fd has a route to web-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "fd",
+                        "to": "web-we"
+                      },
+                      "message": "web-we has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "web-we",
+                        "port": "https"
+                      },
+                      "message": "web-we listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "web-we",
+                        "action": "invoke"
+                      },
+                      "message": "web-we allows public invoke."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "ne-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "apim-ne has a route to orders-ne."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "orders-ne has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "apim-ne's route to orders-ne also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-ne",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-ne"
+                      },
+                      "message": "tm has a route to apim-ne."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-ne"
+                      },
+                      "message": "apim-ne has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "apim-ne",
+                        "port": "https"
+                      },
+                      "message": "apim-ne listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-we",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-we"
+                      },
+                      "message": "tm has a route to apim-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-we"
+                      },
+                      "message": "apim-we has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "apim-we",
+                        "port": "https"
+                      },
+                      "message": "apim-we listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.dns-record",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.dns-record accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "dns-api"
+                      },
+                      "message": "dns-api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "dns-api",
+                        "port": "https"
+                      },
+                      "message": "dns-api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-www",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.front-door",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.front-door accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "fd"
+                      },
+                      "message": "fd has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "fd",
+                        "port": "https"
+                      },
+                      "message": "fd listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "we-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "apim-we has a route to orders-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "orders-we has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "apim-we's route to orders-we also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 9,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "apim-ne",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "apim-ne"
+                  },
+                  "message": "apim-ne has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "apim-ne"
+                  },
+                  "message": "apim-ne does not control access."
+                }
+              ]
+            },
+            {
+              "component": "apim-we",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "apim-we"
+                  },
+                  "message": "apim-we has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "apim-we"
+                  },
+                  "message": "apim-we does not control access."
+                }
+              ]
+            },
+            {
+              "component": "dns-api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "dns-api"
+                  },
+                  "message": "dns-api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "dns-api"
+                  },
+                  "message": "dns-api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "fd",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "fd"
+                  },
+                  "message": "fd has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "fd"
+                  },
+                  "message": "fd does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders-ne",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-ne"
+                  },
+                  "message": "orders-ne has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-ne"
+                  },
+                  "message": "orders-ne does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-we",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-we"
+                  },
+                  "message": "orders-we has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-we"
+                  },
+                  "message": "orders-we does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "site",
+              "exposure": "exposed",
+              "actions": [
+                "read"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "site"
+                  },
+                  "message": "site has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "site",
+                    "actions": "read"
+                  },
+                  "message": "site allows public read."
+                }
+              ]
+            },
+            {
+              "component": "tm",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "tm"
+                  },
+                  "message": "tm has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "tm"
+                  },
+                  "message": "tm does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web-we",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "web-we"
+                  },
+                  "message": "web-we has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "web-we",
+                    "actions": "invoke"
+                  },
+                  "message": "web-we allows public invoke."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "apim-ne"
+              ],
+              "params": {
+                "component": "apim-ne"
+              },
+              "message": "apim-ne is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "apim-we"
+              ],
+              "params": {
+                "component": "apim-we"
+              },
+              "message": "apim-we is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "dns-api"
+              ],
+              "params": {
+                "component": "dns-api"
+              },
+              "message": "dns-api is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "fd"
+              ],
+              "params": {
+                "component": "fd"
+              },
+              "message": "fd is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "site"
+              ],
+              "params": {
+                "component": "site"
+              },
+              "message": "site is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "tm"
+              ],
+              "params": {
+                "component": "tm"
+              },
+              "message": "tm is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "web-we"
+              ],
+              "params": {
+                "component": "web-we"
+              },
+              "message": "web-we is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "apim-ne",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "apim-ne"
+                  },
+                  "message": "The provider runs apim-ne across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "northeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "apim-ne",
+                      "region": "northeurope"
+                    },
+                    "message": "apim-ne and any copies of it are in one region (northeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "apim-we",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "apim-we"
+                  },
+                  "message": "The provider runs apim-we across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "apim-we",
+                      "region": "westeurope"
+                    },
+                    "message": "apim-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "dns-api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "dns-api"
+                  },
+                  "message": "The provider runs dns-api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "dns-api"
+                    },
+                    "message": "The provider runs dns-api in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "fd",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "fd"
+                  },
+                  "message": "The provider runs fd across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "fd"
+                    },
+                    "message": "The provider runs fd in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders-ne",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-ne"
+                  },
+                  "message": "The provider runs orders-ne across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "northeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-ne",
+                      "region": "northeurope"
+                    },
+                    "message": "orders-ne and any copies of it are in one region (northeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders-we",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-we"
+                  },
+                  "message": "The provider runs orders-we across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-we",
+                      "region": "westeurope"
+                    },
+                    "message": "orders-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "site",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "site"
+                  },
+                  "message": "The provider runs site across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "site",
+                      "region": "not named"
+                    },
+                    "message": "site and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "tm",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "tm"
+                  },
+                  "message": "The provider runs tm across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "tm"
+                    },
+                    "message": "The provider runs tm in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-we",
+              "availability": "single",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "PROPERTY_ASSUMED",
+                  "params": {
+                    "component": "web-we",
+                    "property": "zoneRedundant",
+                    "value": "false"
+                  },
+                  "message": "web-we does not set zoneRedundant; the pack default false is assumed."
+                },
+                {
+                  "code": "NOT_MANAGED",
+                  "params": {
+                    "component": "web-we"
+                  },
+                  "message": "The provider runs web-we in one failure domain."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-we",
+                      "region": "westeurope"
+                    },
+                    "message": "web-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "web-we"
+              ],
+              "params": {
+                "component": "web-we",
+                "domain": "one failure domain",
+                "intents": "fd-web"
+              },
+              "message": "web-we runs in a single failure domain (one failure domain), and intents depend on it: fd-web."
+            }
+          ]
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 13,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.5.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.4"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-tm",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.dns-record",
+                        "toType": "azure.traffic-manager-profile",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.traffic-manager-profile accepts invoke on port https from azure.dns-record (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-site",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.blob-storage",
+                        "purpose": "read on port https",
+                        "rule": 2
+                      },
+                      "message": "azure.blob-storage accepts read on port https from azure.front-door (accepts rule 2)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 4
+                      },
+                      "message": "azure.function-app accepts invoke on port https from azure.front-door (accepts rule 4)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "ne-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-ne",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-we",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.dns-record",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.dns-record accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-www",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.front-door",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.front-door accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "we-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 9,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-tm",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.dns-record",
+                        "toType": "azure.traffic-manager-profile",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.traffic-manager-profile accepts invoke on port https from azure.dns-record (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "dns-api",
+                        "to": "tm"
+                      },
+                      "message": "dns-api has a route to tm."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "dns-api",
+                        "to": "tm"
+                      },
+                      "message": "tm has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "tm",
+                        "port": "https"
+                      },
+                      "message": "tm listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-site",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.blob-storage",
+                        "purpose": "read on port https",
+                        "rule": 2
+                      },
+                      "message": "azure.blob-storage accepts read on port https from azure.front-door (accepts rule 2)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "fd",
+                        "to": "site"
+                      },
+                      "message": "fd has a route to site."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "fd",
+                        "to": "site"
+                      },
+                      "message": "site has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "site",
+                        "port": "https"
+                      },
+                      "message": "site listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "site",
+                        "action": "read"
+                      },
+                      "message": "site allows public read."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "fd-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.front-door",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 4
+                      },
+                      "message": "azure.function-app accepts invoke on port https from azure.front-door (accepts rule 4)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "fd",
+                        "to": "web-we"
+                      },
+                      "message": "fd has a route to web-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "fd",
+                        "to": "web-we"
+                      },
+                      "message": "web-we has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "web-we",
+                        "port": "https"
+                      },
+                      "message": "web-we listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "web-we",
+                        "action": "invoke"
+                      },
+                      "message": "web-we allows public invoke."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "ne-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "apim-ne has a route to orders-ne."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "orders-ne has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "apim-ne",
+                        "to": "orders-ne"
+                      },
+                      "message": "apim-ne's route to orders-ne also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-ne",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-ne"
+                      },
+                      "message": "tm has a route to apim-ne."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-ne"
+                      },
+                      "message": "apim-ne has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "apim-ne",
+                        "port": "https"
+                      },
+                      "message": "apim-ne listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "tm-we",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.traffic-manager-profile",
+                        "toType": "azure.api-management",
+                        "purpose": "invoke on port https",
+                        "rule": 0
+                      },
+                      "message": "azure.api-management accepts invoke on port https from azure.traffic-manager-profile (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-we"
+                      },
+                      "message": "tm has a route to apim-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "tm",
+                        "to": "apim-we"
+                      },
+                      "message": "apim-we has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "apim-we",
+                        "port": "https"
+                      },
+                      "message": "apim-we listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.dns-record",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.dns-record accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "dns-api"
+                      },
+                      "message": "dns-api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "dns-api",
+                        "port": "https"
+                      },
+                      "message": "dns-api listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-www",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.front-door",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "azure.front-door accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "fd"
+                      },
+                      "message": "fd has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "fd",
+                        "port": "https"
+                      },
+                      "message": "fd listens on port https."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "we-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.api-management",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "azure.function-app accepts invoke from azure.api-management (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "apim-we has a route to orders-we."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "orders-we has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "apim-we",
+                        "to": "orders-we"
+                      },
+                      "message": "apim-we's route to orders-we also authorizes it."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 9,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "apim-ne",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "apim-ne"
+                  },
+                  "message": "apim-ne has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "apim-ne"
+                  },
+                  "message": "apim-ne does not control access."
+                }
+              ]
+            },
+            {
+              "component": "apim-we",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "apim-we"
+                  },
+                  "message": "apim-we has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "apim-we"
+                  },
+                  "message": "apim-we does not control access."
+                }
+              ]
+            },
+            {
+              "component": "dns-api",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "dns-api"
+                  },
+                  "message": "dns-api has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "dns-api"
+                  },
+                  "message": "dns-api does not control access."
+                }
+              ]
+            },
+            {
+              "component": "fd",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "fd"
+                  },
+                  "message": "fd has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "fd"
+                  },
+                  "message": "fd does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders-ne",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-ne"
+                  },
+                  "message": "orders-ne has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-ne"
+                  },
+                  "message": "orders-ne does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders-we",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders-we"
+                  },
+                  "message": "orders-we has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders-we"
+                  },
+                  "message": "orders-we does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "site",
+              "exposure": "exposed",
+              "actions": [
+                "read"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "site"
+                  },
+                  "message": "site has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "site",
+                    "actions": "read"
+                  },
+                  "message": "site allows public read."
+                }
+              ]
+            },
+            {
+              "component": "tm",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "tm"
+                  },
+                  "message": "tm has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "tm"
+                  },
+                  "message": "tm does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web-we",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "web-we"
+                  },
+                  "message": "web-we has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "web-we",
+                    "actions": "invoke"
+                  },
+                  "message": "web-we allows public invoke."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "apim-ne"
+              ],
+              "params": {
+                "component": "apim-ne"
+              },
+              "message": "apim-ne is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "apim-we"
+              ],
+              "params": {
+                "component": "apim-we"
+              },
+              "message": "apim-we is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "dns-api"
+              ],
+              "params": {
+                "component": "dns-api"
+              },
+              "message": "dns-api is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "fd"
+              ],
+              "params": {
+                "component": "fd"
+              },
+              "message": "fd is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "site"
+              ],
+              "params": {
+                "component": "site"
+              },
+              "message": "site is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "tm"
+              ],
+              "params": {
+                "component": "tm"
+              },
+              "message": "tm is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "web-we"
+              ],
+              "params": {
+                "component": "web-we"
+              },
+              "message": "web-we is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "apim-ne",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "apim-ne"
+                  },
+                  "message": "The provider runs apim-ne across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "northeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "apim-ne",
+                      "region": "northeurope"
+                    },
+                    "message": "apim-ne and any copies of it are in one region (northeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "apim-we",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "apim-we"
+                  },
+                  "message": "The provider runs apim-we across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "apim-we",
+                      "region": "westeurope"
+                    },
+                    "message": "apim-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "dns-api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "dns-api"
+                  },
+                  "message": "The provider runs dns-api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "dns-api"
+                    },
+                    "message": "The provider runs dns-api in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "fd",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "fd"
+                  },
+                  "message": "The provider runs fd across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "fd"
+                    },
+                    "message": "The provider runs fd in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders-ne",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-ne"
+                  },
+                  "message": "The provider runs orders-ne across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "northeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-ne",
+                      "region": "northeurope"
+                    },
+                    "message": "orders-ne and any copies of it are in one region (northeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders-we",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders-we"
+                  },
+                  "message": "The provider runs orders-we across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders-we",
+                      "region": "westeurope"
+                    },
+                    "message": "orders-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "site",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "site"
+                  },
+                  "message": "The provider runs site across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "site",
+                      "region": "not named"
+                    },
+                    "message": "site and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "tm",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "tm"
+                  },
+                  "message": "The provider runs tm across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "tm"
+                    },
+                    "message": "The provider runs tm in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-we",
+              "availability": "undecidable",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "PROPERTY_UNSET",
+                  "params": {
+                    "component": "web-we",
+                    "property": "zoneRedundant"
+                  },
+                  "message": "web-we does not set zoneRedundant."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "westeurope"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-we",
+                      "region": "westeurope"
+                    },
+                    "message": "web-we and any copies of it are in one region (westeurope)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}

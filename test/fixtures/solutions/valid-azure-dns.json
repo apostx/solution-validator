@@ -1,0 +1,188 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "azure"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "dns-api",
+      "type": "azure.dns-record",
+      "roles": ["api"],
+      "properties": {
+        "name": "api",
+        "targets": [
+          {
+            "target": "tm"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tm",
+      "type": "azure.traffic-manager-profile",
+      "roles": ["shop"],
+      "properties": {
+        "priorityRouting": true,
+        "endpoints": [
+          {
+            "target": "apim-we"
+          },
+          {
+            "target": "apim-ne"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apim-we",
+      "type": "azure.api-management",
+      "properties": {
+        "endpoint": "public",
+        "location": "westeurope",
+        "zoneRedundant": true,
+        "apis": [
+          {
+            "path": "/orders",
+            "backend": "orders-we"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apim-ne",
+      "type": "azure.api-management",
+      "properties": {
+        "endpoint": "public",
+        "location": "northeurope",
+        "zoneRedundant": true,
+        "apis": [
+          {
+            "path": "/orders",
+            "backend": "orders-ne"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders-we",
+      "type": "azure.function-app",
+      "properties": {
+        "location": "westeurope",
+        "zoneRedundant": true,
+        "anonymous": false,
+        "roleAssignments": []
+      }
+    },
+    {
+      "id": "orders-ne",
+      "type": "azure.function-app",
+      "properties": {
+        "location": "northeurope",
+        "zoneRedundant": true,
+        "anonymous": false,
+        "roleAssignments": []
+      }
+    },
+    {
+      "id": "fd",
+      "type": "azure.front-door",
+      "roles": ["www"],
+      "properties": {
+        "healthProbes": true,
+        "priorityRouting": true,
+        "origins": [
+          {
+            "path": "/*",
+            "target": "web-we"
+          },
+          {
+            "path": "/*",
+            "target": "site"
+          }
+        ]
+      }
+    },
+    {
+      "id": "web-we",
+      "type": "azure.function-app",
+      "roles": ["web"],
+      "properties": {
+        "location": "westeurope",
+        "anonymous": true,
+        "roleAssignments": []
+      }
+    },
+    {
+      "id": "site",
+      "type": "azure.blob-storage",
+      "properties": {
+        "anonymousRead": true,
+        "zoneRedundant": true
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "users-api",
+      "from": "users",
+      "to": "dns-api",
+      "port": "https"
+    },
+    {
+      "id": "api-tm",
+      "from": "dns-api",
+      "to": "tm",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "tm-we",
+      "from": "tm",
+      "to": "apim-we",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "tm-ne",
+      "from": "tm",
+      "to": "apim-ne",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "we-orders",
+      "from": "apim-we",
+      "to": "orders-we",
+      "action": "invoke"
+    },
+    {
+      "id": "ne-orders",
+      "from": "apim-ne",
+      "to": "orders-ne",
+      "action": "invoke"
+    },
+    {
+      "id": "users-www",
+      "from": "users",
+      "to": "fd",
+      "port": "https"
+    },
+    {
+      "id": "fd-web",
+      "from": "fd",
+      "to": "web-we",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "fd-site",
+      "from": "fd",
+      "to": "site",
+      "action": "read",
+      "port": "https"
+    }
+  ]
+}
