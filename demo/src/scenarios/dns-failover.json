@@ -1,0 +1,662 @@
+{
+  "id": "dns-failover",
+  "title": "DNS failover",
+  "description": "Three Route 53 names. shop.example.com spreads users over load balancers in eu-central-1 and us-east-1, but checks the health of the European one only, so losing us-east-1 still sends users there: set the health check of its second target to true (Properties tab). www.example.com fails over to a static site behind CloudFront when the European application fails, and api.example.com is the API's custom domain.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": -760,
+            "y": 330
+          }
+        }
+      },
+      {
+        "id": "dns-app",
+        "type": "aws.route53-record",
+        "roles": ["shop"],
+        "properties": {
+          "domain": "shop.example.com",
+          "failover": false,
+          "targets": [
+            {
+              "target": "alb-eu",
+              "healthCheck": true
+            },
+            {
+              "target": "alb-us"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": -480,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "dns-www",
+        "type": "aws.route53-record",
+        "roles": ["www"],
+        "properties": {
+          "domain": "www.example.com",
+          "failover": true,
+          "targets": [
+            {
+              "target": "alb-eu",
+              "healthCheck": true
+            },
+            {
+              "target": "site-cdn"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": -480,
+            "y": 380
+          }
+        }
+      },
+      {
+        "id": "dns-api",
+        "type": "aws.route53-record",
+        "roles": ["api"],
+        "properties": {
+          "domain": "api.example.com",
+          "targets": [
+            {
+              "target": "api"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": -480,
+            "y": 560
+          }
+        }
+      },
+      {
+        "id": "site-cdn",
+        "type": "aws.cloudfront",
+        "properties": {
+          "origins": [
+            {
+              "path": "/*",
+              "target": "site"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1000,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "site",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false,
+          "region": "us-east-1"
+        },
+        "meta": {
+          "position": {
+            "x": 1240,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "region": "eu-central-1",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "orders-fn"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1000,
+            "y": 560
+          }
+        }
+      },
+      {
+        "id": "orders-fn",
+        "type": "aws.lambda",
+        "properties": {
+          "region": "eu-central-1",
+          "permissions": []
+        },
+        "meta": {
+          "position": {
+            "x": 1240,
+            "y": 560
+          }
+        }
+      },
+      {
+        "id": "vpc-eu",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16",
+          "region": "eu-central-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "width": 900,
+            "height": 360
+          }
+        }
+      },
+      {
+        "id": "public-eu-a",
+        "type": "aws.subnet",
+        "placement": ["vpc-eu"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24",
+          "availabilityZone": "eu-central-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 50
+          },
+          "size": {
+            "width": 410,
+            "height": 280
+          }
+        }
+      },
+      {
+        "id": "public-eu-b",
+        "type": "aws.subnet",
+        "placement": ["vpc-eu"],
+        "properties": {
+          "cidrBlock": "10.0.2.0/24",
+          "availabilityZone": "eu-central-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 460,
+            "y": 50
+          },
+          "size": {
+            "width": 410,
+            "height": 280
+          }
+        }
+      },
+      {
+        "id": "igw-eu",
+        "type": "aws.internet-gateway",
+        "properties": {
+          "attachedTo": ["vpc-eu"]
+        },
+        "meta": {
+          "position": {
+            "x": -240,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "public-rt-eu",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "igw-eu"
+            }
+          ],
+          "associations": ["public-eu-a", "public-eu-b"]
+        },
+        "meta": {
+          "position": {
+            "x": -60,
+            "y": 840
+          }
+        }
+      },
+      {
+        "id": "alb-eu",
+        "type": "aws.alb",
+        "placement": ["public-eu-a", "public-eu-b"],
+        "roles": ["entry"],
+        "properties": {
+          "scheme": "public",
+          "targets": [
+            {
+              "path": "/*",
+              "target": "app-eu"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 360,
+            "y": 110
+          }
+        }
+      },
+      {
+        "id": "alb-sg-eu",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "internet",
+              "ports": ["https"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "app-sg-eu",
+              "ports": ["http"]
+            }
+          ],
+          "attachedTo": ["alb-eu"]
+        },
+        "meta": {
+          "position": {
+            "x": 110,
+            "y": 840
+          }
+        }
+      },
+      {
+        "id": "app-eu",
+        "type": "aws.autoscaling-group",
+        "placement": ["public-eu-a", "public-eu-b"],
+        "roles": ["web"],
+        "properties": {
+          "endpoint": "private",
+          "permissions": []
+        },
+        "meta": {
+          "position": {
+            "x": 360,
+            "y": 230
+          }
+        }
+      },
+      {
+        "id": "app-sg-eu",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "alb-sg-eu",
+              "ports": ["http"]
+            }
+          ],
+          "attachedTo": ["app-eu"]
+        },
+        "meta": {
+          "position": {
+            "x": 280,
+            "y": 840
+          }
+        }
+      },
+      {
+        "id": "vpc-us",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.1.0.0/16",
+          "region": "us-east-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 420
+          },
+          "size": {
+            "width": 900,
+            "height": 360
+          }
+        }
+      },
+      {
+        "id": "public-us-a",
+        "type": "aws.subnet",
+        "placement": ["vpc-us"],
+        "properties": {
+          "cidrBlock": "10.1.1.0/24",
+          "availabilityZone": "us-east-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 470
+          },
+          "size": {
+            "width": 410,
+            "height": 280
+          }
+        }
+      },
+      {
+        "id": "public-us-b",
+        "type": "aws.subnet",
+        "placement": ["vpc-us"],
+        "properties": {
+          "cidrBlock": "10.1.2.0/24",
+          "availabilityZone": "us-east-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 460,
+            "y": 470
+          },
+          "size": {
+            "width": 410,
+            "height": 280
+          }
+        }
+      },
+      {
+        "id": "igw-us",
+        "type": "aws.internet-gateway",
+        "properties": {
+          "attachedTo": ["vpc-us"]
+        },
+        "meta": {
+          "position": {
+            "x": -240,
+            "y": 460
+          }
+        }
+      },
+      {
+        "id": "public-rt-us",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "igw-us"
+            }
+          ],
+          "associations": ["public-us-a", "public-us-b"]
+        },
+        "meta": {
+          "position": {
+            "x": 450,
+            "y": 840
+          }
+        }
+      },
+      {
+        "id": "alb-us",
+        "type": "aws.alb",
+        "placement": ["public-us-a", "public-us-b"],
+        "roles": ["entry"],
+        "properties": {
+          "scheme": "public",
+          "targets": [
+            {
+              "path": "/*",
+              "target": "app-us"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 360,
+            "y": 530
+          }
+        }
+      },
+      {
+        "id": "alb-sg-us",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "internet",
+              "ports": ["https"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "app-sg-us",
+              "ports": ["http"]
+            }
+          ],
+          "attachedTo": ["alb-us"]
+        },
+        "meta": {
+          "position": {
+            "x": 620,
+            "y": 840
+          }
+        }
+      },
+      {
+        "id": "app-us",
+        "type": "aws.autoscaling-group",
+        "placement": ["public-us-a", "public-us-b"],
+        "roles": ["web"],
+        "properties": {
+          "endpoint": "private",
+          "permissions": []
+        },
+        "meta": {
+          "position": {
+            "x": 360,
+            "y": 650
+          }
+        }
+      },
+      {
+        "id": "app-sg-us",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "alb-sg-us",
+              "ports": ["http"]
+            }
+          ],
+          "attachedTo": ["app-us"]
+        },
+        "meta": {
+          "position": {
+            "x": 790,
+            "y": 840
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-app",
+        "from": "users",
+        "to": "dns-app",
+        "port": "https"
+      },
+      {
+        "id": "shop-eu",
+        "from": "dns-app",
+        "to": "alb-eu",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "shop-us",
+        "from": "dns-app",
+        "to": "alb-us",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "users-www",
+        "from": "users",
+        "to": "dns-www",
+        "port": "https"
+      },
+      {
+        "id": "www-eu",
+        "from": "dns-www",
+        "to": "alb-eu",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "www-site",
+        "from": "dns-www",
+        "to": "site-cdn",
+        "action": "read",
+        "port": "https"
+      },
+      {
+        "id": "cdn-site",
+        "from": "site-cdn",
+        "to": "site",
+        "action": "read"
+      },
+      {
+        "id": "users-api",
+        "from": "users",
+        "to": "dns-api",
+        "port": "https"
+      },
+      {
+        "id": "api-dns",
+        "from": "dns-api",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "api-orders",
+        "from": "api",
+        "to": "orders-fn",
+        "action": "invoke"
+      },
+      {
+        "id": "alb-app-eu",
+        "from": "alb-eu",
+        "to": "app-eu",
+        "action": "invoke",
+        "port": "http"
+      },
+      {
+        "id": "alb-app-us",
+        "from": "alb-us",
+        "to": "app-us",
+        "action": "invoke",
+        "port": "http"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "dns-failover",
+    "title": "Route users to a healthy target",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "roles": [
+      {
+        "id": "shop",
+        "label": "Shop domain"
+      },
+      {
+        "id": "www",
+        "label": "Website domain"
+      },
+      {
+        "id": "api",
+        "label": "API domain"
+      },
+      {
+        "id": "web",
+        "label": "Web tier"
+      },
+      {
+        "id": "entry",
+        "label": "Load balancer"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Users reach the web tier through a DNS name.",
+        "from": {
+          "category": "external"
+        },
+        "to": {
+          "role": "web"
+        },
+        "via": [
+          {
+            "type": "aws.route53-record"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "failover",
+        "description": "The shop domain sends users to the other region when one fails.",
+        "select": {
+          "role": "shop"
+        },
+        "level": "region"
+      },
+      {
+        "id": "r3",
+        "type": "failover",
+        "description": "The website falls back to the static site when the application is down.",
+        "select": {
+          "role": "www"
+        }
+      },
+      {
+        "id": "r4",
+        "type": "reachable",
+        "description": "The API has a custom domain.",
+        "from": {
+          "category": "external"
+        },
+        "to": {
+          "type": "aws.lambda"
+        },
+        "via": [
+          {
+            "role": "api"
+          }
+        ]
+      }
+    ]
+  }
+}
