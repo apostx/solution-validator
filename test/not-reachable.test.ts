@@ -42,7 +42,7 @@ function solution(target: Record<string, unknown>, ports?: string[]) {
 const db = { id: "db", type: "aws.rds", properties: { endpoint: "public", engine: "postgresql" } };
 const web = { id: "web", type: "aws.ec2", properties: { endpoint: "public" } };
 
-function notReachable(input: unknown, to: string) {
+function notReachable(input: unknown, to: string, port?: string) {
   const parsed = parseSolution(input, officialRegistry);
   if (!parsed.ok) throw new Error(JSON.stringify(parsed.findings));
   const task = parseTask(
@@ -57,6 +57,7 @@ function notReachable(input: unknown, to: string) {
           type: "not-reachable",
           from: { id: "users" },
           to: { type: to },
+          ...(port ? { port } : {}),
         },
       ],
     },
@@ -75,7 +76,7 @@ describe("not-reachable on each port (#64)", () => {
       verdict: "fail",
       messages: ["db is directly accessible from users (port postgresql)."],
     });
-    expect(notReachable(solution(db), "aws.rds").messages).toEqual([
+    expect(notReachable(solution(db, ["postgresql", "mysql"]), "aws.rds").messages).toEqual([
       "db is directly accessible from users (ports postgresql, mysql).",
     ]);
   });
@@ -89,5 +90,10 @@ describe("not-reachable on each port (#64)", () => {
 
   it("passes when the filter opens no port to the source", () => {
     expect(notReachable(solution(db, ["https"]), "aws.rds").verdict).toBe("pass");
+  });
+
+  it("checks only the port a task names", () => {
+    expect(notReachable(solution(web, ["https"]), "aws.ec2", "ssh").verdict).toBe("pass");
+    expect(notReachable(solution(web, ["https"]), "aws.ec2", "https").verdict).toBe("fail");
   });
 });
