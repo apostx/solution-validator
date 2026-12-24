@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/apostx/solution-validator/compare/v0.13.0...v0.14.0) (2026-12-24)
+
+
+### Features
+
+* fixes and additions for the first consumer (iteration 14) ([#46](https://github.com/apostx/solution-validator/issues/46)) ([fae84f7](https://github.com/apostx/solution-validator/commit/fae84f77a214c80128d487c87c52012596db1500))
+
 ## [0.13.0](https://github.com/apostx/solution-validator/compare/v0.12.0...v0.13.0) (2026-11-12)
 
 
