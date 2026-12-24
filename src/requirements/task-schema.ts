@@ -138,6 +138,27 @@ export const RedundantRequirement = Type.Object(
 export type RedundantRequirement = Type.Static<typeof RedundantRequirement>;
 
 /**
+ * Traffic through every matching forwarder still reaches a target when one of its targets, one
+ * failure domain or one region fails: the forwarder survives that loss itself, a target outside
+ * it is left, and the forwarder stops sending traffic to the targets that failed, by checking
+ * their health. The routes are taken as alternatives for the same traffic, as a DNS record's
+ * targets are. Levels `zone` and `region` need the availability analysis.
+ */
+export const FailoverRequirement = Type.Object(
+  {
+    ...requirementBase,
+    type: Type.Literal("failover"),
+    select: Selector,
+    /** `target` (default): any one target fails. `zone` or `region`: a whole one fails. */
+    level: Type.Optional(
+      Type.Union([Type.Literal("target"), Type.Literal("zone"), Type.Literal("region")]),
+    ),
+  },
+  closed,
+);
+export type FailoverRequirement = Type.Static<typeof FailoverRequirement>;
+
+/**
  * Every matching component encrypts its data at rest, as its type's `encryption` trait says.
  * With `customerManagedKey`, it must also use a customer-managed key.
  */
@@ -159,6 +180,7 @@ export const Requirement = Type.Union([
   AuthenticatedRequirement,
   UsesRequirement,
   RedundantRequirement,
+  FailoverRequirement,
   EncryptedRequirement,
 ]);
 export type Requirement = Type.Static<typeof Requirement>;

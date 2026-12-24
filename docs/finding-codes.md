@@ -167,6 +167,12 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `REGION_REDUNDANT` | {component} survives the loss of a region ({availability}). | The component is a global service, or it runs or keeps copies in two or more regions. |
 | `NOT_REGION_REDUNDANT` | {component} and any copies of it are in one region. | The loss of that region stops the component. |
 | `REGION_REDUNDANCY_UNKNOWN` | Whether {component} survives the loss of a region is not known. | The regions of the component or its copies are not known. |
+| `FAILOVER_SERVED` | If {failure} fails, {forwarder} sends traffic to {targets}. | A target the failure does not affect is left, and the failed ones are skipped. |
+| `FAILOVER_UNCHECKED` | If {failure} fails, {forwarder} still sends traffic to {target}, whose health it does not check. | The forwarder keeps sending traffic to a failed target, because the route has no health check. |
+| `FAILOVER_NO_TARGET` | If {failure} fails, {forwarder} has no target left. | Every target of the forwarder fails with it. |
+| `FAILOVER_UNKNOWN` | Whether {forwarder} still has a healthy target if {failure} fails is not known. | Where some targets run is not known. |
+| `FAILOVER_NO_ROUTES` | {forwarder} sends traffic to no target. | The forwarder has no routes. |
+| `NOT_A_FORWARDER` | {component} does not forward traffic to targets. | The component's type has no forwarder trait. |
 | `REDUNDANT_TOGETHER` | Together, {components} run in {domains}. | The matching components together span two or more failure domains. |
 | `NOT_REDUNDANT_TOGETHER` | Together, {components} run in {domains} only. | The matching components together are in fewer than two failure domains. |
 | `REDUNDANCY_TOGETHER_UNKNOWN` | Whether {components} together span two failure domains is not known ({domains}). | Some failure domains of the matching components are not known. |

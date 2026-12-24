@@ -9,7 +9,7 @@ import {
 } from "../analysis/checks/access-checks";
 import type { ResolvedIntent } from "../analysis/checks/intent-context";
 import { samePort } from "../analysis/checks/ports";
-import { ParameterResolver } from "../analysis/parameters";
+import { invalidValue, ParameterResolver, stringFieldItems } from "../analysis/parameters";
 import {
   combineVerdicts,
   createEvidence,
@@ -26,6 +26,7 @@ import { compareStrings, sortedUnique } from "../util/compare";
 import type {
   AuthenticatedRequirement,
   EncryptedRequirement,
+  FailoverRequirement,
   NotReachableRequirement,
   ReachableRequirement,
   RedundantRequirement,
@@ -196,6 +197,8 @@ function checkRequirement(context: RequirementContext, requirement: Requirement)
       return checkUses(context, requirement);
     case "redundant":
       return checkRedundant(context, requirement);
+    case "failover":
+      return checkFailover(context, requirement);
     case "encrypted":
       return checkEncrypted(context, requirement);
   }
@@ -790,6 +793,75 @@ function checkEncrypted(context: RequirementContext, requirement: EncryptedRequi
   return { verdict: combineVerdicts(verdicts), evidence };
 }
 
+interface AvailabilityView {
+  component: string;
+  /** It survives the loss of one failure domain (or region) on its own. */
+  alone: boolean;
+  availability: string;
+  domains: string[];
+  /** Some of its failure domains (or regions) are not known. */
+  unknown: boolean;
+}
+
+/** A component's availability at the zone or region level. */
+function availabilityView(
+  context: RequirementContext,
+  component: string,
+  region: boolean,
+): AvailabilityView {
+  const fact = context.availability?.get(component);
+  if (region) {
+    const regional = fact?.regional;
+    return {
+      component,
+      alone: regional?.availability === "global" || regional?.availability === "redundant",
+      availability: regional?.availability ?? "undecidable",
+      domains: regional?.regions ?? [],
+      unknown:
+        !regional ||
+        regional.availability === "undecidable" ||
+        (regional.availability === "single" && regional.regions.length === 0),
+    };
+  }
+  return {
+    component,
+    alone: fact?.availability === "managed" || fact?.availability === "redundant",
+    availability: fact?.availability ?? "undecidable",
+    domains: fact?.domains ?? [],
+    unknown:
+      !fact ||
+      fact.availability === "undecidable" ||
+      (fact.availability === "single" && fact.domains.length === 0),
+  };
+}
+
+/** Whether a component survives on its own, as evidence and a verdict. */
+function survivesAlone(
+  view: AvailabilityView,
+  region: boolean,
+): { verdict: Verdict; evidence: Evidence } {
+  const ids = { component: view.component };
+  if (view.alone) {
+    return {
+      verdict: "pass",
+      evidence: createEvidence(region ? "REGION_REDUNDANT" : "REDUNDANT", {
+        ...ids,
+        availability: view.availability,
+      }),
+    };
+  }
+  if (view.availability === "single" && !view.unknown) {
+    return {
+      verdict: "fail",
+      evidence: createEvidence(region ? "NOT_REGION_REDUNDANT" : "NOT_REDUNDANT", ids),
+    };
+  }
+  return {
+    verdict: "undecidable",
+    evidence: createEvidence(region ? "REGION_REDUNDANCY_UNKNOWN" : "REDUNDANCY_UNKNOWN", ids),
+  };
+}
+
 function checkRedundant(context: RequirementContext, requirement: RedundantRequirement): Outcome {
   const matches = selectComponents(context.model, requirement.select);
   if (matches.length === 0) {
@@ -807,34 +879,7 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
     };
   }
   const region = requirement.level === "region";
-  // One component's view at the requested level: survives alone, its domains, and whether some
-  // of them are not known.
-  const views = matches.map((component) => {
-    const fact = context.availability?.get(component.id);
-    if (region) {
-      const regional = fact?.regional;
-      return {
-        component: component.id,
-        alone: regional?.availability === "global" || regional?.availability === "redundant",
-        availability: regional?.availability ?? "undecidable",
-        domains: regional?.regions ?? [],
-        unknown:
-          !regional ||
-          regional.availability === "undecidable" ||
-          (regional.availability === "single" && regional.regions.length === 0),
-      };
-    }
-    return {
-      component: component.id,
-      alone: fact?.availability === "managed" || fact?.availability === "redundant",
-      availability: fact?.availability ?? "undecidable",
-      domains: fact?.domains ?? [],
-      unknown:
-        !fact ||
-        fact.availability === "undecidable" ||
-        (fact.availability === "single" && fact.domains.length === 0),
-    };
-  });
+  const views = matches.map((component) => availabilityView(context, component.id, region));
 
   if (requirement.together === true) {
     const survivor = views.find((view) => view.alone);
@@ -865,32 +910,212 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
     };
   }
 
-  const evidence: Evidence[] = [];
-  const verdicts: Verdict[] = [];
-  for (const view of views) {
-    if (view.alone) {
-      verdicts.push("pass");
-      evidence.push(
-        createEvidence(region ? "REGION_REDUNDANT" : "REDUNDANT", {
-          component: view.component,
-          availability: view.availability,
-        }),
-      );
-    } else if (view.availability === "single") {
-      verdicts.push("fail");
-      evidence.push(
-        createEvidence(region ? "NOT_REGION_REDUNDANT" : "NOT_REDUNDANT", {
-          component: view.component,
-        }),
-      );
-    } else {
-      verdicts.push("undecidable");
-      evidence.push(
-        createEvidence(region ? "REGION_REDUNDANCY_UNKNOWN" : "REDUNDANCY_UNKNOWN", {
-          component: view.component,
-        }),
-      );
+  const results = views.map((view) => survivesAlone(view, region));
+  return {
+    verdict: combineVerdicts(results.map((result) => result.verdict)),
+    evidence: results.map((result) => result.evidence),
+  };
+}
+
+/** A route of a forwarder, in order. */
+interface FailoverRoute {
+  target: string;
+  /** The forwarder checks the target's health. */
+  checked: boolean;
+  /** Whether the failure takes the target down; undefined when that is not known. */
+  fails: boolean | undefined;
+}
+
+/**
+ * Where the traffic of a forwarder goes when some of its targets fail. Ordered forwarders send it
+ * to the first healthy target; the others to every healthy one. A failed target still gets traffic
+ * if its health is not checked.
+ */
+function failoverTo(
+  routes: readonly FailoverRoute[],
+  ordered: boolean,
+): { verdict: Verdict; targets: string[]; unchecked?: string } {
+  const left = routes.filter((route) => route.fails === false).map((route) => route.target);
+  const unknown = routes.filter((route) => route.fails === undefined);
+  if (left.length === 0)
+    return { verdict: unknown.length > 0 ? "undecidable" : "fail", targets: [] };
+  if (ordered) {
+    let maybe = false;
+    for (const route of routes) {
+      if (route.fails === false) return { verdict: "pass", targets: [route.target] };
+      if (route.fails === true) {
+        if (route.checked) continue;
+        return maybe
+          ? { verdict: "undecidable", targets: [] }
+          : { verdict: "fail", targets: [], unchecked: route.target };
+      }
+      // Not known: if it is not checked, traffic may go to it whether it failed or not.
+      if (!route.checked) return { verdict: "undecidable", targets: [] };
+      maybe = true;
     }
   }
+  const unchecked = routes.find((route) => route.fails === true && !route.checked);
+  if (unchecked) return { verdict: "fail", targets: [], unchecked: unchecked.target };
+  if (unknown.some((route) => !route.checked)) return { verdict: "undecidable", targets: [] };
+  return { verdict: "pass", targets: sortedUnique(left) };
+}
+
+function checkFailover(context: RequirementContext, requirement: FailoverRequirement): Outcome {
+  const matches = selectComponents(context.model, requirement.select);
+  if (matches.length === 0) {
+    return {
+      verdict: "fail",
+      evidence: [
+        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
+      ],
+    };
+  }
+  const level = requirement.level ?? "target";
+  if (level !== "target" && !context.availability) {
+    return {
+      verdict: "undecidable",
+      evidence: [createEvidence("ANALYSIS_MISSING", { analysis: "availability" })],
+    };
+  }
+  const verdicts: Verdict[] = [];
+  const evidence: Evidence[] = [];
+  for (const component of matches) {
+    const result = failoverOf(context, component, level);
+    verdicts.push(result.verdict);
+    evidence.push(...result.evidence);
+  }
   return { verdict: combineVerdicts(verdicts), evidence };
+}
+
+function failoverOf(
+  context: RequirementContext,
+  component: Component,
+  level: "target" | "zone" | "region",
+): Outcome {
+  const forwarder = component.id;
+  const type = context.model.getType(component);
+  const params = type?.traits.forwarder;
+  if (!type || !params) {
+    return {
+      verdict: "fail",
+      evidence: [createEvidence("NOT_A_FORWARDER", { component: forwarder })],
+    };
+  }
+  const region = level === "region";
+  const verdicts: Verdict[] = [];
+  const evidence: Evidence[] = [];
+  const add = (verdict: Verdict, item: Evidence) => {
+    verdicts.push(verdict);
+    evidence.push(item);
+  };
+  const done = (): Outcome => ({ verdict: combineVerdicts(verdicts), evidence });
+
+  // The forwarder itself must survive the loss.
+  if (level !== "target") {
+    const own = survivesAlone(availabilityView(context, forwarder, region), region);
+    add(own.verdict, own.evidence);
+  }
+
+  const { resolver } = context.access;
+  const routes = resolver.resolve(component, type, params.routes);
+  if (!routes.known) {
+    verdicts.push("undecidable");
+    evidence.push(...routes.evidence);
+    return done();
+  }
+  evidence.push(...routes.evidence);
+  const items = stringFieldItems(routes.value, params.targetField ?? "target");
+  if (!items) {
+    verdicts.push("undecidable");
+    evidence.push(...invalidValue(component, params.routes).evidence);
+    return done();
+  }
+  if (items.length === 0) {
+    add("fail", createEvidence("FAILOVER_NO_ROUTES", { forwarder }));
+    return done();
+  }
+  const field = params.healthCheckField;
+  const targets = items.map(({ item, field: target }) => ({
+    target,
+    checked: field !== undefined && item[field] === true,
+  }));
+
+  let ordered = false;
+  if (targets.length >= 2 && params.ordered !== undefined) {
+    const value = resolver.resolve(component, type, params.ordered);
+    evidence.push(...value.evidence);
+    if (!value.known) {
+      verdicts.push("undecidable");
+      return done();
+    }
+    ordered = value.value === true;
+  }
+
+  // The failures to consider, and whether each one takes a target down.
+  let failures: string[];
+  let fails: (target: string, failure: string) => boolean | undefined;
+  const unknown: string[] = [];
+  const alone = new Set<string>();
+  if (level === "target") {
+    failures = sortedUnique(targets.map((route) => route.target));
+    fails = (target, failure) => target === failure;
+  } else {
+    const views = new Map<string, AvailabilityView>();
+    for (const { target } of targets) {
+      if (views.has(target)) continue;
+      const view = availabilityView(context, target, region);
+      views.set(target, view);
+      if (view.alone) {
+        alone.add(target);
+        evidence.push(survivesAlone(view, region).evidence);
+      } else if (view.unknown || view.availability !== "single") {
+        unknown.push(target);
+        evidence.push(survivesAlone(view, region).evidence);
+      }
+    }
+    failures = sortedUnique(
+      [...views.values()]
+        .filter((view) => !view.alone && !unknown.includes(view.component))
+        .flatMap((view) => view.domains),
+    );
+    fails = (target, failure) => {
+      const view = views.get(target);
+      if (!view || view.alone) return false;
+      if (unknown.includes(target)) return undefined;
+      return view.domains.includes(failure);
+    };
+  }
+
+  for (const failure of failures) {
+    const result = failoverTo(
+      targets.map((route) => ({ ...route, fails: fails(route.target, failure) })),
+      ordered,
+    );
+    const ids = { forwarder, failure };
+    if (result.verdict === "pass") {
+      add(
+        "pass",
+        createEvidence("FAILOVER_SERVED", { ...ids, targets: result.targets.join(", ") }),
+      );
+    } else if (result.unchecked !== undefined) {
+      add("fail", createEvidence("FAILOVER_UNCHECKED", { ...ids, target: result.unchecked }));
+    } else if (result.verdict === "fail") {
+      add("fail", createEvidence("FAILOVER_NO_TARGET", ids));
+    } else {
+      add("undecidable", createEvidence("FAILOVER_UNKNOWN", ids));
+    }
+  }
+  // A target whose failure domains are not known may fail where no other target does, or with
+  // targets whose domains are known: traffic must get past it either way.
+  for (const target of unknown) {
+    const result = failoverTo(
+      targets.map((route) => ({
+        ...route,
+        fails: route.target === target ? true : alone.has(route.target) ? false : undefined,
+      })),
+      ordered,
+    );
+    if (result.verdict !== "pass") verdicts.push("undecidable");
+  }
+  return done();
 }
