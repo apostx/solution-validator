@@ -399,6 +399,13 @@ These details implement the decisions above. They are not product decisions; ope
 - **Forbidding components** (Q30, #30): `uses` gets `max`; `min` defaults to 0 when `max` is given, so `max: 0` means "none". The evidence lists the matching components.
 - **Paths through components** (Q31, #31): `reachable` gets `via`, an ordered list of selectors that intermediate components of the chain must match. The search tracks how many of them a chain has passed. A requirement whose only working chain bypasses them fails with `PATH_BYPASSES_VIA` and returns that chain, so consumers can show the shortcut. "Only through" is `via` together with `not-reachable` for the direct path.
 
+### Implementation notes (Iteration 17)
+
+- **New AWS types on the existing traits** (#33, #37): `aws` 0.9.0 adds ElastiCache (Redis, Valkey, Memcached; Multi-AZ setting), DAX (a read-through cache in front of DynamoDB: clients need a grant on the cluster, the cluster's role on the tables), ECS services (Fargate or EC2), EKS clusters and EFS file systems (regional or One Zone), with Terraform mappings.
+- **Caches are data stores:** ElastiCache and DAX have the `data-store` category, so requirements about data stores include them; tasks that mean the cache select it by type or role.
+- **Shared ports:** `core` 0.2.1 adds `redis`, `memcached` and `nfs`. As a consequence, exposure facts of components without endpoint ports now also list these ports when the filters allow them.
+- **Not yet:** Kinesis needs the same modeling as message queues, so it waits for Q32. The Kubernetes control plane endpoint, ECS task definitions and EFS access points are not modeled.
+
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -442,3 +449,4 @@ These details implement the decisions above. They are not product decisions; ope
 | Q29 | API Gateway AWS service integrations: DynamoDB and S3 accept `read` and `write` from API Gateway; the route stands for the execution role. | Decided | Iteration 15 notes above |
 | Q30 | Forbidding components: `uses` with `max` (and `min` defaulting to 0 then). | Decided | [formats.md](formats.md#task) |
 | Q31 | Paths through components: `reachable` with `via`, an ordered list of selectors for intermediate components; a bypassing chain fails with its own evidence. | Decided | [formats.md](formats.md#task) |
+| Q32 | Messaging (#32) and streams: consumers open the connection to a queue, but data flows from the queue to them. Proposal: core actions `send` and `receive`, and an action option `flow: "reverse"` that makes `reachable` chains traverse such an intent from its target to its source; queues and streams are access-controlled endpoints, topics and event buses forwarders whose subscriptions or rules route messages. | Proposed | Iteration 17 notes |
