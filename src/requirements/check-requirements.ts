@@ -32,11 +32,25 @@ import type {
   UsesRequirement,
 } from "./task-schema";
 
+/** One intent of the chain a `reachable` verdict is based on. */
+export interface ChainStep {
+  intent: string;
+  from: string;
+  to: string;
+  /** The intent's access verdict: `pass`, or `undecidable` in an undecidable chain. */
+  verdict: Verdict;
+}
+
 export interface RequirementResult {
   requirement: string;
   type: Requirement["type"];
   verdict: Verdict;
   evidence: Evidence[];
+  /**
+   * For `reachable` requirements with a chain of intents (`pass` or `undecidable`): the chain
+   * in order, so consumers can show it with their own labels or link it to a diagram.
+   */
+  chain?: ChainStep[];
   /** The requirement's `meta`, unchanged, so consumers can weight requirements. */
   meta: Meta;
 }
@@ -114,7 +128,7 @@ export function checkRequirements(
   };
 
   const requirements = task.requirements.map((requirement): RequirementResult => {
-    const { verdict, evidence } = checkRequirement(context, requirement);
+    const { verdict, evidence, chain } = checkRequirement(context, requirement);
     if (verdict === "fail") {
       findings.push(
         createFinding("REQUIREMENT_FAILED", [requirement.id], { requirement: requirement.id }),
@@ -131,6 +145,7 @@ export function checkRequirements(
       type: requirement.type,
       verdict,
       evidence,
+      ...(chain ? { chain } : {}),
       meta: requirement.meta ?? {},
     };
   });
@@ -159,6 +174,7 @@ interface RequirementContext {
 interface Outcome {
   verdict: Verdict;
   evidence: Evidence[];
+  chain?: ChainStep[];
 }
 
 function checkRequirement(context: RequirementContext, requirement: Requirement): Outcome {
@@ -264,11 +280,19 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     return undefined;
   };
 
+  const steps = (found: readonly Intent[]): ChainStep[] =>
+    found.map((intent) => ({
+      intent: intent.id,
+      from: intent.from,
+      to: intent.to,
+      verdict: intentVerdicts.get(intent.id) ?? "undecidable",
+    }));
   const passing = search(["pass"]);
   if (passing) {
     return {
       verdict: "pass",
       evidence: [createEvidence("PATH_FOUND", { path: describeChain(passing) })],
+      chain: steps(passing),
     };
   }
   const possible = search(["pass", "undecidable"]);
@@ -284,6 +308,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
           intents: undecidable.map((intent) => intent.id).join(", "),
         }),
       ],
+      chain: steps(possible),
     };
   }
   return {

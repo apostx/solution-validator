@@ -20,6 +20,26 @@
           "message": "Reachable: users → api (i1) → orders-fn (i2) → orders-table (i3)."
         }
       ],
+      "chain": [
+        {
+          "intent": "i1",
+          "from": "users",
+          "to": "api",
+          "verdict": "pass"
+        },
+        {
+          "intent": "i2",
+          "from": "api",
+          "to": "orders-fn",
+          "verdict": "pass"
+        },
+        {
+          "intent": "i3",
+          "from": "orders-fn",
+          "to": "orders-table",
+          "verdict": "pass"
+        }
+      ],
       "meta": {
         "points": 3
       }

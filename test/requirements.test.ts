@@ -78,6 +78,13 @@ describe("requirements on the orders task", () => {
     const result = check(unknown);
     expect(verdicts(result).r1).toBe("undecidable");
     expect(result.requirements[0]?.evidence[0]?.code).toBe("PATH_UNDECIDABLE");
+    // Issue #45: the chain comes as data too, with each intent's verdict.
+    expect(result.requirements[0]?.chain?.map((step) => [step.intent, step.verdict])).toEqual([
+      ["i1", "pass"],
+      ["i2", "pass"],
+      ["i3", "undecidable"],
+    ]);
+    expect(check(broken).requirements[0]).not.toHaveProperty("chain");
   });
 
   it("fails r3 without a Lambda function and reports a missing provided component", () => {
