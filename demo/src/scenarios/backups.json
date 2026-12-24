@@ -1,0 +1,428 @@
+{
+  "id": "backups",
+  "title": "Backups and point-in-time recovery",
+  "description": "A worker writes to a database, tables, buckets and a file system. The database keeps its own backups 35 days and an AWS Backup plan copies it, the buckets and the logs to eu-west-1; the orders table has point-in-time recovery and the file system automatic backups. The sessions table keeps no backups: set its point-in-time recovery to true (Properties tab) and watch the Task tab.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16",
+          "region": "eu-central-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "width": 900,
+            "height": 500
+          }
+        }
+      },
+      {
+        "id": "private-a",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24",
+          "availabilityZone": "eu-central-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 50
+          },
+          "size": {
+            "width": 410,
+            "height": 420
+          }
+        }
+      },
+      {
+        "id": "private-b",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.2.0/24",
+          "availabilityZone": "eu-central-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 470,
+            "y": 50
+          },
+          "size": {
+            "width": 410,
+            "height": 420
+          }
+        }
+      },
+      {
+        "id": "private-rt",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "orders",
+              "gateway": "ddb-endpoint"
+            },
+            {
+              "destination": "sessions",
+              "gateway": "ddb-endpoint"
+            },
+            {
+              "destination": "uploads",
+              "gateway": "s3-endpoint"
+            },
+            {
+              "destination": "logs",
+              "gateway": "s3-endpoint"
+            }
+          ],
+          "associations": ["private-a", "private-b"]
+        },
+        "meta": {
+          "position": {
+            "x": 60,
+            "y": 560
+          }
+        }
+      },
+      {
+        "id": "ddb-endpoint",
+        "type": "aws.gateway-endpoint",
+        "properties": {
+          "vpc": ["vpc"],
+          "services": ["orders", "sessions"]
+        },
+        "meta": {
+          "position": {
+            "x": 780,
+            "y": 100
+          }
+        }
+      },
+      {
+        "id": "s3-endpoint",
+        "type": "aws.gateway-endpoint",
+        "properties": {
+          "vpc": ["vpc"],
+          "services": ["uploads", "logs"]
+        },
+        "meta": {
+          "position": {
+            "x": 780,
+            "y": 340
+          }
+        }
+      },
+      {
+        "id": "worker",
+        "type": "aws.lambda",
+        "placement": ["private-a", "private-b"],
+        "properties": {
+          "region": "eu-central-1",
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "read-write"
+            },
+            {
+              "resource": "sessions",
+              "access": "read-write"
+            },
+            {
+              "resource": "uploads",
+              "access": "read-write"
+            },
+            {
+              "resource": "logs",
+              "access": "read-write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 330,
+            "y": 90
+          }
+        }
+      },
+      {
+        "id": "worker-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "outbound",
+              "peer": "db-sg",
+              "ports": ["postgresql"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "shared-sg",
+              "ports": ["nfs"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "any",
+              "ports": ["https"]
+            }
+          ],
+          "attachedTo": ["worker"]
+        },
+        "meta": {
+          "position": {
+            "x": 250,
+            "y": 560
+          }
+        }
+      },
+      {
+        "id": "db",
+        "type": "aws.rds",
+        "placement": ["private-a", "private-b"],
+        "roles": ["database"],
+        "properties": {
+          "endpoint": "private",
+          "engine": "postgresql",
+          "multiAz": true,
+          "storageEncrypted": true,
+          "backupRetentionDays": 35
+        },
+        "meta": {
+          "position": {
+            "x": 330,
+            "y": 230
+          }
+        }
+      },
+      {
+        "id": "db-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "worker-sg",
+              "ports": ["postgresql"]
+            }
+          ],
+          "attachedTo": ["db"]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 560
+          }
+        }
+      },
+      {
+        "id": "shared",
+        "type": "aws.efs",
+        "placement": ["private-a", "private-b"],
+        "properties": {
+          "regional": true,
+          "encrypted": true,
+          "automaticBackups": true
+        },
+        "meta": {
+          "position": {
+            "x": 330,
+            "y": 360
+          }
+        }
+      },
+      {
+        "id": "shared-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "worker-sg",
+              "ports": ["nfs"]
+            }
+          ],
+          "attachedTo": ["shared"]
+        },
+        "meta": {
+          "position": {
+            "x": 630,
+            "y": 560
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "properties": {
+          "region": "eu-central-1",
+          "pointInTimeRecovery": true,
+          "recoveryPeriodDays": 35
+        },
+        "meta": {
+          "position": {
+            "x": 1020,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "sessions",
+        "type": "aws.dynamodb",
+        "properties": {
+          "region": "eu-central-1",
+          "pointInTimeRecovery": false,
+          "recoveryPeriodDays": 35
+        },
+        "meta": {
+          "position": {
+            "x": 1020,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "uploads",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false,
+          "region": "eu-central-1"
+        },
+        "meta": {
+          "position": {
+            "x": 1020,
+            "y": 280
+          }
+        }
+      },
+      {
+        "id": "logs",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false,
+          "region": "eu-central-1"
+        },
+        "meta": {
+          "position": {
+            "x": 1020,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "nightly",
+        "type": "aws.backup-plan",
+        "properties": {
+          "resources": ["db", "uploads", "logs"],
+          "retentionDays": 90,
+          "continuous": false,
+          "copyToRegions": ["eu-west-1"]
+        },
+        "meta": {
+          "position": {
+            "x": 1300,
+            "y": 220
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "worker-db",
+        "from": "worker",
+        "to": "db",
+        "action": "write",
+        "port": "postgresql"
+      },
+      {
+        "id": "worker-shared",
+        "from": "worker",
+        "to": "shared",
+        "action": "write",
+        "port": "nfs"
+      },
+      {
+        "id": "worker-orders",
+        "from": "worker",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "worker-sessions",
+        "from": "worker",
+        "to": "sessions",
+        "action": "write"
+      },
+      {
+        "id": "worker-uploads",
+        "from": "worker",
+        "to": "uploads",
+        "action": "write"
+      },
+      {
+        "id": "worker-logs",
+        "from": "worker",
+        "to": "logs",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "backups",
+    "title": "Restore any data",
+    "packs": ["core", "aws"],
+    "roles": [
+      {
+        "id": "database",
+        "label": "Database"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "recoverable",
+        "description": "Every data store can be restored from backups.",
+        "select": {
+          "category": "data-store"
+        }
+      },
+      {
+        "id": "r2",
+        "type": "recoverable",
+        "description": "The database can be restored to any point in time within the last 30 days.",
+        "select": {
+          "role": "database"
+        },
+        "pointInTime": true,
+        "retentionDays": 30
+      },
+      {
+        "id": "r3",
+        "type": "recoverable",
+        "description": "The database's backups survive the loss of its region.",
+        "select": {
+          "role": "database"
+        },
+        "otherRegion": true
+      },
+      {
+        "id": "r4",
+        "type": "recoverable",
+        "description": "Every DynamoDB table has point-in-time recovery.",
+        "select": {
+          "type": "aws.dynamodb"
+        },
+        "pointInTime": true
+      }
+    ]
+  }
+}
