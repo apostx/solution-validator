@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/apostx/solution-validator/compare/v0.22.0...v0.23.0) (2026-12-24)
+
+
+### Features
+
+* back up data with point-in-time recovery (iteration 23) ([#67](https://github.com/apostx/solution-validator/issues/67)) ([b84ea3b](https://github.com/apostx/solution-validator/commit/b84ea3b8985a94a2272473167559813e41cbcaf0))
+
 ## [0.22.0](https://github.com/apostx/solution-validator/compare/v0.21.0...v0.22.0) (2026-12-24)
 
 
