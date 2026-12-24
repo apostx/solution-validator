@@ -472,7 +472,22 @@ These details implement the decisions above. They are not product decisions; ope
 - **Access:** these types are not placed in a network, and their targets must be public. Front Door does not authorize its routes: a function app behind it must allow anonymous calls, and a blob container must allow anonymous reads, because Private Link origins are not modeled. Function apps and blob containers accept Front Door, appended after their existing `accepts` rules.
 - **Terraform:** the profile, Front Door profile and endpoint, and the CNAME record are exported; endpoints, origin groups, origins, routes, DNS and monitor settings are notes. Without priority routing, Traffic Manager gets the Weighted method, which with equal weights spreads traffic as the model says. Two variables name the Front Door tier and the DNS zone.
 - **Not modeled:** geographic, subnet and performance routing decisions, nested profiles, Traffic Manager's always-serve endpoints, Front Door's caching rules and WAF policies, and TTLs.
+- **Load balancers** (released as 0.25.1, approved by the owner): the Application Load Balancer (`aws` 0.16.1) and Application Gateway (`azure` 0.5.1) set `healthChecks`. Target groups and backend pools always have health checks, so they stop sending requests to failed targets, and `failover` no longer reports them as unchecked. The on-premises load balancer is unchanged: appliance health monitors are configured, not implied.
 
+### Proposal for Iteration 26 (Q40, Proposed)
+
+The rest of #36: settings that no analysis evaluates but a task may require, such as encryption in transit, object versioning, access logging and deletion protection. A requirement that matches property values would tie tasks to one pack's property names, so the proposal keeps tasks provider-neutral:
+
+- **Option A (recommended): controls.** The `core` pack defines named controls the way it defines actions and ports: `encryption-in-transit` (the endpoint accepts only encrypted connections), `versioning` (previous versions of stored objects are kept), `access-logging` (requests are logged) and `deletion-protection` (the component cannot be deleted without first turning it off). A new trait, `controls`, maps the controls a type supports to bindable booleans; packs bind them to properties or constants (DynamoDB and API Gateway accept TLS only, so `encryption-in-transit` is constant there). A new requirement, `configured`, with `select` and `controls`, passes when every selected component has every control on, fails when one is off, and is `undecidable` when a setting is unknown or a type does not declare the control. New controls then need a pack release, not a library release.
+- **Option B: one parameter per setting.** `encryption.inTransit`, a versioning parameter on `backup` and a new `logging` trait, with options on `encrypted` and `recoverable` and a new `logged` requirement. Each new setting needs a library release.
+- **Packs (either option):**
+  - `aws`: TLS-only for S3 (a bucket policy on `aws:SecureTransport`), RDS (`rds.force_ssl` or `require_secure_transport`), ElastiCache (transit encryption), SQS and SNS (a policy), CloudFront (the viewer protocol policy); constants for DynamoDB, API Gateway and Lambda;
+  - `aws`: versioning for S3; access logs for S3, the Application Load Balancer, CloudFront and API Gateway; deletion protection for RDS, DynamoDB and the Application Load Balancer;
+  - `azure`: secure transfer for storage, HTTPS only for function apps, blob versioning, and diagnostic settings for access logs.
+  - Defaults follow the provider's API, as for encryption at rest.
+- **Not proposed:** account-wide audit trails such as CloudTrail (accounts are not modeled), log retention and analysis, TLS versions and cipher suites, and whether an intent's port is encrypted: the access analysis would stay unchanged.
+
+## 11. Out of scope for the first version
 ## 11. Out of scope for the first version
 
 - Scoring, weighting and complexity metrics (consumers build these; see [§7](#7-requirements-metadata-and-facts))
@@ -523,4 +538,5 @@ These details implement the decisions above. They are not product decisions; ope
 | Q36 | DNS routing: a record is a `forwarder` with health-checked routes (`healthCheckField`) and failover order (`ordered`); the `failover` requirement checks that a target is left after the loss of a target, zone or region. TTLs and failover time are not modeled. | Decided | Iteration 22 notes |
 | Q37 | Backups: the `backup` trait (own backups or a plan's `covers`; point-in-time recovery, retention, copy regions) and the `recoverable` requirement; no RPO or RTO. | Decided | Iteration 23 notes |
 | Q38 | Network defaults: a zone's default filter for members without one (`zone.defaultFilter`, the `members` peer), as the AWS default security group; gateways that do not translate private addresses (`gateway.translates`), as the AWS internet gateway; `not-reachable` checks each port and takes an optional `port`. | Decided | Iteration 24 notes |
-| Q39 | Azure DNS routing: Traffic Manager, Front Door and Azure DNS records in the azure pack; `forwarder.healthChecks` for forwarders that check every target. | Decided | Iteration 25 notes |
+| Q39 | Azure DNS routing: Traffic Manager, Front Door and Azure DNS records in the azure pack; `forwarder.healthChecks` for forwarders that check every target, also set on the Application Load Balancer and Application Gateway. | Decided | Iteration 25 notes |
+| Q40 | Configuration settings of #36 (encryption in transit, versioning, access logging, deletion protection): named controls in the `core` pack, a `controls` trait and a `configured` requirement (option A), or one trait parameter per setting (option B). | Proposed | Proposal for Iteration 26 |

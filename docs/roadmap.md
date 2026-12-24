@@ -56,6 +56,9 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 21 | Regions and replication | 0.21.0 | Q35 | Done |
 | 22 | DNS routing and failover | 0.22.0 | Q36 | Done |
 | 23 | Backups and point-in-time recovery | 0.23.0 | Q37 | Done |
+| 24 | Network defaults | 0.24.0 (0.23.1) | Q38 | Done |
+| 25 | Azure DNS routing | 0.25.0 (0.25.1) | Q39 | Done |
+| 26 | Configuration controls | 0.26.0 | Q40 | Proposed |
 
 ### Iteration 0 — Foundations
 
@@ -274,10 +277,11 @@ The owner approved the next backlog item: DNS-based routing for Azure.
 - **Library:** trait vocabulary 13 adds `forwarder.healthChecks`, for forwarders that check every target (Q39).
 - **Pack:** `azure` 0.5.0 adds the Traffic Manager profile, Front Door and the Azure DNS record.
 - **Demo:** an API in two regions behind Traffic Manager and a custom domain, and a website behind Front Door that falls back to a static site.
+- **Follow-up (0.25.1):** the Application Load Balancer and Application Gateway check the health of their targets (`aws` 0.16.1, `azure` 0.5.1).
 
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues; see the issues for details.
 
-- **Model extensions, each needing approval:** other configuration requirements of #36, such as versioning, logging or encryption in transit.
+- **Proposed:** Iteration 26, configuration controls for the rest of #36 (encryption in transit, versioning, access logging, deletion protection); see Q40 in [design.md](design.md#proposal-for-iteration-26-q40-proposed).
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.
