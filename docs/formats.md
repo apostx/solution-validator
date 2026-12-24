@@ -298,10 +298,10 @@ The analysis states what the model supports and nothing more: it does not model 
 | Field | Meaning |
 |---|---|
 | `verdict` | `fail` if any requirement fails or a provided component is missing or changed; otherwise `undecidable` if any requirement is; otherwise `pass`. |
-| `requirements[]` | `{ requirement, type, verdict, evidence, meta }`, in the task's order. |
+| `requirements[]` | `{ requirement, type, verdict, evidence, chain?, meta }`, in the task's order. For a `reachable` requirement with a chain of intents (`pass` or `undecidable`), `chain` lists it in order as `{ intent, from, to, verdict }`, so consumers can show it with their own labels. |
 | `summary`, `findings`, `meta` | Counts per verdict, task findings (`TASK_PROVIDED_MISSING`, `REQUIREMENT_FAILED`, …) and the task's `meta`. |
 
-A `reachable` requirement fails when no chain exists, and is `undecidable` when the only chains include undecidable intents or the result has no `access` report. A `not-reachable` requirement is `undecidable` when its source matches nothing, or when its target selects a role that no component has yet (`ROLE_UNASSIGNED`); a target type or category that matches nothing makes it pass. `checkRequirements` warns about every declared role that no component has (`TASK_ROLE_UNASSIGNED`).
+A `reachable` requirement fails when no chain exists, and is `undecidable` when the only chains include undecidable intents or the result has no `access` report. A `not-reachable` requirement is `undecidable` when its source matches nothing, or when its target selects a role that no component has yet (`ROLE_UNASSIGNED`). A target that matches nothing otherwise makes it pass: a type or category without components, or a role that is assigned only to components the rest of the selector rules out. `checkRequirements` warns about every declared role that no component has (`TASK_ROLE_UNASSIGNED`).
 
 ## Terraform export
 

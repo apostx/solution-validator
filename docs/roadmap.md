@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–13 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–14 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -46,6 +46,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 11 | IPv6 for the detailed level | 0.11.0 | Q25 | Done |
 | 12 | Terraform export | 0.12.0 | Q26 | Done |
 | 13 | Role-tag selectors | 0.13.0 | Q27 | Done |
+| 14 | Fixes from the first consumer | 0.14.0 | — | Done |
 
 ### Iteration 0 — Foundations
 
@@ -173,6 +174,19 @@ The product owner approved the backlog items as Iterations 11–13, in this orde
 - **Library:** components get `roles`, tasks declare `roles`, selectors get `role` (Q27); role checks in `parseTask` and `checkRequirements`; `collect` returns roles.
 - **Demo:** role checkboxes in the inspector, roles on the canvas and in the Task tab, and a role-tags scenario.
 
+### Iteration 14 — Fixes from the first consumer (0.14.0)
+
+ArchitectMate reported issues #29–#45. The owner asked to go ahead with what needs no further decision.
+
+- **Fixes:** role selectors combined with other fields (#41); authorization evidence for a forwarder without a route (#42).
+- **Additions:** the chain of a `reachable` result as data (#45); the built package attached to every GitHub release (#29).
+
 ## Backlog (not scheduled; each item needs approval)
 
-- (empty)
+From ArchitectMate's issues; see the issues for details.
+
+- **Behavior changes that need a decision:** a `reachable` port when the last intent states none (#43); API Gateway service integrations with DynamoDB and S3 (#44).
+- **Requirements:** `uses` with a maximum, to forbid components (#30); a path through a component, `via` (#31).
+- **AWS types:** messaging with SQS, SNS and EventBridge, which needs a way to model consumers that poll (#32); caching with ElastiCache and DAX (#33); containers, streaming and file storage with ECS, EKS, Kinesis and EFS (#37).
+- **Model extensions, each needing a trait proposal:** configuration requirements and encryption keys (#36); authenticated callers and authorizers (#35); DNS routing, without runtime failover (#34); regions as failure domains, replication and backups (#38, without computing RPO or RTO).
+- **Mostly out of scope by earlier decisions:** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

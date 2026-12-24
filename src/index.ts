@@ -96,6 +96,7 @@ export {
   type Facts,
 } from "./query/collect";
 export {
+  type ChainStep,
   checkRequirements,
   type RequirementResult,
   type RequirementsResult,

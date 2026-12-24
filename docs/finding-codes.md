@@ -161,6 +161,7 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PORT_OPEN` | {to} listens on port {port}. | The intent's port is one of the endpoint's ports. |
 | `PORT_CLOSED` | {to} does not listen on port {port}; it listens on {ports}. | The intent's port is not one of the endpoint's ports. |
 | `FORWARDER_AUTHORIZED` | {from}'s route to {to} also authorizes it. | A forwarder whose routes authorize their targets may use them. |
+| `FORWARDER_NOT_AUTHORIZED` | {from} has no route to {to}, so its routes do not authorize it. | A forwarder whose routes authorize their targets is not authorized on a target it does not route to. |
 | `GRANT_FOUND` | {from} has {access} access to {to}, which allows {action}. | A grant of the source allows the action on the target. |
 | `GRANT_MISSING` | {from} has no grant on {to} that allows {action}. | None of the source's grants allows the action on the target. |
 | `NOT_PRINCIPAL` | {from} has no identity that can be granted access. | The source is not a principal, so only public access could allow the action. |

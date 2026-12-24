@@ -1874,6 +1874,23 @@
                   "verdict": "fail",
                   "evidence": [
                     {
+                      "code": "PROPERTY_ASSUMED",
+                      "params": {
+                        "component": "api",
+                        "property": "routes",
+                        "value": "[]"
+                      },
+                      "message": "api does not set routes; the pack default [] is assumed."
+                    },
+                    {
+                      "code": "FORWARDER_NOT_AUTHORIZED",
+                      "params": {
+                        "from": "api",
+                        "to": "fn"
+                      },
+                      "message": "api has no route to fn, so its routes do not authorize it."
+                    },
+                    {
                       "code": "NOT_PRINCIPAL",
                       "params": {
                         "from": "api"
