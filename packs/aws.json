@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
-  "vocabulary": 9,
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
+  "vocabulary": 10,
   "requires": {
     "core": "^0.2.0"
   },
@@ -1769,6 +1769,90 @@
       }
     },
     {
+      "id": "aws.route53-record",
+      "label": "Route 53 record",
+      "description": "A DNS name that sends users to load balancers, CloudFront distributions or APIs. With health checks it stops answering with targets that fail; with failover routing the first healthy target gets the traffic.",
+      "category": "edge",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["http", "https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "targets"
+          },
+          "healthCheckField": "healthCheck",
+          "ordered": {
+            "property": "failover"
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["read", "invoke"],
+          "ports": ["http", "https"]
+        }
+      ],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "title": "Domain name",
+          "description": "The name users resolve, such as shop.example.com. Its hosted zone is the Terraform variable route53_zone_id."
+        },
+        "failover": {
+          "type": "boolean",
+          "title": "Failover routing",
+          "description": "Traffic goes to the first target while it is healthy and to the next one when its health check fails (Route 53 has a primary and a secondary). Otherwise it is spread over the healthy targets, as weighted, latency or multivalue routing do.",
+          "default": false
+        },
+        "targets": {
+          "type": "array",
+          "title": "Targets",
+          "description": "What the name resolves to, in order: load balancers, CloudFront distributions (for example in front of a static site in S3) or API Gateway APIs with a custom domain.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              },
+              "healthCheck": {
+                "type": "boolean",
+                "title": "Health check",
+                "description": "Route 53 checks the target's health (a health check, or evaluate target health on an alias) and stops answering with it while it fails."
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_route53_record",
+        "attributes": {
+          "zone_id": {
+            "variable": "route53_zone_id"
+          },
+          "name": {
+            "property": "domain"
+          },
+          "type": {
+            "value": "A"
+          }
+        },
+        "notes": [
+          "Each target becomes its own record with a set_identifier, an alias block (the target's DNS name and hosted zone id) and a routing policy block (failover_routing_policy with PRIMARY and SECONDARY, or weighted or latency routing); they are not exported.",
+          "Health checks (aws_route53_health_check, or evaluate_target_health on an alias) are not exported."
+        ]
+      }
+    },
+    {
       "id": "aws.cloudfront",
       "label": "CloudFront distribution",
       "description": "A content delivery network in front of origins such as S3 buckets, load balancers or APIs. With origin access control it may read its S3 origins even when they block public access.",
@@ -2928,6 +3012,10 @@
       },
       "instance_type": {
         "description": "The EC2 instance type, for example t3.micro.",
+        "type": "string"
+      },
+      "route53_zone_id": {
+        "description": "The id of the Route 53 hosted zone that holds the DNS records.",
         "type": "string"
       }
     }

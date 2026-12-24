@@ -6,7 +6,7 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.13.0",
+      "aws@0.14.0",
       "azure@0.3.0",
       "core@0.2.3",
       "onprem@0.3.0",
@@ -31,6 +31,7 @@ describe("createRegistry", () => {
       "aws.security-group",
       "aws.network-acl",
       "aws.autoscaling-group",
+      "aws.route53-record",
       "aws.cloudfront",
       "aws.alb",
       "aws.ec2",
@@ -89,6 +90,8 @@ describe("createRegistry", () => {
       "redundancy.replicas": 9,
       "redundancy.replicaOf": 9,
       "redundancy.replicaRegions": 9,
+      "forwarder.healthCheckField": 10,
+      "forwarder.ordered": 10,
     };
     for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
       let needed = 1;
@@ -122,7 +125,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.13.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.14.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });
@@ -242,6 +245,36 @@ describe("createRegistry", () => {
               category: "compute",
               traits: { principal: { grants: { property: "grants" } } },
               properties: { grants: { type: "array", items: { type: "string" } } },
+            },
+          ],
+        }),
+      ],
+      "PACK_BINDING_MISMATCH",
+    ],
+    [
+      "a health check field that is not a boolean",
+      [
+        officialPacks[0],
+        testPack({
+          vocabulary: 10,
+          types: [
+            {
+              id: "acme.box",
+              label: "Box",
+              category: "edge",
+              traits: { forwarder: { routes: { property: "routes" }, healthCheckField: "check" } },
+              properties: {
+                routes: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      target: { type: "string", "x-component-ref": true },
+                      check: { type: "string" },
+                    },
+                  },
+                },
+              },
             },
           ],
         }),

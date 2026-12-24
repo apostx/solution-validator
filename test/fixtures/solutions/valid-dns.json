@@ -1,0 +1,392 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "aws"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "dns-app",
+      "type": "aws.route53-record",
+      "roles": ["shop"],
+      "properties": {
+        "domain": "shop.example.com",
+        "failover": false,
+        "targets": [
+          {
+            "target": "alb-eu",
+            "healthCheck": true
+          },
+          {
+            "target": "alb-us",
+            "healthCheck": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dns-www",
+      "type": "aws.route53-record",
+      "roles": ["www"],
+      "properties": {
+        "domain": "www.example.com",
+        "failover": true,
+        "targets": [
+          {
+            "target": "alb-eu",
+            "healthCheck": true
+          },
+          {
+            "target": "site-cdn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dns-api",
+      "type": "aws.route53-record",
+      "roles": ["api"],
+      "properties": {
+        "domain": "api.example.com",
+        "targets": [
+          {
+            "target": "api"
+          }
+        ]
+      }
+    },
+    {
+      "id": "site-cdn",
+      "type": "aws.cloudfront",
+      "properties": {
+        "origins": [
+          {
+            "path": "/*",
+            "target": "site"
+          }
+        ]
+      }
+    },
+    {
+      "id": "site",
+      "type": "aws.s3",
+      "properties": {
+        "publicAccess": false,
+        "region": "us-east-1"
+      }
+    },
+    {
+      "id": "api",
+      "type": "aws.api-gateway",
+      "properties": {
+        "endpoint": "public",
+        "region": "eu-central-1",
+        "routes": [
+          {
+            "path": "/orders",
+            "target": "orders-fn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders-fn",
+      "type": "aws.lambda",
+      "properties": {
+        "region": "eu-central-1",
+        "permissions": []
+      }
+    },
+    {
+      "id": "vpc-eu",
+      "type": "aws.vpc",
+      "properties": {
+        "cidrBlock": "10.0.0.0/16",
+        "region": "eu-central-1"
+      }
+    },
+    {
+      "id": "public-eu-a",
+      "type": "aws.subnet",
+      "placement": ["vpc-eu"],
+      "properties": {
+        "cidrBlock": "10.0.1.0/24",
+        "availabilityZone": "eu-central-1a"
+      }
+    },
+    {
+      "id": "public-eu-b",
+      "type": "aws.subnet",
+      "placement": ["vpc-eu"],
+      "properties": {
+        "cidrBlock": "10.0.2.0/24",
+        "availabilityZone": "eu-central-1b"
+      }
+    },
+    {
+      "id": "igw-eu",
+      "type": "aws.internet-gateway",
+      "properties": {
+        "attachedTo": ["vpc-eu"]
+      }
+    },
+    {
+      "id": "public-rt-eu",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "internet",
+            "gateway": "igw-eu"
+          }
+        ],
+        "associations": ["public-eu-a", "public-eu-b"]
+      }
+    },
+    {
+      "id": "alb-eu",
+      "type": "aws.alb",
+      "placement": ["public-eu-a", "public-eu-b"],
+      "roles": ["entry"],
+      "properties": {
+        "scheme": "public",
+        "targets": [
+          {
+            "path": "/*",
+            "target": "app-eu"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alb-sg-eu",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "internet",
+            "ports": ["https"]
+          },
+          {
+            "direction": "outbound",
+            "peer": "app-sg-eu",
+            "ports": ["http"]
+          }
+        ],
+        "attachedTo": ["alb-eu"]
+      }
+    },
+    {
+      "id": "app-eu",
+      "type": "aws.autoscaling-group",
+      "placement": ["public-eu-a", "public-eu-b"],
+      "roles": ["web"],
+      "properties": {
+        "endpoint": "private",
+        "permissions": []
+      }
+    },
+    {
+      "id": "app-sg-eu",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "alb-sg-eu",
+            "ports": ["http"]
+          }
+        ],
+        "attachedTo": ["app-eu"]
+      }
+    },
+    {
+      "id": "vpc-us",
+      "type": "aws.vpc",
+      "properties": {
+        "cidrBlock": "10.1.0.0/16",
+        "region": "us-east-1"
+      }
+    },
+    {
+      "id": "public-us-a",
+      "type": "aws.subnet",
+      "placement": ["vpc-us"],
+      "properties": {
+        "cidrBlock": "10.1.1.0/24",
+        "availabilityZone": "us-east-1a"
+      }
+    },
+    {
+      "id": "public-us-b",
+      "type": "aws.subnet",
+      "placement": ["vpc-us"],
+      "properties": {
+        "cidrBlock": "10.1.2.0/24",
+        "availabilityZone": "us-east-1b"
+      }
+    },
+    {
+      "id": "igw-us",
+      "type": "aws.internet-gateway",
+      "properties": {
+        "attachedTo": ["vpc-us"]
+      }
+    },
+    {
+      "id": "public-rt-us",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "internet",
+            "gateway": "igw-us"
+          }
+        ],
+        "associations": ["public-us-a", "public-us-b"]
+      }
+    },
+    {
+      "id": "alb-us",
+      "type": "aws.alb",
+      "placement": ["public-us-a", "public-us-b"],
+      "roles": ["entry"],
+      "properties": {
+        "scheme": "public",
+        "targets": [
+          {
+            "path": "/*",
+            "target": "app-us"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alb-sg-us",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "internet",
+            "ports": ["https"]
+          },
+          {
+            "direction": "outbound",
+            "peer": "app-sg-us",
+            "ports": ["http"]
+          }
+        ],
+        "attachedTo": ["alb-us"]
+      }
+    },
+    {
+      "id": "app-us",
+      "type": "aws.autoscaling-group",
+      "placement": ["public-us-a", "public-us-b"],
+      "roles": ["web"],
+      "properties": {
+        "endpoint": "private",
+        "permissions": []
+      }
+    },
+    {
+      "id": "app-sg-us",
+      "type": "aws.security-group",
+      "properties": {
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "alb-sg-us",
+            "ports": ["http"]
+          }
+        ],
+        "attachedTo": ["app-us"]
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "users-app",
+      "from": "users",
+      "to": "dns-app",
+      "port": "https"
+    },
+    {
+      "id": "shop-eu",
+      "from": "dns-app",
+      "to": "alb-eu",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "shop-us",
+      "from": "dns-app",
+      "to": "alb-us",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "users-www",
+      "from": "users",
+      "to": "dns-www",
+      "port": "https"
+    },
+    {
+      "id": "www-eu",
+      "from": "dns-www",
+      "to": "alb-eu",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "www-site",
+      "from": "dns-www",
+      "to": "site-cdn",
+      "action": "read",
+      "port": "https"
+    },
+    {
+      "id": "cdn-site",
+      "from": "site-cdn",
+      "to": "site",
+      "action": "read"
+    },
+    {
+      "id": "users-api",
+      "from": "users",
+      "to": "dns-api",
+      "port": "https"
+    },
+    {
+      "id": "api-dns",
+      "from": "dns-api",
+      "to": "api",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "api-orders",
+      "from": "api",
+      "to": "orders-fn",
+      "action": "invoke"
+    },
+    {
+      "id": "alb-app-eu",
+      "from": "alb-eu",
+      "to": "app-eu",
+      "action": "invoke",
+      "port": "http"
+    },
+    {
+      "id": "alb-app-us",
+      "from": "alb-us",
+      "to": "app-us",
+      "action": "invoke",
+      "port": "http"
+    }
+  ]
+}
