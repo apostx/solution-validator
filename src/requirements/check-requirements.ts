@@ -892,6 +892,8 @@ interface AvailabilityView {
   domains: string[];
   /** Some of its failure domains (or regions) are not known. */
   unknown: boolean;
+  /** The availability fact's evidence: why it is managed, redundant, single or not known. */
+  reasons: Evidence[];
 }
 
 /** A component's availability at the zone or region level. */
@@ -912,6 +914,7 @@ function availabilityView(
         !regional ||
         regional.availability === "undecidable" ||
         (regional.availability === "single" && regional.regions.length === 0),
+      reasons: regional?.evidence ?? [],
     };
   }
   return {
@@ -923,33 +926,45 @@ function availabilityView(
       !fact ||
       fact.availability === "undecidable" ||
       (fact.availability === "single" && fact.domains.length === 0),
+    reasons: fact?.evidence ?? [],
   };
 }
 
-/** Whether a component survives on its own, as evidence and a verdict. */
+/**
+ * Whether a component survives on its own, as a verdict and evidence. When it does not, or it is
+ * not known, the availability fact's evidence follows and says why (#79).
+ */
 function survivesAlone(
   view: AvailabilityView,
   region: boolean,
-): { verdict: Verdict; evidence: Evidence } {
+): { verdict: Verdict; evidence: Evidence[] } {
   const ids = { component: view.component };
   if (view.alone) {
     return {
       verdict: "pass",
-      evidence: createEvidence(region ? "REGION_REDUNDANT" : "REDUNDANT", {
-        ...ids,
-        availability: view.availability,
-      }),
+      evidence: [
+        createEvidence(region ? "REGION_REDUNDANT" : "REDUNDANT", {
+          ...ids,
+          availability: view.availability,
+        }),
+      ],
     };
   }
   if (view.availability === "single" && !view.unknown) {
     return {
       verdict: "fail",
-      evidence: createEvidence(region ? "NOT_REGION_REDUNDANT" : "NOT_REDUNDANT", ids),
+      evidence: [
+        createEvidence(region ? "NOT_REGION_REDUNDANT" : "NOT_REDUNDANT", ids),
+        ...view.reasons,
+      ],
     };
   }
   return {
     verdict: "undecidable",
-    evidence: createEvidence(region ? "REGION_REDUNDANCY_UNKNOWN" : "REDUNDANCY_UNKNOWN", ids),
+    evidence: [
+      createEvidence(region ? "REGION_REDUNDANCY_UNKNOWN" : "REDUNDANCY_UNKNOWN", ids),
+      ...view.reasons,
+    ],
   };
 }
 
@@ -997,6 +1012,7 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
           components,
           domains: domains.join(", ") || "one failure domain",
         }),
+        ...views.flatMap((view) => view.reasons),
       ],
     };
   }
@@ -1004,7 +1020,7 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
   const results = views.map((view) => survivesAlone(view, region));
   return {
     verdict: combineVerdicts(results.map((result) => result.verdict)),
-    evidence: results.map((result) => result.evidence),
+    evidence: results.flatMap((result) => result.evidence),
   };
 }
 
@@ -1247,7 +1263,8 @@ function failoverOf(
   // The forwarder itself must survive the loss.
   if (level !== "target") {
     const own = survivesAlone(availabilityView(context, forwarder, region), region);
-    add(own.verdict, own.evidence);
+    verdicts.push(own.verdict);
+    evidence.push(...own.evidence);
   }
 
   const { resolver } = context.access;
@@ -1313,10 +1330,10 @@ function failoverOf(
       views.set(target, view);
       if (view.alone) {
         alone.add(target);
-        evidence.push(survivesAlone(view, region).evidence);
+        evidence.push(...survivesAlone(view, region).evidence);
       } else if (view.unknown || view.availability !== "single") {
         unknown.push(target);
-        evidence.push(survivesAlone(view, region).evidence);
+        evidence.push(...survivesAlone(view, region).evidence);
       }
     }
     failures = sortedUnique(
