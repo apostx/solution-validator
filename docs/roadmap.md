@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–27 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–28 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -60,7 +60,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 25 | Azure DNS routing | 0.25.0 (0.25.1) | Q39 | Done |
 | 26 | Configuration controls | 0.26.0 (0.26.1) | Q40 | Done |
 | 27 | Per-component requirement results | 0.27.0 | Q41 | Done |
-| 28 | Alternatives in tasks | 0.28.0 | Q42 | Proposed |
+| 28 | Alternatives in tasks | 0.28.0 | Q42 | Done |
 | 29 | Network peering and transit | 0.29.0 | Q43 | Proposed |
 | 30 | Hybrid connectivity | 0.30.0 | Q44 | Proposed |
 | 31 | Private endpoints | 0.31.0 | Q45 | Proposed |
@@ -305,10 +305,17 @@ The owner approved the first of the proposed Iterations 27–36.
 - **Library:** requirements that check each matching component on its own return `items` with each component's verdict and evidence (Q41).
 - **Demo:** the Task tab shows the items and how many components pass.
 
+### Iteration 28 — Alternatives in tasks (0.28.0)
+
+The owner approved the next proposed iteration.
+
+- **Library:** the `any-of` requirement accepts different approaches: it passes when any alternative passes and keeps each alternative's result in `members` (Q42).
+- **Demo:** an orders API whose task accepts a queue or a stream, and a restore or a copy in another region.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Proposed:** Iterations 28–36 (Q42–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2736-q41q50-proposed). Each one needs the owner's approval; the order may change.
+- **Proposed:** Iterations 29–36 (Q43–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2736-q41q50-proposed). Each one needs the owner's approval; the order may change.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

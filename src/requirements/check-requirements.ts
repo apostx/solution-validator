@@ -25,6 +25,7 @@ import { isTraitId } from "../core/traits";
 import { createFinding, type Finding, sortFindings } from "../messages/finding";
 import { compareStrings, sortedUnique } from "../util/compare";
 import type {
+  AnyOfRequirement,
   AuthenticatedRequirement,
   ConfiguredRequirement,
   EncryptedRequirement,
@@ -35,6 +36,7 @@ import type {
   RedundantRequirement,
   Requirement,
   Selector,
+  SingleRequirement,
   Task,
   UsesRequirement,
 } from "./task-schema";
@@ -71,6 +73,11 @@ export interface RequirementResult {
    * requirement is decided as a whole.
    */
   items?: RequirementItem[];
+  /**
+   * For `any-of` groups: the result of each alternative, in the task's order. Alternatives get
+   * no findings of their own; only the group counts towards the task's verdict and summary.
+   */
+  members?: RequirementResult[];
   /** The requirement's `meta`, unchanged, so consumers can weight requirements. */
   meta: Meta;
 }
@@ -155,7 +162,11 @@ export function checkRequirements(
   };
 
   const requirements = task.requirements.map((requirement): RequirementResult => {
-    const { verdict, evidence, chain, items } = checkRequirement(context, requirement);
+    const result =
+      requirement.type === "any-of"
+        ? checkAnyOf(context, requirement)
+        : toResult(requirement, checkRequirement(context, requirement));
+    const { verdict } = result;
     if (verdict === "fail") {
       findings.push(
         createFinding("REQUIREMENT_FAILED", [requirement.id], { requirement: requirement.id }),
@@ -167,15 +178,7 @@ export function checkRequirements(
         }),
       );
     }
-    return {
-      requirement: requirement.id,
-      type: requirement.type,
-      verdict,
-      evidence,
-      ...(chain ? { chain } : {}),
-      ...(items ? { items } : {}),
-      meta: requirement.meta ?? {},
-    };
+    return result;
   });
 
   const summary = { pass: 0, fail: 0, undecidable: 0 };
@@ -204,6 +207,7 @@ interface Outcome {
   evidence: Evidence[];
   chain?: ChainStep[];
   items?: RequirementItem[];
+  members?: RequirementResult[];
 }
 
 /** A requirement's outcome from its matching components' own outcomes. */
@@ -224,7 +228,67 @@ function nothingSelected(selector: Selector): Outcome {
   };
 }
 
-function checkRequirement(context: RequirementContext, requirement: Requirement): Outcome {
+function toResult(
+  requirement: Requirement,
+  { verdict, evidence, chain, items, members }: Outcome,
+): RequirementResult {
+  return {
+    requirement: requirement.id,
+    type: requirement.type,
+    verdict,
+    evidence,
+    ...(chain ? { chain } : {}),
+    ...(items ? { items } : {}),
+    ...(members ? { members } : {}),
+    meta: requirement.meta ?? {},
+  };
+}
+
+/**
+ * Met when any alternative is met; failed when every alternative fails; undecidable otherwise,
+ * because an alternative that cannot be decided might be met.
+ */
+function checkAnyOf(context: RequirementContext, requirement: AnyOfRequirement): RequirementResult {
+  const members = requirement.requirements.map((member) =>
+    toResult(member, checkRequirement(context, member)),
+  );
+  const ids = (verdict?: Verdict) =>
+    members
+      .filter((member) => verdict === undefined || member.verdict === verdict)
+      .map((member) => member.requirement)
+      .join(", ");
+  const passed = members.filter((member) => member.verdict === "pass");
+  const params = { requirement: requirement.id };
+  let outcome: Outcome;
+  if (passed.length > 0) {
+    outcome = {
+      verdict: "pass",
+      evidence: [
+        createEvidence("ANY_OF_MET", { ...params, members: ids("pass") }),
+        ...passed.flatMap((member) => member.evidence),
+      ],
+    };
+  } else if (members.every((member) => member.verdict === "fail")) {
+    outcome = {
+      verdict: "fail",
+      evidence: [
+        createEvidence("ANY_OF_NOT_MET", { ...params, members: ids() }),
+        ...members.flatMap((member) => member.evidence),
+      ],
+    };
+  } else {
+    outcome = {
+      verdict: "undecidable",
+      evidence: [
+        createEvidence("ANY_OF_UNDECIDABLE", { ...params, members: ids("undecidable") }),
+        ...members.flatMap((member) => member.evidence),
+      ],
+    };
+  }
+  return toResult(requirement, { ...outcome, members });
+}
+
+function checkRequirement(context: RequirementContext, requirement: SingleRequirement): Outcome {
   switch (requirement.type) {
     case "reachable":
       return checkReachable(context, requirement);

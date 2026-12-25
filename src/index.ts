@@ -106,6 +106,7 @@ export {
 } from "./requirements/check-requirements";
 export { type ParseTaskResult, parseTask } from "./requirements/parse-task";
 export {
+  AnyOfRequirement,
   NotReachableRequirement,
   ProvidedComponent,
   ReachableRequirement,
@@ -113,6 +114,7 @@ export {
   Requirement,
   RoleDefinition,
   Selector,
+  SingleRequirement,
   TASK_SCHEMA_VERSION,
   Task,
   UsesRequirement,

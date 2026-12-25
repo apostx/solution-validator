@@ -100,245 +100,734 @@
       "items": {
         "anyOf": [
           {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "from",
-              "to"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
-              },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
+            "anyOf": [
+              {
                 "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "reachable"
-              },
-              "from": {
-                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "from",
+                  "to"
+                ],
                 "properties": {
                   "id": {
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
                     "maxLength": 128
                   },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
+                  "description": {
+                    "type": "string"
                   },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "to": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "action": {
-                "type": "string",
-                "minLength": 1
-              },
-              "port": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535
-                  }
-                ]
-              },
-              "via": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                      "maxLength": 128
-                    },
-                    "type": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "category": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "trait": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "role": {
-                      "type": "string",
-                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
                     }
                   },
-                  "additionalProperties": false
+                  "type": {
+                    "type": "string",
+                    "const": "reachable"
+                  },
+                  "from": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "to": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "action": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "port": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      }
+                    ]
+                  },
+                  "via": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "type": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "category": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "trait": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "role": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  }
                 },
-                "minItems": 1
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "from",
-              "to"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
+                "additionalProperties": false
               },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
+              {
                 "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "not-reachable"
-              },
-              "from": {
-                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "from",
+                  "to"
+                ],
                 "properties": {
                   "id": {
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
                     "maxLength": 128
                   },
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
                   "type": {
                     "type": "string",
-                    "minLength": 1
+                    "const": "not-reachable"
                   },
-                  "category": {
+                  "from": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "to": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "action": {
                     "type": "string",
                     "minLength": 1
                   },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                  "port": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      }
+                    ]
                   }
                 },
                 "additionalProperties": false
               },
-              "to": {
+              {
                 "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "from",
+                  "to"
+                ],
                 "properties": {
                   "id": {
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
                     "maxLength": 128
                   },
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
                   "type": {
                     "type": "string",
-                    "minLength": 1
+                    "const": "authenticated"
                   },
-                  "category": {
+                  "from": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "to": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "action": {
                     "type": "string",
                     "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                   }
                 },
                 "additionalProperties": false
               },
-              "action": {
-                "type": "string",
-                "minLength": 1
-              },
-              "port": {
-                "anyOf": [
-                  {
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "select"
+                ],
+                "properties": {
+                  "id": {
                     "type": "string",
-                    "minLength": 1
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                    "maxLength": 128
                   },
-                  {
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "uses"
+                  },
+                  "select": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "min": {
                     "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535
+                    "minimum": 0
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0
                   }
-                ]
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "select"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                    "maxLength": 128
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "redundant"
+                  },
+                  "select": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "level": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "zone"
+                      },
+                      {
+                        "type": "string",
+                        "const": "region"
+                      }
+                    ]
+                  },
+                  "together": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "select"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                    "maxLength": 128
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "failover"
+                  },
+                  "select": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "level": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "target"
+                      },
+                      {
+                        "type": "string",
+                        "const": "zone"
+                      },
+                      {
+                        "type": "string",
+                        "const": "region"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "select"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                    "maxLength": 128
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "encrypted"
+                  },
+                  "select": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "customerManagedKey": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "select"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                    "maxLength": 128
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "recoverable"
+                  },
+                  "select": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "pointInTime": {
+                    "type": "boolean"
+                  },
+                  "retentionDays": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "otherRegion": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "select",
+                  "controls"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                    "maxLength": 128
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {}
+                    }
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "configured"
+                  },
+                  "select": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                        "maxLength": 128
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "trait": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "controls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "additionalProperties": false
               }
-            },
-            "additionalProperties": false
+            ]
           },
           {
             "type": "object",
             "required": [
               "id",
               "type",
-              "from",
-              "to"
+              "requirements"
             ],
             "properties": {
               "id": {
@@ -357,463 +846,734 @@
               },
               "type": {
                 "type": "string",
-                "const": "authenticated"
+                "const": "any-of"
               },
-              "from": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "to": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "action": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "select"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
-              },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
-                "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "uses"
-              },
-              "select": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "min": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "max": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "select"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
-              },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
-                "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "redundant"
-              },
-              "select": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "level": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "const": "zone"
-                  },
-                  {
-                    "type": "string",
-                    "const": "region"
-                  }
-                ]
-              },
-              "together": {
-                "type": "boolean"
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "select"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
-              },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
-                "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "failover"
-              },
-              "select": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "level": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "const": "target"
-                  },
-                  {
-                    "type": "string",
-                    "const": "zone"
-                  },
-                  {
-                    "type": "string",
-                    "const": "region"
-                  }
-                ]
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "select"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
-              },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
-                "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "encrypted"
-              },
-              "select": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "customerManagedKey": {
-                "type": "boolean"
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "select"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
-              },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
-                "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "recoverable"
-              },
-              "select": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "pointInTime": {
-                "type": "boolean"
-              },
-              "retentionDays": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "otherRegion": {
-                "type": "boolean"
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "required": [
-              "id",
-              "type",
-              "select",
-              "controls"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                "maxLength": 128
-              },
-              "description": {
-                "type": "string"
-              },
-              "meta": {
-                "type": "object",
-                "patternProperties": {
-                  "^.*$": {}
-                }
-              },
-              "type": {
-                "type": "string",
-                "const": "configured"
-              },
-              "select": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
-                    "maxLength": 128
-                  },
-                  "type": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "category": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "trait": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "role": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "controls": {
+              "requirements": {
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "minLength": 1
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "from",
+                        "to"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "reachable"
+                        },
+                        "from": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "to": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "action": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "port": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 65535
+                            }
+                          ]
+                        },
+                        "via": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                                "maxLength": 128
+                              },
+                              "type": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "category": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "trait": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "role": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "from",
+                        "to"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "not-reachable"
+                        },
+                        "from": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "to": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "action": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "port": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 65535
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "from",
+                        "to"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "authenticated"
+                        },
+                        "from": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "to": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "action": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "select"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "uses"
+                        },
+                        "select": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "min": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "select"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "redundant"
+                        },
+                        "select": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "level": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "zone"
+                            },
+                            {
+                              "type": "string",
+                              "const": "region"
+                            }
+                          ]
+                        },
+                        "together": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "select"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "failover"
+                        },
+                        "select": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "level": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "target"
+                            },
+                            {
+                              "type": "string",
+                              "const": "zone"
+                            },
+                            {
+                              "type": "string",
+                              "const": "region"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "select"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "encrypted"
+                        },
+                        "select": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "customerManagedKey": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "select"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "recoverable"
+                        },
+                        "select": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "pointInTime": {
+                          "type": "boolean"
+                        },
+                        "retentionDays": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "otherRegion": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "select",
+                        "controls"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                          "maxLength": 128
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.*$": {}
+                          }
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "configured"
+                        },
+                        "select": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                              "maxLength": 128
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "category": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "trait": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "role": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "controls": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "minItems": 1,
+                          "uniqueItems": true
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
                 },
-                "minItems": 1,
-                "uniqueItems": true
+                "minItems": 2
               }
             },
             "additionalProperties": false

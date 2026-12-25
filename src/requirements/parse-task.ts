@@ -3,7 +3,7 @@ import { issuesToFindings, validateSchema } from "../core/schema-issues";
 import { isTraitId } from "../core/traits";
 import { createFinding, type Finding, hasErrors, sortFindings } from "../messages/finding";
 import { cloneJson } from "../util/json";
-import { type Selector, Task } from "./task-schema";
+import { type Selector, type SingleRequirement, Task } from "./task-schema";
 
 export type ParseTaskResult =
   | { readonly ok: true; readonly task: Task; readonly findings: readonly Finding[] }
@@ -43,7 +43,10 @@ function checkTask(task: Task, registry: Registry): Finding[] {
 
   const provided = task.provided ?? [];
   const counts = new Map<string, number>();
-  for (const element of [...provided, ...task.requirements]) {
+  const members = task.requirements.flatMap((requirement) =>
+    requirement.type === "any-of" ? requirement.requirements : [],
+  );
+  for (const element of [...provided, ...task.requirements, ...members]) {
     counts.set(element.id, (counts.get(element.id) ?? 0) + 1);
   }
   for (const [id, count] of counts) {
@@ -92,8 +95,7 @@ function checkTask(task: Task, registry: Registry): Finding[] {
     }
   };
 
-  task.requirements.forEach((requirement, index) => {
-    const path = `/requirements/${index}`;
+  const checkRequirement = (requirement: SingleRequirement, path: string) => {
     if (
       requirement.type === "uses" ||
       requirement.type === "redundant" ||
@@ -142,6 +144,17 @@ function checkTask(task: Task, registry: Registry): Finding[] {
       !usable(registry.getPort(requirement.port)?.pack)
     ) {
       unknown(requirement.id, `${path}/port`, "port", requirement.port);
+    }
+  };
+
+  task.requirements.forEach((requirement, index) => {
+    const path = `/requirements/${index}`;
+    if (requirement.type === "any-of") {
+      requirement.requirements.forEach((member, position) => {
+        checkRequirement(member, `${path}/requirements/${position}`);
+      });
+    } else {
+      checkRequirement(requirement, path);
     }
   });
   return findings;
