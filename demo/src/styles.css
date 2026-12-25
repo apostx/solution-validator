@@ -705,6 +705,15 @@ button.link:hover {
   color: var(--muted);
 }
 
+.checklist ul.requirement-items {
+  padding-left: 0;
+  list-style: none;
+}
+
+.checklist ul.requirement-items > li {
+  margin-top: 0.2rem;
+}
+
 .requirement-head {
   display: flex;
   flex-wrap: wrap;

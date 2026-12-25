@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 27** (Iterations 0–26 are done; Iteration 27 is approved)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–27 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -59,7 +59,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 24 | Network defaults | 0.24.0 (0.23.1) | Q38 | Done |
 | 25 | Azure DNS routing | 0.25.0 (0.25.1) | Q39 | Done |
 | 26 | Configuration controls | 0.26.0 (0.26.1) | Q40 | Done |
-| 27 | Per-component requirement results | 0.27.0 | Q41 | Approved |
+| 27 | Per-component requirement results | 0.27.0 | Q41 | Done |
 | 28 | Alternatives in tasks | 0.28.0 | Q42 | Proposed |
 | 29 | Network peering and transit | 0.29.0 | Q43 | Proposed |
 | 30 | Hybrid connectivity | 0.30.0 | Q44 | Proposed |
@@ -297,6 +297,13 @@ The owner approved option A of Q40 for the rest of #36.
 - **Packs:** `core` 0.2.5 defines `encryption-in-transit`, `versioning`, `access-logging` and `deletion-protection`; `aws` 0.17.0 and `azure` 0.6.0 bind them on their storage, database, messaging, compute and edge types.
 - **Demo:** hardened settings for a site behind CloudFront and an orders API, whose API Gateway does not log requests.
 - **Follow-up (0.26.1):** `redundant` and `failover` say why a component does not survive on its own (#79).
+
+### Iteration 27 — Per-component requirement results (0.27.0)
+
+The owner approved the first of the proposed Iterations 27–36.
+
+- **Library:** requirements that check each matching component on its own return `items` with each component's verdict and evidence (Q41).
+- **Demo:** the Task tab shows the items and how many components pass.
 
 ## Backlog (not scheduled; each item needs approval)
 

@@ -73,11 +73,38 @@ export function TaskPanel({ task, taskFindings, result, components }: TaskPanelP
                     )}
                   </div>
                   {definition?.description && <div>{definition.description}</div>}
-                  <ul>
-                    {requirement.evidence.map((evidence) => (
-                      <li key={`${evidence.code}:${evidence.message}`}>{evidence.message}</li>
-                    ))}
-                  </ul>
+                  {requirement.items && requirement.items.length > 0 ? (
+                    <>
+                      <div className="hint">
+                        Components:{" "}
+                        {requirement.items.filter((item) => item.verdict === "pass").length} of{" "}
+                        {requirement.items.length} pass
+                      </div>
+                      <ul className="requirement-items">
+                        {requirement.items.map((item) => (
+                          <li key={item.component}>
+                            <span className={`verdict verdict-${item.verdict}`}>
+                              {item.verdict}
+                            </span>{" "}
+                            <code>{item.component}</code>
+                            <ul>
+                              {item.evidence.map((evidence) => (
+                                <li key={`${evidence.code}:${evidence.message}`}>
+                                  {evidence.message}
+                                </li>
+                              ))}
+                            </ul>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <ul>
+                      {requirement.evidence.map((evidence) => (
+                        <li key={`${evidence.code}:${evidence.message}`}>{evidence.message}</li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               );
             })}
