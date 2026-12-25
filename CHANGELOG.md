@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/apostx/solution-validator/compare/v0.25.1...v0.26.0) (2026-12-25)
+
+
+### Features
+
+* add configuration controls (iteration 26) ([#77](https://github.com/apostx/solution-validator/issues/77)) ([6987d11](https://github.com/apostx/solution-validator/commit/6987d11f2ba09cb819976f851296d952d6a528eb))
+
 ## [0.25.1](https://github.com/apostx/solution-validator/compare/v0.25.0...v0.25.1) (2026-12-24)
 
 
