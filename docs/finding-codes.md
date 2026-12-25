@@ -196,6 +196,9 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `ENCRYPTED_WITH_KEY` | {component} is encrypted at rest with the customer-managed key {key}. | The component encrypts its data at rest with a key the solution controls. |
 | `ENCRYPTED_PROVIDER_KEY` | {component} is encrypted at rest with a provider-managed key. | The component encrypts its data at rest with a key the provider manages. |
 | `CUSTOMER_KEY_MISSING` | {component} is encrypted with a provider-managed key, not a customer-managed one. | The requirement asks for a customer-managed key, and the component uses none. |
+| `CONTROL_ON` | {component} has {control} on. | The control is on for the component (`configured` requirement). |
+| `CONTROL_OFF` | {component} has {control} off. | The control is off for the component, so the `configured` requirement fails. |
+| `CONTROL_NOT_MODELED` | {type} does not model {control}, so whether {component} has it is not known. | The component's type does not declare the control in its `controls` trait; the requirement is undecidable rather than assuming either way. |
 | `ENCRYPTION_OFF` | {component} is not encrypted at rest. | The component's data at rest is not encrypted. |
 | `ENCRYPTION_NOT_MODELED` | The pack does not say how {component} ({type}) encrypts its data. | The component's type has no encryption trait, so the requirement cannot be decided for it. |
 | `KEY_GRANT_FOUND` | {from} has {access} access to the key {key}, which allows {action}. | The data is encrypted with a customer-managed key, and the principal may use it. |

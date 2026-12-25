@@ -12,6 +12,7 @@ import {
   type AcceptRule,
   type ActionDefinition,
   type CategoryDefinition,
+  type ControlDefinition,
   Pack,
   type PortDefinition,
   type TypeDefinition,
@@ -69,8 +70,11 @@ export interface ActionInfo extends ActionDefinition {
 export interface PortInfo extends PortDefinition {
   readonly pack: string;
 }
+export interface ControlInfo extends ControlDefinition {
+  readonly pack: string;
+}
 
-/** Validated packs, with their types, categories, actions and ports resolved by id. */
+/** Validated packs, with their types, categories, actions, ports and controls resolved by id. */
 export interface Registry {
   /** The trait vocabulary version this library implements. */
   readonly vocabulary: number;
@@ -81,11 +85,13 @@ export interface Registry {
   readonly categories: readonly CategoryInfo[];
   readonly actions: readonly ActionInfo[];
   readonly ports: readonly PortInfo[];
+  readonly controls: readonly ControlInfo[];
   getPack(id: string): PackInfo | undefined;
   getType(id: string): ComponentType | undefined;
   getCategory(id: string): CategoryInfo | undefined;
   getAction(id: string): ActionInfo | undefined;
   getPort(id: string): PortInfo | undefined;
+  getControl(id: string): ControlInfo | undefined;
   /** The given packs and every pack they require, transitively, that is loaded; sorted. */
   resolvePacks(ids: readonly string[]): string[];
 }
@@ -104,7 +110,7 @@ export class RegistryError extends Error {
   }
 }
 
-type DefinitionKind = "type" | "category" | "action" | "port";
+type DefinitionKind = "type" | "category" | "action" | "port" | "control";
 
 /**
  * Loads and validates packs. Throws a `RegistryError` with findings when a pack is invalid:
@@ -184,6 +190,7 @@ function definitionsOf(pack: Pack): Definition[] {
     ...(pack.categories ?? []).map((d) => ({ kind: "category" as const, id: d.id, pack: pack.id })),
     ...(pack.actions ?? []).map((d) => ({ kind: "action" as const, id: d.id, pack: pack.id })),
     ...(pack.ports ?? []).map((d) => ({ kind: "port" as const, id: d.id, pack: pack.id })),
+    ...(pack.controls ?? []).map((d) => ({ kind: "control" as const, id: d.id, pack: pack.id })),
   ];
 }
 
@@ -357,6 +364,12 @@ function checkType(
     });
   }
 
+  for (const control of Object.keys(traits.controls ?? {})) {
+    if (!isVisible("control", control)) {
+      unknown(`${base}/traits/controls/${control}`, "control", control);
+    }
+  }
+
   const checkRules = (rules: readonly BaseRule[] | undefined, at: string) => {
     rules?.forEach((rule, r) => {
       const path = `${at}/${r}`;
@@ -519,6 +532,9 @@ function buildRegistry(packs: readonly Pack[]): Registry {
   const ports = packs.flatMap((pack) =>
     (pack.ports ?? []).map((port): PortInfo => ({ ...port, pack: pack.id })),
   );
+  const controls = packs.flatMap((pack) =>
+    (pack.controls ?? []).map((control): ControlInfo => ({ ...control, pack: pack.id })),
+  );
 
   const index = <T extends { id: string }>(items: readonly T[]) =>
     new Map(items.map((item) => [item.id, item]));
@@ -527,6 +543,7 @@ function buildRegistry(packs: readonly Pack[]): Registry {
   const categoryIndex = index(categories);
   const actionIndex = index(actions);
   const portIndex = index(ports);
+  const controlIndex = index(controls);
 
   const registry: Registry = {
     vocabulary: TRAIT_VOCABULARY_VERSION,
@@ -535,11 +552,13 @@ function buildRegistry(packs: readonly Pack[]): Registry {
     categories,
     actions,
     ports,
+    controls,
     getPack: (id) => packIndex.get(id),
     getType: (id) => typeIndex.get(id),
     getCategory: (id) => categoryIndex.get(id),
     getAction: (id) => actionIndex.get(id),
     getPort: (id) => portIndex.get(id),
+    getControl: (id) => controlIndex.get(id),
     resolvePacks: (ids) => {
       const resolved = new Set<string>();
       const visit = (id: string) => {

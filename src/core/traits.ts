@@ -30,8 +30,10 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  *   components with public addresses.
  * - 13: `forwarder.healthChecks`: a forwarder that checks the health of every target, as DNS
  *   load balancers and global load balancers with health probes do.
+ * - 14: the `controls` trait and control definitions in packs: settings such as encryption in
+ *   transit or versioning that no analysis evaluates but requirements can check.
  */
-export const TRAIT_VOCABULARY_VERSION = 13;
+export const TRAIT_VOCABULARY_VERSION = 14;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -348,6 +350,12 @@ export const TraitParameters = {
     },
     closed,
   ),
+  /**
+   * Settings that no analysis evaluates, such as encryption in transit or versioning: control
+   * ids, defined by packs, mapped to whether the control is on. A control the trait does not
+   * list is not modeled for the type.
+   */
+  controls: Type.Record(Name, bindable(Type.Boolean()), { ...closed, minProperties: 1 }),
   /** A set of equivalent instances. */
   group: Type.Object(
     {
@@ -383,6 +391,7 @@ export const Traits = Type.Object(
     redundancy: Type.Optional(TraitParameters.redundancy),
     encryption: Type.Optional(TraitParameters.encryption),
     backup: Type.Optional(TraitParameters.backup),
+    controls: Type.Optional(TraitParameters.controls),
     authenticator: Type.Optional(TraitParameters.authenticator),
   },
   closed,
@@ -473,6 +482,9 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("backup", "retentionDays", t.backup.retentionDays, { kind: "integer" });
     add("backup", "copyRegions", t.backup.copyRegions, { kind: "strings" });
     add("backup", "covers", t.backup.covers, { kind: "references" });
+  }
+  for (const [control, value] of Object.entries(t.controls ?? {})) {
+    add("controls", control, value, { kind: "boolean" });
   }
   if (t.redundancy) {
     add("redundancy", "managed", t.redundancy.managed, { kind: "boolean" });

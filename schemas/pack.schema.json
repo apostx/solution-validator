@@ -129,6 +129,30 @@
         "additionalProperties": false
       }
     },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "types": {
       "type": "array",
       "items": {
@@ -1084,6 +1108,33 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "controls": {
+                "type": "object",
+                "patternProperties": {
+                  "^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.)?[a-z][a-z0-9]*(?:-[a-z0-9]+)*$": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
               },
               "authenticator": {
                 "type": "object",
