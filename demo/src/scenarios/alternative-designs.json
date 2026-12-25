@@ -1,0 +1,229 @@
+{
+  "id": "alternative-designs",
+  "title": "Alternative designs (any-of)",
+  "description": "An orders API that queues orders for a worker. The task accepts different approaches: orders may reach the table through a queue or a stream, and the table may either be restorable to any point in time or keep a copy in another region. Neither is set yet, so r2 fails: turn on pointInTimeRecovery on orders and set recoveryPeriodDays, or give it replicaRegions (Properties tab), and watch the Task tab. Each alternative keeps its own verdict and evidence; one that cannot be decided makes the group undecidable, not failed.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "intake"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "intake",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-queue",
+              "access": "send"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "orders-queue",
+        "type": "aws.sqs",
+        "properties": {},
+        "meta": {
+          "position": {
+            "x": 660,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "worker",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-queue",
+              "access": "receive"
+            },
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "properties": {
+          "region": "eu-west-1",
+          "pointInTimeRecovery": false
+        },
+        "meta": {
+          "position": {
+            "x": 1100,
+            "y": 160
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "i1",
+        "from": "users",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "i2",
+        "from": "api",
+        "to": "intake",
+        "action": "invoke"
+      },
+      {
+        "id": "i3",
+        "from": "intake",
+        "to": "orders-queue",
+        "action": "send"
+      },
+      {
+        "id": "i4",
+        "from": "worker",
+        "to": "orders-queue",
+        "action": "receive"
+      },
+      {
+        "id": "i5",
+        "from": "worker",
+        "to": "orders",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "alternative-designs",
+    "title": "Orders with alternatives",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "any-of",
+        "description": "Orders reach the table through a queue or a stream, so intake keeps working when the workers are down.",
+        "requirements": [
+          {
+            "id": "r1-queue",
+            "type": "reachable",
+            "description": "Through an SQS queue.",
+            "from": {
+              "id": "users"
+            },
+            "to": {
+              "type": "aws.dynamodb"
+            },
+            "action": "write",
+            "via": [
+              {
+                "type": "aws.sqs"
+              }
+            ]
+          },
+          {
+            "id": "r1-stream",
+            "type": "reachable",
+            "description": "Through a Kinesis stream.",
+            "from": {
+              "id": "users"
+            },
+            "to": {
+              "type": "aws.dynamodb"
+            },
+            "action": "write",
+            "via": [
+              {
+                "type": "aws.kinesis"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "any-of",
+        "description": "Lost or damaged orders can be brought back.",
+        "requirements": [
+          {
+            "id": "r2-restore",
+            "type": "recoverable",
+            "description": "The table can be restored to any point in time.",
+            "select": {
+              "type": "aws.dynamodb"
+            },
+            "pointInTime": true
+          },
+          {
+            "id": "r2-copy",
+            "type": "redundant",
+            "description": "The table keeps a copy in another region.",
+            "select": {
+              "type": "aws.dynamodb"
+            },
+            "level": "region"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "type": "uses",
+        "description": "No servers to manage.",
+        "select": {
+          "type": "aws.ec2"
+        },
+        "max": 0
+      }
+    ]
+  }
+}

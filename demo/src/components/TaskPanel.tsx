@@ -1,4 +1,11 @@
-import type { Component, Finding, RequirementsResult, Task } from "solution-validator";
+import type {
+  Component,
+  Finding,
+  Requirement,
+  RequirementResult,
+  RequirementsResult,
+  Task,
+} from "solution-validator";
 
 interface TaskPanelProps {
   task: Task | undefined;
@@ -58,56 +65,13 @@ export function TaskPanel({ task, taskFindings, result, components }: TaskPanelP
             </span>
           </p>
           <ol className="checklist">
-            {result.requirements.map((requirement) => {
-              const definition = task.requirements.find((r) => r.id === requirement.requirement);
-              return (
-                <li key={requirement.requirement} className={`verdict-${requirement.verdict}`}>
-                  <div className="requirement-head">
-                    <span className={`verdict verdict-${requirement.verdict}`}>
-                      {requirement.verdict}
-                    </span>
-                    <strong>{requirement.requirement}</strong>
-                    <code>{requirement.type}</code>
-                    {Object.keys(requirement.meta).length > 0 && (
-                      <code className="meta">{JSON.stringify(requirement.meta)}</code>
-                    )}
-                  </div>
-                  {definition?.description && <div>{definition.description}</div>}
-                  {requirement.items && requirement.items.length > 0 ? (
-                    <>
-                      <div className="hint">
-                        Components:{" "}
-                        {requirement.items.filter((item) => item.verdict === "pass").length} of{" "}
-                        {requirement.items.length} pass
-                      </div>
-                      <ul className="requirement-items">
-                        {requirement.items.map((item) => (
-                          <li key={item.component}>
-                            <span className={`verdict verdict-${item.verdict}`}>
-                              {item.verdict}
-                            </span>{" "}
-                            <code>{item.component}</code>
-                            <ul>
-                              {item.evidence.map((evidence) => (
-                                <li key={`${evidence.code}:${evidence.message}`}>
-                                  {evidence.message}
-                                </li>
-                              ))}
-                            </ul>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <ul>
-                      {requirement.evidence.map((evidence) => (
-                        <li key={`${evidence.code}:${evidence.message}`}>{evidence.message}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
+            {result.requirements.map((requirement) => (
+              <RequirementView
+                key={requirement.requirement}
+                result={requirement}
+                definition={task.requirements.find((r) => r.id === requirement.requirement)}
+              />
+            ))}
           </ol>
           {result.findings
             .filter((finding) => finding.code.startsWith("TASK_"))
@@ -123,5 +87,71 @@ export function TaskPanel({ task, taskFindings, result, components }: TaskPanelP
         )
       )}
     </div>
+  );
+}
+
+interface RequirementViewProps {
+  result: RequirementResult;
+  definition: Requirement | undefined;
+}
+
+/** One requirement: its verdict, description and evidence, by component or by alternative. */
+function RequirementView({ result, definition }: RequirementViewProps) {
+  return (
+    <li className={`verdict-${result.verdict}`}>
+      <div className="requirement-head">
+        <span className={`verdict verdict-${result.verdict}`}>{result.verdict}</span>
+        <strong>{result.requirement}</strong>
+        <code>{result.type}</code>
+        {Object.keys(result.meta).length > 0 && (
+          <code className="meta">{JSON.stringify(result.meta)}</code>
+        )}
+      </div>
+      {definition?.description && <div>{definition.description}</div>}
+      {result.members ? (
+        <>
+          <div className="hint">{result.evidence[0]?.message}</div>
+          <ol className="checklist alternatives">
+            {result.members.map((member) => (
+              <RequirementView
+                key={member.requirement}
+                result={member}
+                definition={
+                  definition?.type === "any-of"
+                    ? definition.requirements.find((r) => r.id === member.requirement)
+                    : undefined
+                }
+              />
+            ))}
+          </ol>
+        </>
+      ) : result.items && result.items.length > 0 ? (
+        <>
+          <div className="hint">
+            Components: {result.items.filter((item) => item.verdict === "pass").length} of{" "}
+            {result.items.length} pass
+          </div>
+          <ul className="requirement-items">
+            {result.items.map((item) => (
+              <li key={item.component}>
+                <span className={`verdict verdict-${item.verdict}`}>{item.verdict}</span>{" "}
+                <code>{item.component}</code>
+                <ul>
+                  {item.evidence.map((evidence) => (
+                    <li key={`${evidence.code}:${evidence.message}`}>{evidence.message}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <ul>
+          {result.evidence.map((evidence) => (
+            <li key={`${evidence.code}:${evidence.message}`}>{evidence.message}</li>
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }

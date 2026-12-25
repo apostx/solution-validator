@@ -705,6 +705,17 @@ button.link:hover {
   color: var(--muted);
 }
 
+.checklist.alternatives {
+  margin: 0.4rem 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.checklist.alternatives > li {
+  margin-bottom: 0.3rem;
+  padding: 0.3rem 0.4rem;
+}
+
 .checklist ul.requirement-items {
   padding-left: 0;
   list-style: none;
