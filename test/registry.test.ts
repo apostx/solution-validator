@@ -6,9 +6,9 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.16.1",
-      "azure@0.5.1",
-      "core@0.2.4",
+      "aws@0.17.0",
+      "azure@0.6.0",
+      "core@0.2.5",
       "onprem@0.3.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -100,6 +100,7 @@ describe("createRegistry", () => {
       "zone.defaultFilter": 12,
       "gateway.translates": 12,
       "forwarder.healthChecks": 13,
+      controls: 14,
     };
     for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
       let needed = 1;
@@ -133,9 +134,36 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.16.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.17.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
+  });
+
+  it("indexes controls and lets packs define their own", () => {
+    const registry = createRegistry([
+      ...officialPacks,
+      testPack({
+        vocabulary: 14,
+        controls: [{ id: "acme.shiny", label: "Shiny" }],
+        types: [
+          {
+            id: "acme.box",
+            label: "Box",
+            category: "data-store",
+            traits: { controls: { "acme.shiny": true, versioning: { property: "versioning" } } },
+            properties: { versioning: { type: "boolean" } },
+          },
+        ],
+      }),
+    ]);
+    expect(registry.controls.map((control) => `${control.pack}:${control.id}`)).toEqual([
+      "core:encryption-in-transit",
+      "core:versioning",
+      "core:access-logging",
+      "core:deletion-protection",
+      "acme:acme.shiny",
+    ]);
+    expect(registry.getControl("versioning")?.label).toBe("Versioning");
   });
 
   it("throws a RegistryError with findings", () => {
@@ -294,6 +322,43 @@ describe("createRegistry", () => {
               category: "compute",
               traits: { principal: { grants: { property: "grants" } } },
               properties: { grants: { type: "array", items: { type: "string" } } },
+            },
+          ],
+        }),
+      ],
+      "PACK_BINDING_MISMATCH",
+    ],
+    [
+      "a control that no visible pack defines",
+      [
+        officialPacks[0],
+        testPack({
+          vocabulary: 14,
+          types: [
+            {
+              id: "acme.box",
+              label: "Box",
+              category: "data-store",
+              traits: { controls: { "acme.shiny": true } },
+            },
+          ],
+        }),
+      ],
+      "PACK_REFERENCE_UNKNOWN",
+    ],
+    [
+      "a control bound to a property that is not a boolean",
+      [
+        officialPacks[0],
+        testPack({
+          vocabulary: 14,
+          types: [
+            {
+              id: "acme.box",
+              label: "Box",
+              category: "data-store",
+              traits: { controls: { versioning: { property: "versioning" } } },
+              properties: { versioning: { type: "string" } },
             },
           ],
         }),

@@ -5,6 +5,7 @@
       "type": "aws.api-gateway",
       "category": "edge",
       "traits": [
+        "controls",
         "endpoint",
         "forwarder",
         "redundancy"
@@ -23,6 +24,7 @@
       "traits": [
         "access-controlled",
         "authenticator",
+        "controls",
         "endpoint",
         "principal",
         "redundancy"
@@ -43,6 +45,7 @@
       "traits": [
         "access-controlled",
         "backup",
+        "controls",
         "encryption",
         "endpoint",
         "redundancy"
@@ -61,6 +64,7 @@
       "traits": [
         "access-controlled",
         "backup",
+        "controls",
         "encryption",
         "endpoint",
         "redundancy"
