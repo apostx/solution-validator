@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–25 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–26 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -58,7 +58,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 23 | Backups and point-in-time recovery | 0.23.0 | Q37 | Done |
 | 24 | Network defaults | 0.24.0 (0.23.1) | Q38 | Done |
 | 25 | Azure DNS routing | 0.25.0 (0.25.1) | Q39 | Done |
-| 26 | Configuration controls | 0.26.0 | Q40 | Proposed |
+| 26 | Configuration controls | 0.26.0 | Q40 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -279,9 +279,16 @@ The owner approved the next backlog item: DNS-based routing for Azure.
 - **Demo:** an API in two regions behind Traffic Manager and a custom domain, and a website behind Front Door that falls back to a static site.
 - **Follow-up (0.25.1):** the Application Load Balancer and Application Gateway check the health of their targets (`aws` 0.16.1, `azure` 0.5.1).
 
+### Iteration 26 — Configuration controls (0.26.0)
+
+The owner approved option A of Q40 for the rest of #36.
+
+- **Library:** packs define controls; trait vocabulary 14 adds the `controls` trait; the `configured` requirement checks that selected components have controls on (Q40).
+- **Packs:** `core` 0.2.5 defines `encryption-in-transit`, `versioning`, `access-logging` and `deletion-protection`; `aws` 0.17.0 and `azure` 0.6.0 bind them on their storage, database, messaging, compute and edge types.
+- **Demo:** hardened settings for a site behind CloudFront and an orders API, whose API Gateway does not log requests.
+
 ## Backlog (not scheduled; each item needs approval)
 
-From ArchitectMate's issues; see the issues for details.
+From ArchitectMate's issues; see the issues for details. No item is open.
 
-- **Proposed:** Iteration 26, configuration controls for the rest of #36 (encryption in transit, versioning, access logging, deletion protection); see Q40 in [design.md](design.md#proposal-for-iteration-26-q40-proposed).
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

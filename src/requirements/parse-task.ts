@@ -99,9 +99,17 @@ function checkTask(task: Task, registry: Registry): Finding[] {
       requirement.type === "redundant" ||
       requirement.type === "failover" ||
       requirement.type === "recoverable" ||
-      requirement.type === "encrypted"
+      requirement.type === "encrypted" ||
+      requirement.type === "configured"
     ) {
       checkSelector(requirement.id, `${path}/select`, requirement.select);
+      if (requirement.type === "configured") {
+        requirement.controls.forEach((control, position) => {
+          if (!usable(registry.getControl(control)?.pack)) {
+            unknown(requirement.id, `${path}/controls/${position}`, "control", control);
+          }
+        });
+      }
       if (
         requirement.type === "uses" &&
         requirement.min !== undefined &&

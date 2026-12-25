@@ -31,8 +31,9 @@ The boundary is that configuration can only *combine* behaviors the engine knows
 | **Trait** | A behavior the engine can evaluate, with a parameter schema. | Library code (versioned with the library) |
 | **Category** | A functional classification: `compute`, `data-store`, `network`, `edge`, `messaging`, `external`, … It has no behavior. Palettes, selectors and statistics use it. | Packs |
 | **Action** | A kind of interaction an intent asks for: `invoke`, `read`, `write`, `connect`, … | Packs (`core` pack for common ones) |
+| **Control** | A setting that no analysis evaluates but requirements can check: `encryption-in-transit`, `versioning`, `access-logging`, `deletion-protection`, … Types declare them with the `controls` trait. | Packs (`core` pack for common ones) |
 | **Component type** | Id, label, category, traits with parameters, property schema, defaults, `accepts` rules, `meta`. | Packs |
-| **Pack** | A versioned JSON bundle of types, categories, actions and port names. | JSON file |
+| **Pack** | A versioned JSON bundle of types, categories, actions, port names and controls. | JSON file |
 
 ## 3. Packs
 
@@ -65,6 +66,7 @@ const parsed = parseSolution(json, registry);
 | `encryption` | How a component encrypts its data at rest. | encrypted at rest (fixed or a setting); the customer-managed key, whose grants the data's users also need |
 | `backup` | Keeps backups the component can be restored from, or, as a backup plan, backs up other components. | backups on (fixed or a setting); point-in-time recovery; retention days; copy regions; the components a plan covers |
 | `authenticator` | Can authenticate the callers of other components' endpoints. | none |
+| `controls` | Which configuration controls a component has on. No analysis reads them; `configured` requirements do. | control id → on (fixed or a setting) |
 
 ### How an intent is verified
 
@@ -160,6 +162,7 @@ The table below checks whether the proposed vocabulary covers the components the
 | DNS routing and failover | Route 53 record (health checks, failover routing) | Traffic Manager profile (endpoint monitoring, priority routing); DNS record (no health checks) | — | `forwarder` (`healthCheckField` or `healthChecks`, `ordered`), `redundancy` (`global`) |
 | Global HTTP entry with failover | CloudFront | Front Door (health probes, origin priorities) | — | `forwarder` (`healthChecks`, `ordered`), `redundancy` (`global`) |
 | Backups | RDS automated backups, DynamoDB point-in-time recovery, EFS automatic backups, AWS Backup plan | Cosmos DB periodic or continuous backup | — | `backup` (`enabled`, `pointInTime`, `retentionDays`, `copyRegions`, `covers`) |
+| Configuration controls | S3 TLS-only bucket policy, versioning and access logs; RDS TLS-only parameter and deletion protection; DynamoDB deletion protection; ALB access logs and deletion protection; CloudFront HTTPS only and logs; API Gateway access logs | Storage secure transfer and blob versioning; Function App HTTPS only; Front Door HTTPS only; diagnostic settings for request logs | — | `controls` |
 
 Every row maps onto the traits. No row needs provider-specific engine code.
 

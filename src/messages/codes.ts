@@ -743,6 +743,19 @@ export const EVIDENCE_CODES = {
     template: "{component} is encrypted with a provider-managed key, not a customer-managed one.",
     description: "The requirement asks for a customer-managed key, and the component uses none.",
   },
+  CONTROL_ON: {
+    template: "{component} has {control} on.",
+    description: "The control is on for the component (`configured` requirement).",
+  },
+  CONTROL_OFF: {
+    template: "{component} has {control} off.",
+    description: "The control is off for the component, so the `configured` requirement fails.",
+  },
+  CONTROL_NOT_MODELED: {
+    template: "{type} does not model {control}, so whether {component} has it is not known.",
+    description:
+      "The component's type does not declare the control in its `controls` trait; the requirement is undecidable rather than assuming either way.",
+  },
   ENCRYPTION_OFF: {
     template: "{component} is not encrypted at rest.",
     description: "The component's data at rest is not encrypted.",

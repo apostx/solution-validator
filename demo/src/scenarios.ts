@@ -14,6 +14,7 @@ import defaultSecurityGroup from "./scenarios/default-security-group.json";
 import dnsFailover from "./scenarios/dns-failover.json";
 import dualStack from "./scenarios/dual-stack.json";
 import encryptedOrders from "./scenarios/encrypted-orders.json";
+import hardenedSettings from "./scenarios/hardened-settings.json";
 import highAvailability from "./scenarios/high-availability.json";
 import multiRegion from "./scenarios/multi-region.json";
 import onpremWebTier from "./scenarios/onprem-web-tier.json";
@@ -58,6 +59,7 @@ export const SCENARIOS: Scenario[] = [
   multiRegion as Scenario,
   dnsFailover as Scenario,
   backups as Scenario,
+  hardenedSettings as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,

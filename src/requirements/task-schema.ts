@@ -198,6 +198,23 @@ export const RecoverableRequirement = Type.Object(
 );
 export type RecoverableRequirement = Type.Static<typeof RecoverableRequirement>;
 
+/**
+ * Every matching component has every listed control on, such as encryption in transit or
+ * versioning. Controls are defined by packs; a type that does not declare one leaves it
+ * unknown.
+ */
+export const ConfiguredRequirement = Type.Object(
+  {
+    ...requirementBase,
+    type: Type.Literal("configured"),
+    select: Selector,
+    /** The ids of the controls that must be on. */
+    controls: Type.Array(Reference, { minItems: 1, uniqueItems: true }),
+  },
+  closed,
+);
+export type ConfiguredRequirement = Type.Static<typeof ConfiguredRequirement>;
+
 export const Requirement = Type.Union([
   ReachableRequirement,
   NotReachableRequirement,
@@ -207,6 +224,7 @@ export const Requirement = Type.Union([
   FailoverRequirement,
   EncryptedRequirement,
   RecoverableRequirement,
+  ConfiguredRequirement,
 ]);
 export type Requirement = Type.Static<typeof Requirement>;
 

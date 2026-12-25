@@ -1,12 +1,12 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
-  "vocabulary": 13,
+  "vocabulary": 14,
   "requires": {
-    "core": "^0.2.4"
+    "core": "^0.2.5"
   },
   "types": [
     {
@@ -34,6 +34,12 @@
           "managed": true,
           "region": {
             "property": "region"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": true,
+          "access-logging": {
+            "property": "accessLogging"
           }
         }
       },
@@ -83,6 +89,12 @@
           "type": "string",
           "title": "Region",
           "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
+        },
+        "accessLogging": {
+          "type": "boolean",
+          "title": "Access logging",
+          "description": "The stage writes access logs to CloudWatch Logs.",
+          "default": false
         }
       },
       "terraform": {
@@ -99,7 +111,8 @@
           }
         },
         "notes": [
-          "Routes, integrations, the authorizer and a stage (aws_apigatewayv2_route, aws_apigatewayv2_integration, aws_apigatewayv2_authorizer, aws_apigatewayv2_stage) are not exported. A private endpoint needs a REST API instead."
+          "Routes, integrations, the authorizer and a stage (aws_apigatewayv2_route, aws_apigatewayv2_integration, aws_apigatewayv2_authorizer, aws_apigatewayv2_stage) are not exported. A private endpoint needs a REST API instead.",
+          "Access logging is the stage's access_log_settings with a log group; it is not exported."
         ]
       }
     },
@@ -129,7 +142,10 @@
             "property": "region"
           }
         },
-        "authenticator": {}
+        "authenticator": {},
+        "controls": {
+          "encryption-in-transit": true
+        }
       },
       "accepts": [
         {
@@ -286,6 +302,12 @@
           "retentionDays": {
             "property": "recoveryPeriodDays"
           }
+        },
+        "controls": {
+          "encryption-in-transit": true,
+          "deletion-protection": {
+            "property": "deletionProtection"
+          }
         }
       },
       "accepts": [
@@ -316,6 +338,9 @@
           },
           "region": {
             "property": "region"
+          },
+          "deletion_protection_enabled": {
+            "property": "deletionProtection"
           }
         },
         "notes": [
@@ -384,6 +409,12 @@
           "minimum": 1,
           "maximum": 35,
           "default": 35
+        },
+        "deletionProtection": {
+          "type": "boolean",
+          "title": "Deletion protection",
+          "description": "The table cannot be deleted while it is on.",
+          "default": false
         }
       }
     },
@@ -425,6 +456,17 @@
         },
         "backup": {
           "enabled": false
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "requireTls"
+          },
+          "versioning": {
+            "property": "versioning"
+          },
+          "access-logging": {
+            "property": "accessLogging"
+          }
         }
       },
       "accepts": [
@@ -487,6 +529,24 @@
             "x-component-ref": true
           },
           "default": []
+        },
+        "requireTls": {
+          "type": "boolean",
+          "title": "TLS only",
+          "description": "A bucket policy denies requests that do not use TLS (aws:SecureTransport).",
+          "default": false
+        },
+        "versioning": {
+          "type": "boolean",
+          "title": "Versioning",
+          "description": "Keeps previous versions of objects when they are overwritten or deleted.",
+          "default": false
+        },
+        "accessLogging": {
+          "type": "boolean",
+          "title": "Server access logging",
+          "description": "Logs requests to a log bucket.",
+          "default": false
         }
       },
       "terraform": {
@@ -545,7 +605,9 @@
         "notes": [
           "Public reads also need a bucket policy (aws_s3_bucket_policy), which is not exported.",
           "Encryption with a KMS key (aws_s3_bucket_server_side_encryption_configuration) is not exported.",
-          "Replication (aws_s3_bucket_replication_configuration, with versioning and a role) is not exported."
+          "Replication (aws_s3_bucket_replication_configuration, with versioning and a role) is not exported.",
+          "Encryption in transit is a bucket policy that denies requests without TLS (aws:SecureTransport is false); it is not exported.",
+          "Versioning is an aws_s3_bucket_versioning resource and server access logging an aws_s3_bucket_logging resource with a target bucket; they are not exported."
         ]
       }
     },
@@ -578,6 +640,11 @@
           },
           "key": {
             "property": "kmsKey"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "requireTls"
           }
         }
       },
@@ -630,6 +697,12 @@
           "type": "string",
           "title": "Region",
           "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
+        },
+        "requireTls": {
+          "type": "boolean",
+          "title": "TLS only",
+          "description": "A resource policy denies requests that do not use TLS (aws:SecureTransport).",
+          "default": false
         }
       },
       "terraform": {
@@ -650,7 +723,8 @@
           }
         },
         "notes": [
-          "Queue policies for SNS or EventBridge deliveries and Lambda event source mappings (aws_lambda_event_source_mapping) are not exported."
+          "Queue policies for SNS or EventBridge deliveries and Lambda event source mappings (aws_lambda_event_source_mapping) are not exported.",
+          "TLS only is a resource policy that denies requests without TLS (aws:SecureTransport is false); it is not exported."
         ]
       }
     },
@@ -687,6 +761,11 @@
           },
           "key": {
             "property": "kmsKey"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "requireTls"
           }
         }
       },
@@ -749,6 +828,12 @@
           "type": "string",
           "title": "Region",
           "description": "The AWS region it runs in, such as eu-central-1. A region is the failure domain above the availability zones."
+        },
+        "requireTls": {
+          "type": "boolean",
+          "title": "TLS only",
+          "description": "A resource policy denies requests that do not use TLS (aws:SecureTransport).",
+          "default": false
         }
       },
       "terraform": {
@@ -767,7 +852,8 @@
         },
         "notes": [
           "Subscriptions (aws_sns_topic_subscription) and the queue policies they need are not exported.",
-          "Encryption without a customer-managed key needs kms_master_key_id = \"alias/aws/sns\"."
+          "Encryption without a customer-managed key needs kms_master_key_id = \"alias/aws/sns\".",
+          "TLS only is a resource policy that denies requests without TLS (aws:SecureTransport is false); it is not exported."
         ]
       }
     },
@@ -1919,6 +2005,14 @@
         "redundancy": {
           "managed": true,
           "global": true
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "httpsOnly"
+          },
+          "access-logging": {
+            "property": "accessLogging"
+          }
         }
       },
       "accepts": [
@@ -1948,6 +2042,18 @@
             "required": ["target"]
           },
           "default": []
+        },
+        "httpsOnly": {
+          "type": "boolean",
+          "title": "HTTPS only",
+          "description": "The viewer protocol policy is redirect-to-https or https-only, so viewers do not send requests over HTTP.",
+          "default": false
+        },
+        "accessLogging": {
+          "type": "boolean",
+          "title": "Standard logging",
+          "description": "Logs viewer requests to a log bucket.",
+          "default": false
         }
       }
     },
@@ -1972,6 +2078,14 @@
           },
           "authorizes": true,
           "healthChecks": true
+        },
+        "controls": {
+          "access-logging": {
+            "property": "accessLogging"
+          },
+          "deletion-protection": {
+            "property": "deletionProtection"
+          }
         }
       },
       "accepts": [
@@ -2014,6 +2128,18 @@
           "title": "Authentication",
           "description": "The Cognito user pool that users must sign in with before their requests reach the targets (an authenticate-cognito listener action). Unset: no sign-in.",
           "x-component-ref": true
+        },
+        "accessLogging": {
+          "type": "boolean",
+          "title": "Access logs",
+          "description": "Logs requests to an S3 bucket.",
+          "default": false
+        },
+        "deletionProtection": {
+          "type": "boolean",
+          "title": "Deletion protection",
+          "description": "The load balancer cannot be deleted while it is on.",
+          "default": false
         }
       },
       "terraform": {
@@ -2043,10 +2169,14 @@
               "property": "attachedTo"
             },
             "attribute": "id"
+          },
+          "enable_deletion_protection": {
+            "property": "deletionProtection"
           }
         },
         "notes": [
-          "Targets become target groups and listeners (aws_lb_target_group, aws_lb_listener), which are not exported, nor is the listener's authenticate-cognito action."
+          "Targets become target groups and listeners (aws_lb_target_group, aws_lb_listener), which are not exported, nor is the listener's authenticate-cognito action.",
+          "Access logs are an access_logs block with a bucket; it is not exported."
         ]
       }
     },
@@ -2192,6 +2322,14 @@
           "copyRegions": {
             "property": "backupCopyRegions"
           }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "requireTls"
+          },
+          "deletion-protection": {
+            "property": "deletionProtection"
+          }
         }
       },
       "accepts": [
@@ -2257,6 +2395,17 @@
             "type": "string"
           },
           "default": []
+        },
+        "requireTls": {
+          "type": "boolean",
+          "title": "TLS only",
+          "description": "The database rejects connections without TLS: rds.force_ssl (PostgreSQL, on by default from version 15) or require_secure_transport (MySQL, off by default) in its parameter group. Unset: depends on the engine version."
+        },
+        "deletionProtection": {
+          "type": "boolean",
+          "title": "Deletion protection",
+          "description": "The instance cannot be deleted while it is on.",
+          "default": false
         }
       },
       "terraform": {
@@ -2302,11 +2451,15 @@
           },
           "backup_retention_period": {
             "property": "backupRetentionDays"
+          },
+          "deletion_protection": {
+            "property": "deletionProtection"
           }
         },
         "notes": [
           "Set instance_class, allocated_storage, the credentials and a DB subnet group with the subnets it is placed in.",
-          "Copies of automated backups in other regions (aws_db_instance_automated_backups_replication) are not exported."
+          "Copies of automated backups in other regions (aws_db_instance_automated_backups_replication) are not exported.",
+          "TLS only is a parameter of the DB parameter group (rds.force_ssl or require_secure_transport); it is not exported."
         ]
       }
     },
@@ -2323,6 +2476,11 @@
         "redundancy": {
           "spread": {
             "property": "multiAz"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "transitEncryption"
           }
         }
       },
@@ -2347,6 +2505,12 @@
           "title": "Multi-AZ",
           "description": "Replicas in other availability zones with automatic failover (Redis and Valkey). Without it, the cluster's data lives in one availability zone.",
           "default": false
+        },
+        "transitEncryption": {
+          "type": "boolean",
+          "title": "Encryption in transit",
+          "description": "Clients must connect with TLS.",
+          "default": false
         }
       },
       "terraform": {
@@ -2367,7 +2531,8 @@
           }
         },
         "notes": [
-          "Set node_type, num_cache_nodes and a subnet group with the subnets it is placed in; Multi-AZ Redis or Valkey needs an aws_elasticache_replication_group instead."
+          "Set node_type, num_cache_nodes and a subnet group with the subnets it is placed in; Multi-AZ Redis or Valkey needs an aws_elasticache_replication_group instead.",
+          "Encryption in transit for Redis or Valkey needs an aws_elasticache_replication_group with transit_encryption_enabled; it is not exported."
         ]
       }
     },

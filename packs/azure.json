@@ -1,12 +1,12 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups), with backups.",
-  "vocabulary": 13,
+  "vocabulary": 14,
   "requires": {
-    "core": "^0.2.0"
+    "core": "^0.2.5"
   },
   "types": [
     {
@@ -40,6 +40,14 @@
           },
           "region": {
             "property": "location"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "httpsOnly"
+          },
+          "access-logging": {
+            "property": "diagnosticLogs"
           }
         }
       },
@@ -120,6 +128,18 @@
           "type": "string",
           "title": "Location",
           "description": "The Azure region it runs in, such as westeurope. A region is the failure domain above the availability zones. Unset in Terraform: var.location."
+        },
+        "httpsOnly": {
+          "type": "boolean",
+          "title": "HTTPS only",
+          "description": "Redirects HTTP requests to HTTPS.",
+          "default": false
+        },
+        "diagnosticLogs": {
+          "type": "boolean",
+          "title": "Diagnostic logs",
+          "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
+          "default": false
         }
       },
       "terraform": {
@@ -134,10 +154,14 @@
           },
           "resource_group_name": {
             "variable": "resource_group_name"
+          },
+          "https_only": {
+            "property": "httpsOnly"
           }
         },
         "notes": [
-          "Set service_plan_id, the storage account and site_config. Its role assignments become azurerm_role_assignment resources, which are not exported."
+          "Set service_plan_id, the storage account and site_config. Its role assignments become azurerm_role_assignment resources, which are not exported.",
+          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
         ]
       }
     },
@@ -166,6 +190,11 @@
           },
           "region": {
             "property": "location"
+          }
+        },
+        "controls": {
+          "access-logging": {
+            "property": "diagnosticLogs"
           }
         }
       },
@@ -215,6 +244,12 @@
           "type": "string",
           "title": "Location",
           "description": "The Azure region it runs in, such as westeurope. A region is the failure domain above the availability zones. Unset in Terraform: var.location."
+        },
+        "diagnosticLogs": {
+          "type": "boolean",
+          "title": "Diagnostic logs",
+          "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
+          "default": false
         }
       },
       "terraform": {
@@ -232,7 +267,8 @@
           }
         },
         "notes": [
-          "Set publisher_name, publisher_email and sku_name. APIs and backends are not exported."
+          "Set publisher_name, publisher_email and sku_name. APIs and backends are not exported.",
+          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
         ]
       }
     },
@@ -269,6 +305,9 @@
           "pointInTime": {
             "property": "continuousBackup"
           }
+        },
+        "controls": {
+          "encryption-in-transit": true
         }
       },
       "accepts": [
@@ -384,6 +423,17 @@
           "managed": {
             "property": "zoneRedundant"
           }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "secureTransfer"
+          },
+          "versioning": {
+            "property": "versioning"
+          },
+          "access-logging": {
+            "property": "diagnosticLogs"
+          }
         }
       },
       "accepts": [
@@ -419,6 +469,24 @@
           "title": "Zone redundant",
           "description": "ZRS or GZRS. LRS and GRS keep the copies in the primary region in one datacenter.",
           "default": false
+        },
+        "secureTransfer": {
+          "type": "boolean",
+          "title": "Secure transfer required",
+          "description": "The storage account accepts only HTTPS requests. On by default.",
+          "default": true
+        },
+        "versioning": {
+          "type": "boolean",
+          "title": "Versioning",
+          "description": "Blob versioning keeps previous versions of blobs.",
+          "default": false
+        },
+        "diagnosticLogs": {
+          "type": "boolean",
+          "title": "Diagnostic logs",
+          "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
+          "default": false
         }
       },
       "terraform": {
@@ -436,7 +504,9 @@
           }
         },
         "notes": [
-          "Set storage_account_id of a storage account (azurerm_storage_account); zone redundancy is its account_replication_type, ZRS."
+          "Set storage_account_id of a storage account (azurerm_storage_account); zone redundancy is its account_replication_type, ZRS.",
+          "Secure transfer (https_traffic_only_enabled) and versioning (blob_properties versioning_enabled) are settings of the storage account; they are not exported.",
+          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
         ]
       }
     },
@@ -1110,6 +1180,11 @@
           "domains": {
             "property": "zones"
           }
+        },
+        "controls": {
+          "access-logging": {
+            "property": "diagnosticLogs"
+          }
         }
       },
       "accepts": [
@@ -1156,6 +1231,12 @@
             "enum": ["1", "2", "3"]
           },
           "default": []
+        },
+        "diagnosticLogs": {
+          "type": "boolean",
+          "title": "Diagnostic logs",
+          "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
+          "default": false
         }
       },
       "terraform": {
@@ -1175,7 +1256,8 @@
           }
         },
         "notes": [
-          "Set the sku, a gateway_ip_configuration in its subnet, the frontend, backend pools, listeners and routing rules."
+          "Set the sku, a gateway_ip_configuration in its subnet, the frontend, backend pools, listeners and routing rules.",
+          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
         ]
       }
     },
@@ -1281,6 +1363,14 @@
         "redundancy": {
           "managed": true,
           "global": true
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "httpsOnly"
+          },
+          "access-logging": {
+            "property": "diagnosticLogs"
+          }
         }
       },
       "accepts": [
@@ -1322,6 +1412,17 @@
           "title": "Priority routing",
           "description": "Origins get different priorities: the first healthy one gets the traffic and the others are standbys. Otherwise all origins share the traffic by latency and weight.",
           "default": false
+        },
+        "httpsOnly": {
+          "type": "boolean",
+          "title": "HTTPS only",
+          "description": "Routes accept HTTPS only, or redirect HTTP to HTTPS. Unset: not known; the portal and Terraform turn the redirect on by default, the API does not."
+        },
+        "diagnosticLogs": {
+          "type": "boolean",
+          "title": "Diagnostic logs",
+          "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
+          "default": false
         }
       },
       "terraform": {
@@ -1352,7 +1453,8 @@
           }
         ],
         "notes": [
-          "The origin group (azurerm_cdn_frontdoor_origin_group with load_balancing and health_probe), its origins (azurerm_cdn_frontdoor_origin with priorities) and routes (azurerm_cdn_frontdoor_route with path patterns) are not exported."
+          "The origin group (azurerm_cdn_frontdoor_origin_group with load_balancing and health_probe), its origins (azurerm_cdn_frontdoor_origin with priorities) and routes (azurerm_cdn_frontdoor_route with path patterns) are not exported.",
+          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
         ]
       }
     },

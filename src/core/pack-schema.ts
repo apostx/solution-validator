@@ -98,7 +98,17 @@ export const PortDefinition = Type.Object(
 );
 export type PortDefinition = Type.Static<typeof PortDefinition>;
 
-/** A versioned bundle of component types, categories, actions and ports. */
+/**
+ * A setting that requirements can check and types can declare through the `controls` trait,
+ * such as encryption in transit.
+ */
+export const ControlDefinition = Type.Object(
+  { id: Name, label: Label, description: Description },
+  closed,
+);
+export type ControlDefinition = Type.Static<typeof ControlDefinition>;
+
+/** A versioned bundle of component types, categories, actions, ports and controls. */
 export const Pack = Type.Object(
   {
     $schema: Type.Optional(Type.String()),
@@ -115,6 +125,7 @@ export const Pack = Type.Object(
     categories: Type.Optional(Type.Array(CategoryDefinition)),
     actions: Type.Optional(Type.Array(ActionDefinition)),
     ports: Type.Optional(Type.Array(PortDefinition)),
+    controls: Type.Optional(Type.Array(ControlDefinition)),
     types: Type.Optional(Type.Array(TypeDefinition)),
     /** Terraform providers and input variables for the export. */
     terraform: Type.Optional(TerraformPackSettings),

@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "label": "Core",
-  "description": "Provider-neutral basics: common categories, actions, ports and the internet.",
-  "vocabulary": 1,
+  "description": "Provider-neutral basics: common categories, actions, ports, configuration controls and the internet.",
+  "vocabulary": 14,
   "categories": [
     {
       "id": "compute",
@@ -128,6 +128,28 @@
       "label": "NFS",
       "protocol": "tcp",
       "port": 2049
+    }
+  ],
+  "controls": [
+    {
+      "id": "encryption-in-transit",
+      "label": "Encryption in transit",
+      "description": "The component accepts only encrypted (TLS) connections."
+    },
+    {
+      "id": "versioning",
+      "label": "Versioning",
+      "description": "Previous versions of stored objects are kept when they are overwritten or deleted."
+    },
+    {
+      "id": "access-logging",
+      "label": "Access logging",
+      "description": "Requests to the component are logged."
+    },
+    {
+      "id": "deletion-protection",
+      "label": "Deletion protection",
+      "description": "The component cannot be deleted until the protection is turned off."
     }
   ],
   "types": [

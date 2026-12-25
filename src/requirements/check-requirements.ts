@@ -26,6 +26,7 @@ import { createFinding, type Finding, sortFindings } from "../messages/finding";
 import { compareStrings, sortedUnique } from "../util/compare";
 import type {
   AuthenticatedRequirement,
+  ConfiguredRequirement,
   EncryptedRequirement,
   FailoverRequirement,
   NotReachableRequirement,
@@ -205,6 +206,8 @@ function checkRequirement(context: RequirementContext, requirement: Requirement)
       return checkRecoverable(context, requirement);
     case "encrypted":
       return checkEncrypted(context, requirement);
+    case "configured":
+      return checkConfigured(context, requirement);
   }
 }
 
@@ -839,6 +842,43 @@ function checkEncrypted(context: RequirementContext, requirement: EncryptedRequi
     } else {
       verdicts.push("pass");
       evidence.push(createEvidence("ENCRYPTED_PROVIDER_KEY", { component: component.id }));
+    }
+  }
+  return { verdict: combineVerdicts(verdicts), evidence };
+}
+
+/** Every selected component has every required control on. */
+function checkConfigured(context: RequirementContext, requirement: ConfiguredRequirement): Outcome {
+  const matches = selectComponents(context.model, requirement.select);
+  if (matches.length === 0) {
+    return {
+      verdict: "fail",
+      evidence: [
+        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
+      ],
+    };
+  }
+  const evidence: Evidence[] = [];
+  const verdicts: Verdict[] = [];
+  for (const component of matches) {
+    const type = context.model.getType(component);
+    for (const control of requirement.controls) {
+      const params = { component: component.id, control };
+      const binding = type?.traits.controls?.[control];
+      if (!type || binding === undefined) {
+        verdicts.push("undecidable");
+        evidence.push(createEvidence("CONTROL_NOT_MODELED", { ...params, type: component.type }));
+        continue;
+      }
+      const value = context.access.resolver.resolve(component, type, binding);
+      evidence.push(...value.evidence);
+      if (!value.known) {
+        verdicts.push("undecidable");
+        continue;
+      }
+      const on = value.value === true;
+      verdicts.push(on ? "pass" : "fail");
+      evidence.push(createEvidence(on ? "CONTROL_ON" : "CONTROL_OFF", params));
     }
   }
   return { verdict: combineVerdicts(verdicts), evidence };
