@@ -1,0 +1,205 @@
+{
+  "id": "hardened-settings",
+  "title": "Hardened settings (TLS, versioning, logs)",
+  "description": "A site served from an S3 bucket through CloudFront and an orders API on API Gateway, Lambda and DynamoDB. The task checks settings that no analysis looks at: connections use TLS, the bucket keeps versions, edge services log requests and the table is protected from deletion. The API's access logging is off, so requirement r3 fails: turn on accessLogging on api (Properties tab) and watch the Task tab. Under the strict policy an unset setting is undecidable; switch to pack defaults to read it as the provider's default.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "cdn",
+        "type": "aws.cloudfront",
+        "properties": {
+          "origins": [
+            {
+              "target": "site"
+            }
+          ],
+          "httpsOnly": true,
+          "accessLogging": true
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "site",
+        "type": "aws.s3",
+        "properties": {
+          "publicAccess": false,
+          "requireTls": true,
+          "versioning": true,
+          "accessLogging": true
+        },
+        "meta": {
+          "position": {
+            "x": 460,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "handler"
+            }
+          ],
+          "accessLogging": false
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 280
+          }
+        }
+      },
+      {
+        "id": "handler",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "read-write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 460,
+            "y": 280
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "properties": {
+          "deletionProtection": true
+        },
+        "meta": {
+          "position": {
+            "x": 700,
+            "y": 280
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "i1",
+        "from": "users",
+        "to": "cdn",
+        "action": "read",
+        "port": "https"
+      },
+      {
+        "id": "i2",
+        "from": "cdn",
+        "to": "site",
+        "action": "read"
+      },
+      {
+        "id": "i3",
+        "from": "users",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "i4",
+        "from": "api",
+        "to": "handler",
+        "action": "invoke"
+      },
+      {
+        "id": "i5",
+        "from": "handler",
+        "to": "orders",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "hardened-settings",
+    "title": "Hardened settings",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "configured",
+        "description": "Data stores accept only encrypted connections.",
+        "select": {
+          "category": "data-store"
+        },
+        "controls": ["encryption-in-transit"]
+      },
+      {
+        "id": "r2",
+        "type": "configured",
+        "description": "Buckets keep previous versions and log requests.",
+        "select": {
+          "type": "aws.s3"
+        },
+        "controls": ["versioning", "access-logging"]
+      },
+      {
+        "id": "r3",
+        "type": "configured",
+        "description": "Edge services accept only HTTPS and log requests.",
+        "select": {
+          "category": "edge"
+        },
+        "controls": ["encryption-in-transit", "access-logging"]
+      },
+      {
+        "id": "r4",
+        "type": "configured",
+        "description": "Tables are protected from deletion.",
+        "select": {
+          "type": "aws.dynamodb"
+        },
+        "controls": ["deletion-protection"]
+      },
+      {
+        "id": "r5",
+        "type": "reachable",
+        "description": "Users can place orders.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "type": "aws.dynamodb"
+        },
+        "action": "write"
+      }
+    ]
+  }
+}
