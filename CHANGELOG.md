@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.0](https://github.com/apostx/solution-validator/compare/v0.26.1...v0.27.0) (2026-12-25)
+
+
+### Features
+
+* return per-component results for requirements (iteration 27) ([#82](https://github.com/apostx/solution-validator/issues/82)) ([92d14d6](https://github.com/apostx/solution-validator/commit/92d14d6bf4818116f9db87fb41c55e2cb062551e))
+
 ## [0.26.1](https://github.com/apostx/solution-validator/compare/v0.26.0...v0.26.1) (2026-12-25)
 
 
