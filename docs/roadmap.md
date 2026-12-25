@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–26 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 27** (Iterations 0–26 are done; Iteration 27 is approved)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -58,7 +58,17 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 23 | Backups and point-in-time recovery | 0.23.0 | Q37 | Done |
 | 24 | Network defaults | 0.24.0 (0.23.1) | Q38 | Done |
 | 25 | Azure DNS routing | 0.25.0 (0.25.1) | Q39 | Done |
-| 26 | Configuration controls | 0.26.0 | Q40 | Done |
+| 26 | Configuration controls | 0.26.0 (0.26.1) | Q40 | Done |
+| 27 | Per-component requirement results | 0.27.0 | Q41 | Approved |
+| 28 | Alternatives in tasks | 0.28.0 | Q42 | Proposed |
+| 29 | Network peering and transit | 0.29.0 | Q43 | Proposed |
+| 30 | Hybrid connectivity | 0.30.0 | Q44 | Proposed |
+| 31 | Private endpoints | 0.31.0 | Q45 | Proposed |
+| 32 | Azure data and messaging | 0.32.0 | Q46 | Proposed |
+| 33 | Azure identity, routing and containers | 0.33.0 | Q47 | Proposed |
+| 34 | Google Cloud pack | 0.34.0 | Q48 | Proposed |
+| 35 | More controls | 0.35.0 | Q49 | Proposed |
+| 36 | API review before 1.0 | 0.36.0 | Q50 | Proposed |
 
 ### Iteration 0 — Foundations
 
@@ -286,9 +296,12 @@ The owner approved option A of Q40 for the rest of #36.
 - **Library:** packs define controls; trait vocabulary 14 adds the `controls` trait; the `configured` requirement checks that selected components have controls on (Q40).
 - **Packs:** `core` 0.2.5 defines `encryption-in-transit`, `versioning`, `access-logging` and `deletion-protection`; `aws` 0.17.0 and `azure` 0.6.0 bind them on their storage, database, messaging, compute and edge types.
 - **Demo:** hardened settings for a site behind CloudFront and an orders API, whose API Gateway does not log requests.
+- **Follow-up (0.26.1):** `redundant` and `failover` say why a component does not survive on its own (#79).
 
 ## Backlog (not scheduled; each item needs approval)
 
-From ArchitectMate's issues; see the issues for details. No item is open.
+From ArchitectMate's issues and the owner's requests; see the issues for details.
+
+- **Proposed:** Iterations 28–36 (Q42–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2736-q41q50-proposed). Each one needs the owner's approval; the order may change.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.
