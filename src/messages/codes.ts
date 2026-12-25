@@ -743,6 +743,20 @@ export const EVIDENCE_CODES = {
     template: "{component} is encrypted with a provider-managed key, not a customer-managed one.",
     description: "The requirement asks for a customer-managed key, and the component uses none.",
   },
+  ANY_OF_MET: {
+    template: "{requirement} is met by {members}.",
+    description:
+      "An `any-of` group passes because these alternatives pass; their evidence follows.",
+  },
+  ANY_OF_NOT_MET: {
+    template: "No alternative of {requirement} is met: {members}.",
+    description: "Every alternative of an `any-of` group fails; their evidence follows.",
+  },
+  ANY_OF_UNDECIDABLE: {
+    template: "No alternative of {requirement} is met for certain; {members} cannot be decided.",
+    description:
+      "No alternative passes and some cannot be decided, so the group is undecidable rather than failed.",
+  },
   CONTROL_ON: {
     template: "{component} has {control} on.",
     description: "The control is on for the component (`configured` requirement).",

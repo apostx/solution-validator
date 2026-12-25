@@ -215,7 +215,8 @@ export const ConfiguredRequirement = Type.Object(
 );
 export type ConfiguredRequirement = Type.Static<typeof ConfiguredRequirement>;
 
-export const Requirement = Type.Union([
+/** A requirement that is not a group: what an `any-of` group may contain. */
+export const SingleRequirement = Type.Union([
   ReachableRequirement,
   NotReachableRequirement,
   AuthenticatedRequirement,
@@ -226,6 +227,26 @@ export const Requirement = Type.Union([
   RecoverableRequirement,
   ConfiguredRequirement,
 ]);
+export type SingleRequirement = Type.Static<typeof SingleRequirement>;
+
+/**
+ * Alternatives: met when any of its requirements is met, so that a task can accept different
+ * approaches, such as a Multi-AZ database or a table the provider spreads across zones. It fails
+ * when every alternative fails, and is undecidable otherwise. Groups do not nest; the task's own
+ * requirements must all be met.
+ */
+export const AnyOfRequirement = Type.Object(
+  {
+    ...requirementBase,
+    type: Type.Literal("any-of"),
+    /** The alternatives. Their ids share the task's namespace. */
+    requirements: Type.Array(SingleRequirement, { minItems: 2 }),
+  },
+  closed,
+);
+export type AnyOfRequirement = Type.Static<typeof AnyOfRequirement>;
+
+export const Requirement = Type.Union([SingleRequirement, AnyOfRequirement]);
 export type Requirement = Type.Static<typeof Requirement>;
 
 /** A role a task asks the solver to assign, so that requirements can select the component. */

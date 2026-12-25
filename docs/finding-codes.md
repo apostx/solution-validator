@@ -196,6 +196,9 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `ENCRYPTED_WITH_KEY` | {component} is encrypted at rest with the customer-managed key {key}. | The component encrypts its data at rest with a key the solution controls. |
 | `ENCRYPTED_PROVIDER_KEY` | {component} is encrypted at rest with a provider-managed key. | The component encrypts its data at rest with a key the provider manages. |
 | `CUSTOMER_KEY_MISSING` | {component} is encrypted with a provider-managed key, not a customer-managed one. | The requirement asks for a customer-managed key, and the component uses none. |
+| `ANY_OF_MET` | {requirement} is met by {members}. | An `any-of` group passes because these alternatives pass; their evidence follows. |
+| `ANY_OF_NOT_MET` | No alternative of {requirement} is met: {members}. | Every alternative of an `any-of` group fails; their evidence follows. |
+| `ANY_OF_UNDECIDABLE` | No alternative of {requirement} is met for certain; {members} cannot be decided. | No alternative passes and some cannot be decided, so the group is undecidable rather than failed. |
 | `CONTROL_ON` | {component} has {control} on. | The control is on for the component (`configured` requirement). |
 | `CONTROL_OFF` | {component} has {control} off. | The control is off for the component, so the `configured` requirement fails. |
 | `CONTROL_NOT_MODELED` | {type} does not model {control}, so whether {component} has it is not known. | The component's type does not declare the control in its `controls` trait; the requirement is undecidable rather than assuming either way. |
