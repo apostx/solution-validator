@@ -100,6 +100,7 @@ export {
 export {
   type ChainStep,
   checkRequirements,
+  type RequirementItem,
   type RequirementResult,
   type RequirementsResult,
 } from "./requirements/check-requirements";

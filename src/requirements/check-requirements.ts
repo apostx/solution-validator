@@ -62,8 +62,24 @@ export interface RequirementResult {
    * link it to a diagram.
    */
   chain?: ChainStep[];
+  /**
+   * For requirements that check each matching component on its own (`redundant` without
+   * `together`, `failover`, `encrypted`, `recoverable` and `configured`): one item per matching
+   * component, sorted by id, with its own verdict and evidence; empty when nothing matches.
+   * The requirement's verdict combines theirs, and its evidence is theirs in order. Consumers
+   * can use them to credit a requirement that some components meet. Absent when the
+   * requirement is decided as a whole.
+   */
+  items?: RequirementItem[];
   /** The requirement's `meta`, unchanged, so consumers can weight requirements. */
   meta: Meta;
+}
+
+/** How one matching component fares against a requirement. */
+export interface RequirementItem {
+  component: string;
+  verdict: Verdict;
+  evidence: Evidence[];
 }
 
 export interface RequirementsResult {
@@ -139,7 +155,7 @@ export function checkRequirements(
   };
 
   const requirements = task.requirements.map((requirement): RequirementResult => {
-    const { verdict, evidence, chain } = checkRequirement(context, requirement);
+    const { verdict, evidence, chain, items } = checkRequirement(context, requirement);
     if (verdict === "fail") {
       findings.push(
         createFinding("REQUIREMENT_FAILED", [requirement.id], { requirement: requirement.id }),
@@ -157,6 +173,7 @@ export function checkRequirements(
       verdict,
       evidence,
       ...(chain ? { chain } : {}),
+      ...(items ? { items } : {}),
       meta: requirement.meta ?? {},
     };
   });
@@ -186,6 +203,25 @@ interface Outcome {
   verdict: Verdict;
   evidence: Evidence[];
   chain?: ChainStep[];
+  items?: RequirementItem[];
+}
+
+/** A requirement's outcome from its matching components' own outcomes. */
+function fromItems(items: RequirementItem[]): Outcome {
+  return {
+    verdict: combineVerdicts(items.map((item) => item.verdict)),
+    evidence: items.flatMap((item) => item.evidence),
+    items,
+  };
+}
+
+/** The outcome when a per-component requirement's selector matches nothing. */
+function nothingSelected(selector: Selector): Outcome {
+  return {
+    verdict: "fail",
+    evidence: [createEvidence("SELECTOR_EMPTY", { selector: describeSelector(selector) })],
+    items: [],
+  };
 }
 
 function checkRequirement(context: RequirementContext, requirement: Requirement): Outcome {
@@ -799,89 +835,97 @@ function checkUses(context: RequirementContext, requirement: UsesRequirement): O
 
 function checkEncrypted(context: RequirementContext, requirement: EncryptedRequirement): Outcome {
   const matches = selectComponents(context.model, requirement.select);
-  if (matches.length === 0) {
+  if (matches.length === 0) return nothingSelected(requirement.select);
+  return fromItems(
+    matches.map((component) => ({
+      component: component.id,
+      ...encryptionOf(context, requirement, component),
+    })),
+  );
+}
+
+function encryptionOf(
+  context: RequirementContext,
+  requirement: EncryptedRequirement,
+  component: Component,
+): Outcome {
+  const type = context.model.getType(component);
+  const encryption = type?.traits.encryption;
+  if (!type || !encryption) {
     return {
-      verdict: "fail",
+      verdict: "undecidable",
       evidence: [
-        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
+        createEvidence("ENCRYPTION_NOT_MODELED", { component: component.id, type: component.type }),
       ],
     };
   }
-  const evidence: Evidence[] = [];
-  const verdicts: Verdict[] = [];
-  for (const component of matches) {
-    const type = context.model.getType(component);
-    const encryption = type?.traits.encryption;
-    if (!type || !encryption) {
-      verdicts.push("undecidable");
-      evidence.push(
-        createEvidence("ENCRYPTION_NOT_MODELED", { component: component.id, type: component.type }),
-      );
-      continue;
-    }
-    const atRest = context.access.resolver.resolve(component, type, encryption.atRest);
-    if (!atRest.known) {
-      verdicts.push("undecidable");
-      evidence.push(...atRest.evidence);
-      continue;
-    }
-    evidence.push(...atRest.evidence);
-    if (atRest.value !== true) {
-      verdicts.push("fail");
-      evidence.push(createEvidence("ENCRYPTION_OFF", { component: component.id }));
-      continue;
-    }
-    // An unset key means the provider's key, as an unset placement means no zone.
-    const key = encryption.key ? component.properties?.[encryption.key.property] : undefined;
-    if (typeof key === "string") {
-      verdicts.push("pass");
-      evidence.push(createEvidence("ENCRYPTED_WITH_KEY", { component: component.id, key }));
-    } else if (requirement.customerManagedKey === true) {
-      verdicts.push("fail");
-      evidence.push(createEvidence("CUSTOMER_KEY_MISSING", { component: component.id }));
-    } else {
-      verdicts.push("pass");
-      evidence.push(createEvidence("ENCRYPTED_PROVIDER_KEY", { component: component.id }));
-    }
+  const atRest = context.access.resolver.resolve(component, type, encryption.atRest);
+  if (!atRest.known) return { verdict: "undecidable", evidence: atRest.evidence };
+  if (atRest.value !== true) {
+    return {
+      verdict: "fail",
+      evidence: [...atRest.evidence, createEvidence("ENCRYPTION_OFF", { component: component.id })],
+    };
   }
-  return { verdict: combineVerdicts(verdicts), evidence };
+  // An unset key means the provider's key, as an unset placement means no zone.
+  const key = encryption.key ? component.properties?.[encryption.key.property] : undefined;
+  if (typeof key === "string") {
+    return {
+      verdict: "pass",
+      evidence: [
+        ...atRest.evidence,
+        createEvidence("ENCRYPTED_WITH_KEY", { component: component.id, key }),
+      ],
+    };
+  }
+  if (requirement.customerManagedKey === true) {
+    return {
+      verdict: "fail",
+      evidence: [
+        ...atRest.evidence,
+        createEvidence("CUSTOMER_KEY_MISSING", { component: component.id }),
+      ],
+    };
+  }
+  return {
+    verdict: "pass",
+    evidence: [
+      ...atRest.evidence,
+      createEvidence("ENCRYPTED_PROVIDER_KEY", { component: component.id }),
+    ],
+  };
 }
 
 /** Every selected component has every required control on. */
 function checkConfigured(context: RequirementContext, requirement: ConfiguredRequirement): Outcome {
   const matches = selectComponents(context.model, requirement.select);
-  if (matches.length === 0) {
-    return {
-      verdict: "fail",
-      evidence: [
-        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
-      ],
-    };
-  }
-  const evidence: Evidence[] = [];
-  const verdicts: Verdict[] = [];
-  for (const component of matches) {
-    const type = context.model.getType(component);
-    for (const control of requirement.controls) {
-      const params = { component: component.id, control };
-      const binding = type?.traits.controls?.[control];
-      if (!type || binding === undefined) {
-        verdicts.push("undecidable");
-        evidence.push(createEvidence("CONTROL_NOT_MODELED", { ...params, type: component.type }));
-        continue;
+  if (matches.length === 0) return nothingSelected(requirement.select);
+  return fromItems(
+    matches.map((component) => {
+      const type = context.model.getType(component);
+      const evidence: Evidence[] = [];
+      const verdicts: Verdict[] = [];
+      for (const control of requirement.controls) {
+        const params = { component: component.id, control };
+        const binding = type?.traits.controls?.[control];
+        if (!type || binding === undefined) {
+          verdicts.push("undecidable");
+          evidence.push(createEvidence("CONTROL_NOT_MODELED", { ...params, type: component.type }));
+          continue;
+        }
+        const value = context.access.resolver.resolve(component, type, binding);
+        evidence.push(...value.evidence);
+        if (!value.known) {
+          verdicts.push("undecidable");
+          continue;
+        }
+        const on = value.value === true;
+        verdicts.push(on ? "pass" : "fail");
+        evidence.push(createEvidence(on ? "CONTROL_ON" : "CONTROL_OFF", params));
       }
-      const value = context.access.resolver.resolve(component, type, binding);
-      evidence.push(...value.evidence);
-      if (!value.known) {
-        verdicts.push("undecidable");
-        continue;
-      }
-      const on = value.value === true;
-      verdicts.push(on ? "pass" : "fail");
-      evidence.push(createEvidence(on ? "CONTROL_ON" : "CONTROL_OFF", params));
-    }
-  }
-  return { verdict: combineVerdicts(verdicts), evidence };
+      return { component: component.id, verdict: combineVerdicts(verdicts), evidence };
+    }),
+  );
 }
 
 interface AvailabilityView {
@@ -971,6 +1015,8 @@ function survivesAlone(
 function checkRedundant(context: RequirementContext, requirement: RedundantRequirement): Outcome {
   const matches = selectComponents(context.model, requirement.select);
   if (matches.length === 0) {
+    // Together, the components are judged as a whole, so there are no items.
+    if (requirement.together !== true) return nothingSelected(requirement.select);
     return {
       verdict: "fail",
       evidence: [
@@ -1017,11 +1063,9 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
     };
   }
 
-  const results = views.map((view) => survivesAlone(view, region));
-  return {
-    verdict: combineVerdicts(results.map((result) => result.verdict)),
-    evidence: results.flatMap((result) => result.evidence),
-  };
+  return fromItems(
+    views.map((view) => ({ component: view.component, ...survivesAlone(view, region) })),
+  );
 }
 
 function checkRecoverable(
@@ -1030,14 +1074,7 @@ function checkRecoverable(
 ): Outcome {
   const { model } = context;
   const matches = selectComponents(model, requirement.select);
-  if (matches.length === 0) {
-    return {
-      verdict: "fail",
-      evidence: [
-        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
-      ],
-    };
-  }
+  if (matches.length === 0) return nothingSelected(requirement.select);
   if (requirement.otherRegion === true && !context.availability) {
     return {
       verdict: "undecidable",
@@ -1055,35 +1092,37 @@ function checkRecoverable(
     return Array.isArray(value) && value.includes(id);
   };
 
-  const verdicts: Verdict[] = [];
-  const evidence: Evidence[] = [];
-  for (const component of matches) {
-    const own = model.getType(component)?.traits.backup;
-    const sources = [
-      ...(own && own.covers === undefined ? [component] : []),
-      ...plans.filter((plan) => plan.id !== component.id && covers(plan, component.id)),
-    ];
-    if (sources.length === 0) {
-      verdicts.push("undecidable");
-      evidence.push(
-        createEvidence("BACKUP_NOT_MODELED", { component: component.id, type: component.type }),
+  return fromItems(
+    matches.map((component): RequirementItem => {
+      const own = model.getType(component)?.traits.backup;
+      const sources = [
+        ...(own && own.covers === undefined ? [component] : []),
+        ...plans.filter((plan) => plan.id !== component.id && covers(plan, component.id)),
+      ];
+      if (sources.length === 0) {
+        return {
+          component: component.id,
+          verdict: "undecidable",
+          evidence: [
+            createEvidence("BACKUP_NOT_MODELED", { component: component.id, type: component.type }),
+          ],
+        };
+      }
+      const results = sources.map((source) =>
+        backupOutcome(context, requirement, component, source),
       );
-      continue;
-    }
-    const results = sources.map((source) => backupOutcome(context, requirement, component, source));
-    const passed = results.find((result) => result.verdict === "pass");
-    if (passed) {
-      verdicts.push("pass");
-      evidence.push(...passed.evidence);
-      continue;
-    }
-    // Another source might still meet it when one is not known.
-    verdicts.push(
-      results.some((result) => result.verdict === "undecidable") ? "undecidable" : "fail",
-    );
-    for (const result of results) evidence.push(...result.evidence);
-  }
-  return { verdict: combineVerdicts(verdicts), evidence };
+      const passed = results.find((result) => result.verdict === "pass");
+      if (passed) return { component: component.id, verdict: "pass", evidence: passed.evidence };
+      // Another source might still meet it when one is not known.
+      return {
+        component: component.id,
+        verdict: results.some((result) => result.verdict === "undecidable")
+          ? "undecidable"
+          : "fail",
+        evidence: results.flatMap((result) => result.evidence),
+      };
+    }),
+  );
 }
 
 /** Whether one source of backups, the component itself or a plan, meets the requirement. */
@@ -1212,14 +1251,7 @@ function failoverTo(
 
 function checkFailover(context: RequirementContext, requirement: FailoverRequirement): Outcome {
   const matches = selectComponents(context.model, requirement.select);
-  if (matches.length === 0) {
-    return {
-      verdict: "fail",
-      evidence: [
-        createEvidence("SELECTOR_EMPTY", { selector: describeSelector(requirement.select) }),
-      ],
-    };
-  }
+  if (matches.length === 0) return nothingSelected(requirement.select);
   const level = requirement.level ?? "target";
   if (level !== "target" && !context.availability) {
     return {
@@ -1227,14 +1259,12 @@ function checkFailover(context: RequirementContext, requirement: FailoverRequire
       evidence: [createEvidence("ANALYSIS_MISSING", { analysis: "availability" })],
     };
   }
-  const verdicts: Verdict[] = [];
-  const evidence: Evidence[] = [];
-  for (const component of matches) {
-    const result = failoverOf(context, component, level);
-    verdicts.push(result.verdict);
-    evidence.push(...result.evidence);
-  }
-  return { verdict: combineVerdicts(verdicts), evidence };
+  return fromItems(
+    matches.map((component) => {
+      const { verdict, evidence } = failoverOf(context, component, level);
+      return { component: component.id, verdict, evidence };
+    }),
+  );
 }
 
 function failoverOf(
