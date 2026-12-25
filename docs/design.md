@@ -485,6 +485,23 @@ These details implement the decisions above. They are not product decisions; ope
   - The on-premises pack is unchanged: appliance settings are configured, not implied.
 - **Terraform:** deletion protection maps to `deletion_protection` (RDS), `deletion_protection_enabled` (DynamoDB) and `enable_deletion_protection` (ALB), and HTTPS only to `https_only` (function apps). Policies, parameter groups, versioning and logging resources and diagnostic settings are notes.
 - **Not modeled:** account-wide audit trails such as CloudTrail (accounts are not modeled), log retention and analysis, TLS versions and cipher suites, and whether an intent's port is encrypted: the access analysis is unchanged.
+- **Redundancy reasons** (#79, released as 0.26.1): when `redundant` finds that a component does not survive on its own, its evidence used to name only the outcome (`NOT_REDUNDANT`, `REDUNDANCY_UNKNOWN`). The availability fact's evidence now follows, so the result says why, for example that an RDS database placed in two zones runs one instance without Multi-AZ. The same holds at the region level, for `together: true` when it does not pass, and for `failover` when the forwarder or a target does not survive on its own. Verdicts do not change.
+
+### Proposals for Iterations 27–36 (Q41–Q50, Proposed)
+
+The owner asked for a proposal for the next ten iterations after Iteration 26 and approved recording it; Iteration 27 is approved. Each of the others needs approval before it starts, and may be reordered or replaced. None of them adds scoring, cost, capacity, runtime simulation, policy documents, Terraform import or AI.
+
+- **Iteration 27, per-component results (Q41, approved):** requirements that select components (`redundant`, `encrypted`, `recoverable`, `configured`, `failover`) also return, as data, each matching component's verdict and evidence. Consumers can then credit a partly met requirement themselves; the library still does not score. Library only.
+- **Iteration 28, alternatives in tasks (Q42):** a requirement group that passes when any of its requirements passes, fails when all fail, and is `undecidable` otherwise, so that a task can accept different approaches ("Multi-AZ RDS or DynamoDB"). Library only.
+- **Iteration 29, peering and transit (Q43):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, gateways that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs.
+- **Iteration 30, hybrid connectivity (Q44):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43.
+- **Iteration 31, private endpoints (Q45):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
+- **Iteration 32, Azure data and messaging (Q46):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known.
+- **Iteration 33, Azure identity, routing and containers (Q47):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
+- **Iteration 34, Google Cloud pack (Q48):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
+- **Iteration 35, more controls (Q49):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
+- **Iteration 36, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
+- **Alternatives** if one of these is dropped: findings for components that nothing connects to or that no entry point reaches, a more complete Terraform export (nested blocks, resources that are notes today), and more on-premises types (message broker, directory).
 
 ## 11. Out of scope for the first version
 ## 11. Out of scope for the first version
@@ -539,3 +556,13 @@ These details implement the decisions above. They are not product decisions; ope
 | Q38 | Network defaults: a zone's default filter for members without one (`zone.defaultFilter`, the `members` peer), as the AWS default security group; gateways that do not translate private addresses (`gateway.translates`), as the AWS internet gateway; `not-reachable` checks each port and takes an optional `port`. | Decided | Iteration 24 notes |
 | Q39 | Azure DNS routing: Traffic Manager, Front Door and Azure DNS records in the azure pack; `forwarder.healthChecks` for forwarders that check every target, also set on the Application Load Balancer and Application Gateway. | Decided | Iteration 25 notes |
 | Q40 | Configuration settings of #36 (encryption in transit, versioning, access logging, deletion protection): named controls in the `core` pack, a `controls` trait and a `configured` requirement (option A, chosen), or one trait parameter per setting (option B). | Decided | Iteration 26 notes |
+| Q41 | Per-component results for requirements that select components, as data for consumers that credit partly met requirements. | Proposed (approved for Iteration 27) | Proposals for Iterations 27–36 |
+| Q42 | Alternatives in tasks: a requirement group that passes when any of its requirements passes. | Proposed | Proposals for Iterations 27–36 |
+| Q43 | Network peering and transit gateways, non-transitive peering, overlapping address spaces. | Proposed | Proposals for Iterations 27–36 |
+| Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Proposed | Proposals for Iterations 27–36 |
+| Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Proposed | Proposals for Iterations 27–36 |
+| Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Proposed | Proposals for Iterations 27–36 |
+| Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Proposed | Proposals for Iterations 27–36 |
+| Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Proposed | Proposals for Iterations 27–36 |
+| Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Proposed | Proposals for Iterations 27–36 |
+| Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Proposed | Proposals for Iterations 27–36 |
