@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/apostx/solution-validator/compare/v0.27.0...v0.28.0) (2026-12-25)
+
+
+### Features
+
+* accept alternatives in tasks (iteration 28) ([#84](https://github.com/apostx/solution-validator/issues/84)) ([18defd7](https://github.com/apostx/solution-validator/commit/18defd75aa8ce362697c5d981b9ccca5774400c2))
+
 ## [0.27.0](https://github.com/apostx/solution-validator/compare/v0.26.1...v0.27.0) (2026-12-25)
 
 
