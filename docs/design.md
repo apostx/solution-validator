@@ -494,12 +494,20 @@ These details implement the decisions above. They are not product decisions; ope
 - **No scoring:** the items are facts. Whether two of three passing components earn partial credit is the consumer's decision, as the vision's open question on partly met requirements leaves it.
 - **Demo:** the Task tab lists each component's verdict and evidence under such requirements and says how many pass.
 
+### Implementation notes (Iteration 28)
+
+- **Alternatives** (Q42): the `any-of` requirement groups two or more requirements of the other types. It passes when any of them passes, fails when all fail, and is `undecidable` otherwise: an alternative that cannot be decided might be met, so the three verdicts are never collapsed. Its evidence starts with `ANY_OF_MET`, `ANY_OF_NOT_MET` or `ANY_OF_UNDECIDABLE`, followed by the passing alternatives' evidence, or by every alternative's evidence when none passes. `members` holds each alternative's full result (with `chain` and `items`).
+- **Counting:** only the group is a requirement of the task. Alternatives get no `REQUIREMENT_FAILED` findings and do not count in the summary, because a failing alternative is not a failure.
+- **Ids and validation:** alternatives have ids in the task's namespace, so `TASK_ID_DUPLICATE` covers them, and `parseTask` checks their selectors, roles, actions, ports and controls with paths such as `/requirements/0/requirements/1/select/role`.
+- **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
+- **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
+
 ### Proposals for Iterations 27–36 (Q41–Q50, Proposed)
 
-The owner asked for a proposal for the next ten iterations after Iteration 26 and approved recording it; Iteration 27 is approved. Each of the others needs approval before it starts, and may be reordered or replaced. None of them adds scoring, cost, capacity, runtime simulation, policy documents, Terraform import or AI.
+The owner asked for a proposal for the next ten iterations after Iteration 26 and approved recording it; Iterations 27 and 28 are approved. Each of the others needs approval before it starts, and may be reordered or replaced. None of them adds scoring, cost, capacity, runtime simulation, policy documents, Terraform import or AI.
 
 - **Iteration 27, per-component results (Q41, done):** requirements that select components (`redundant`, `encrypted`, `recoverable`, `configured`, `failover`) also return, as data, each matching component's verdict and evidence. Consumers can then credit a partly met requirement themselves; the library still does not score. Library only.
-- **Iteration 28, alternatives in tasks (Q42):** a requirement group that passes when any of its requirements passes, fails when all fail, and is `undecidable` otherwise, so that a task can accept different approaches ("Multi-AZ RDS or DynamoDB"). Library only.
+- **Iteration 28, alternatives in tasks (Q42, done):** a requirement group that passes when any of its requirements passes, fails when all fail, and is `undecidable` otherwise, so that a task can accept different approaches ("Multi-AZ RDS or DynamoDB"). Library only.
 - **Iteration 29, peering and transit (Q43):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, gateways that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs.
 - **Iteration 30, hybrid connectivity (Q44):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43.
 - **Iteration 31, private endpoints (Q45):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
@@ -564,7 +572,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 | Q39 | Azure DNS routing: Traffic Manager, Front Door and Azure DNS records in the azure pack; `forwarder.healthChecks` for forwarders that check every target, also set on the Application Load Balancer and Application Gateway. | Decided | Iteration 25 notes |
 | Q40 | Configuration settings of #36 (encryption in transit, versioning, access logging, deletion protection): named controls in the `core` pack, a `controls` trait and a `configured` requirement (option A, chosen), or one trait parameter per setting (option B). | Decided | Iteration 26 notes |
 | Q41 | Per-component results for requirements that select components, as data for consumers that credit partly met requirements: `items` with each match's verdict and evidence. | Decided | Iteration 27 notes |
-| Q42 | Alternatives in tasks: a requirement group that passes when any of its requirements passes. | Proposed | Proposals for Iterations 27–36 |
+| Q42 | Alternatives in tasks: the `any-of` requirement, which passes when any alternative passes, fails when all fail and is undecidable otherwise; no nesting. | Decided | Iteration 28 notes |
 | Q43 | Network peering and transit gateways, non-transitive peering, overlapping address spaces. | Proposed | Proposals for Iterations 27–36 |
 | Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Proposed | Proposals for Iterations 27–36 |
 | Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Proposed | Proposals for Iterations 27–36 |
