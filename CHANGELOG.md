@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/apostx/solution-validator/compare/v0.26.0...v0.26.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* say why a component is not redundant ([#79](https://github.com/apostx/solution-validator/issues/79)) ([#80](https://github.com/apostx/solution-validator/issues/80)) ([e93b6c6](https://github.com/apostx/solution-validator/commit/e93b6c6d44117b040f48940796a9970066737a8b))
+
 ## [0.26.0](https://github.com/apostx/solution-validator/compare/v0.25.1...v0.26.0) (2026-12-25)
 
 
