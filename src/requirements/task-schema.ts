@@ -62,6 +62,17 @@ export const ReachableRequirement = Type.Object(
      * for example a queue or a cache. Each selector matches one component of the chain.
      */
     via: Type.Optional(Type.Array(Selector, { minItems: 1 })),
+    /**
+     * Every chain of intents that reaches a target must pass through `via`, not only one: the
+     * requirement fails when a chain bypasses it. Needs `via`.
+     */
+    viaEvery: Type.Optional(Type.Boolean()),
+    /**
+     * Every intent of the chain must keep its traffic off the internet: inside one network,
+     * through a private route to a provider service, or to a component that a forwarder hands
+     * it to. Uses the access analysis's `network` of each intent.
+     */
+    private: Type.Optional(Type.Boolean()),
   },
   closed,
 );

@@ -427,6 +427,12 @@ export const FINDING_CODES = {
     template: "Requirement {requirement} asks for at least {min} and at most {max} components.",
     description: "A `uses` requirement's `min` must not be greater than its `max`.",
   },
+  TASK_VIA_EVERY_WITHOUT_VIA: {
+    severity: "error",
+    source: "requirements",
+    template: "Requirement {requirement} sets viaEvery at {path} but names no via components.",
+    description: "A `reachable` requirement's `viaEvery` needs the components in `via`.",
+  },
   TASK_ROLE_UNKNOWN: {
     severity: "error",
     source: "requirements",
@@ -1066,6 +1072,31 @@ export const EVIDENCE_CODES = {
     template: "Reachable, but not through {via}: {path}.",
     description:
       "A chain of passing intents leads to a target, but not through the components the requirement names in `via`.",
+  },
+  PATH_ONLY_VIA: {
+    template: "Every chain that reaches the target passes through {via}.",
+    description:
+      "With `viaEvery`, no chain of passing or undecidable intents reaches a target without the components in `via`.",
+  },
+  PATH_MAY_BYPASS_VIA: {
+    template: "A chain may reach the target without passing through {via}: {path}.",
+    description:
+      "With `viaEvery`, a chain that bypasses `via` has undecidable intents or a last intent whose port is not known.",
+  },
+  PATH_PRIVATE: {
+    template: "No intent of the chain goes through the internet: {path}.",
+    description:
+      "With `private`, every intent of the chain keeps its traffic inside a network or on a private route.",
+  },
+  PATH_THROUGH_INTERNET: {
+    template: "Reachable, but through the internet at {intents}: {path}.",
+    description:
+      "With `private`, chains of passing intents reach a target, but each has an intent whose traffic goes through the internet.",
+  },
+  NETWORK_PATH_UNKNOWN: {
+    template: "It is not known whether {intents} keep their traffic off the internet.",
+    description:
+      "With `private`, the access analysis does not say how these intents' traffic goes, for example because their connectivity was not checked.",
   },
   PATH_MISSING: {
     template: "No chain of intents leads from {from} to {to}{purpose}.",

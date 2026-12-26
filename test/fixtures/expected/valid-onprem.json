@@ -228,7 +228,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "ops-db",
@@ -338,7 +339,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-web",
@@ -438,7 +440,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -1036,7 +1039,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "ops-db",
@@ -1146,7 +1150,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-web",
@@ -1246,7 +1251,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -1845,7 +1851,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "ops-db",
@@ -1955,7 +1962,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-web",
@@ -2055,7 +2063,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {

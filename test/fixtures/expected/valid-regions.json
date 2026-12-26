@@ -360,7 +360,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "alb-app-us",
@@ -518,7 +519,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db-eu",
@@ -670,7 +672,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db-us",
@@ -822,7 +825,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cdn-alb",
@@ -908,7 +912,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-assets",
@@ -972,7 +977,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-cdn",
@@ -1016,7 +1022,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -2290,7 +2297,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "alb-app-us",
@@ -2448,7 +2456,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db-eu",
@@ -2600,7 +2609,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db-us",
@@ -2752,7 +2762,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cdn-alb",
@@ -2838,7 +2849,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-assets",
@@ -2902,7 +2914,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-cdn",
@@ -2946,7 +2959,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -4221,7 +4235,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "alb-app-us",
@@ -4379,7 +4394,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db-eu",
@@ -4531,7 +4547,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db-us",
@@ -4683,7 +4700,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cdn-alb",
@@ -4769,7 +4787,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-assets",
@@ -4833,7 +4852,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-cdn",
@@ -4877,7 +4897,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {

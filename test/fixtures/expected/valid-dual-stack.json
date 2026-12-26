@@ -1776,7 +1776,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-worker",
@@ -1911,7 +1912,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {

@@ -506,7 +506,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "bucket-to-table",
@@ -554,7 +555,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-internet",
@@ -590,7 +592,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-table",
@@ -640,7 +643,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-table-https",
@@ -698,7 +702,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-worker",
@@ -748,7 +753,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-read-bucket",
@@ -813,7 +819,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-api",
@@ -933,7 +940,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-table",
@@ -981,7 +989,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-write-bucket",
@@ -1037,7 +1046,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -2009,7 +2019,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "bucket-to-table",
@@ -2057,7 +2068,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-internet",
@@ -2093,7 +2105,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-table",
@@ -2153,7 +2166,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-table-https",
@@ -2221,7 +2235,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-worker",
@@ -2281,7 +2296,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-read-bucket",
@@ -2355,7 +2371,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-api",
@@ -2408,7 +2425,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-api-invoke",
@@ -2461,7 +2479,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-fn",
@@ -2509,7 +2528,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-table",
@@ -2557,7 +2577,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-write-bucket",
@@ -2622,7 +2643,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -3634,7 +3656,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "bucket-to-table",
@@ -3682,7 +3705,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-internet",
@@ -3718,7 +3742,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-table",
@@ -3768,7 +3793,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-table-https",
@@ -3826,7 +3852,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "fn-to-worker",
@@ -3876,7 +3903,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-read-bucket",
@@ -3941,7 +3969,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-api",
@@ -4061,7 +4090,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-to-table",
@@ -4109,7 +4139,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-write-bucket",
@@ -4165,7 +4196,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {

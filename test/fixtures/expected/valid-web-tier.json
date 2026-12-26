@@ -331,7 +331,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db",
@@ -396,7 +397,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cdn-alb",
@@ -464,7 +466,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-assets",
@@ -528,7 +531,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-assets",
@@ -593,7 +597,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-cdn",
@@ -637,7 +642,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-db",
@@ -743,7 +749,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-reports",
@@ -1751,7 +1758,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db",
@@ -1816,7 +1824,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cdn-alb",
@@ -1884,7 +1893,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-assets",
@@ -1948,7 +1958,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-assets",
@@ -2013,7 +2024,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-cdn",
@@ -2057,7 +2069,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-db",
@@ -2163,7 +2176,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-reports",
@@ -3181,7 +3195,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "app-db",
@@ -3246,7 +3261,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cdn-alb",
@@ -3314,7 +3330,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-assets",
@@ -3378,7 +3395,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-assets",
@@ -3443,7 +3461,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-cdn",
@@ -3487,7 +3506,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-db",
@@ -3593,7 +3613,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-reports",

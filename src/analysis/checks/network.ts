@@ -35,6 +35,20 @@ export interface Step {
   portUnknown?: boolean;
   /** An address range could not be matched with the known addresses. */
   addressUnknown?: boolean;
+  /**
+   * How a connection's traffic goes: `private` inside a network or through a private route,
+   * `internet` through the internet. Unset for steps that do not decide it, such as filters.
+   */
+  route?: TrafficRoute;
+}
+
+/** How a connection's traffic goes between its ends. */
+export type TrafficRoute = "private" | "internet";
+
+/** Traffic that goes through the internet on one part goes through the internet. */
+function mergeRoutes(steps: readonly Step[]): TrafficRoute | undefined {
+  if (steps.some((s) => s.route === "internet")) return "internet";
+  return steps.some((s) => s.route === "private") ? "private" : undefined;
 }
 
 export function step(
@@ -52,7 +66,12 @@ export function combineSteps(steps: readonly Step[]): Step {
     missing: steps.flatMap((s) => s.missing),
     ...(steps.some((s) => s.portUnknown) ? { portUnknown: true } : {}),
     ...(steps.some((s) => s.addressUnknown) ? { addressUnknown: true } : {}),
+    ...withRoute(mergeRoutes(steps)),
   };
+}
+
+function withRoute(route: TrafficRoute | undefined): { route?: TrafficRoute } {
+  return route === undefined ? {} : { route };
 }
 
 /**
@@ -60,8 +79,10 @@ export function combineSteps(steps: readonly Step[]): Step {
  * passes, `fail` if all fail, otherwise `undecidable`.
  */
 export function anySteps(steps: readonly Step[]): Step {
-  const passed = steps.find((s) => s.verdict === "pass");
-  if (passed) return passed;
+  const passing = steps.filter((s) => s.verdict === "pass");
+  const passed = passing[0];
+  // Traffic may take any alternative that works, so one through the internet decides the route.
+  if (passed) return { ...passed, ...withRoute(mergeRoutes(passing)) };
   const open = steps.filter((s) => s.verdict === "undecidable");
   return open.length > 0
     ? { ...combineSteps(open), verdict: "undecidable" }
@@ -785,10 +806,13 @@ export class Network {
     const self = this.#attached([id], "self");
     if (!self.known) return self.step;
     return combineSteps([
-      step("pass", [
-        ...evidence,
-        createEvidence("PRIVATE_SERVICE_ROUTE", { zone, gateway: id, service }),
-      ]),
+      {
+        ...step("pass", [
+          ...evidence,
+          createEvidence("PRIVATE_SERVICE_ROUTE", { zone, gateway: id, service }),
+        ]),
+        route: "private",
+      },
       ...self.value.map((filter) => this.evaluate(filter, "outbound", peer, ports, network)),
     ]);
   }

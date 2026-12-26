@@ -155,6 +155,13 @@ export function checkRequirements(
         ? new Map(availabilityReport.components.map((fact) => [fact.component, fact]))
         : undefined,
     intentVerdicts: access?.id === "access" ? indexVerdicts(access.intents) : undefined,
+    intentNetworks: new Map(
+      access?.id === "access"
+        ? access.intents.flatMap((intent) =>
+            intent.network === undefined ? [] : [[intent.intent, intent.network] as const],
+          )
+        : [],
+    ),
     access: {
       model,
       resolver: new ParameterResolver(analysis.options.assumptions),
@@ -200,6 +207,8 @@ interface RequirementContext {
   /** Availability per component, when the result has an availability report. */
   availability: Map<string, AvailabilityFact> | undefined;
   intentVerdicts: Map<string, Verdict> | undefined;
+  /** How each intent's traffic goes, from the access analysis. */
+  intentNetworks: Map<string, "private" | "internet">;
   access: AccessContext;
 }
 
@@ -424,26 +433,42 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     (selector) => new Set(selectComponents(model, selector).map((component) => component.id)),
   );
 
+  // With `private`, an intent counts only when its traffic avoids the internet.
+  const privately = requirement.private === true;
+  const every = requirement.viaEvery === true && via.length > 0;
+  const privateHop = (intent: Intent): "yes" | "no" | "unknown" => {
+    const network = context.intentNetworks.get(intent.id);
+    return network === "private" ? "yes" : network === "internet" ? "no" : "unknown";
+  };
+
   // First through passing intents only, then also through undecidable ones and last intents
   // whose port is not known. A stage counts the `via` selectors the chain has passed; the target
-  // only counts as reached once all of them are.
+  // only counts as reached once all of them are. A bypass is a chain that reaches the target
+  // before passing all of them; `any` ignores them.
   const search = (
-    allowed: readonly Verdict[],
-    ends: readonly ("yes" | "unknown")[],
-    useVia = true,
+    sure: boolean,
+    mode: "via" | "any" | "bypass",
+    checkPrivate: boolean,
   ): Intent[] | undefined => {
-    const need = useVia ? via.length : 0;
+    const need = mode === "any" ? 0 : via.length;
     return findChain({
       model,
       intents,
       verdicts: intentVerdicts,
       sources,
-      allowed,
-      ends,
+      allowed: sure ? ["pass"] : ["pass", "undecidable"],
+      ends: sure ? ["yes"] : ["yes", "unknown"],
       lastHop,
       stages: need,
       advance: (intent, passed) =>
         passed < need && via[passed]?.has(flow(intent).to) ? passed + 1 : passed,
+      bypass: mode === "bypass",
+      ...(checkPrivate
+        ? {
+            skip: (intent: Intent) =>
+              sure ? privateHop(intent) !== "yes" : privateHop(intent) === "no",
+          }
+        : {}),
     });
   };
   const viaText = (requirement.via ?? []).map(describeSelector).join(", then ");
@@ -457,30 +482,71 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       ? [createEvidence("PORT_NOT_STATED", { intent: last.id, port: requirement.port })]
       : [createEvidence("PORT_IMPLIED", { intent: last.id, to: last.to, port: implied })];
   };
-  const passing = search(["pass"], ["yes"]);
+  const undecidableEvidence = (found: readonly Intent[]): Evidence[] => {
+    const undecidable = found.filter((intent) => intentVerdicts.get(intent.id) === "undecidable");
+    return undecidable.length > 0
+      ? [
+          createEvidence("PATH_UNDECIDABLE", {
+            path: describeChain(model, found),
+            intents: undecidable.map((intent) => intent.id).join(", "),
+          }),
+        ]
+      : [];
+  };
+  const bypassing = (found: readonly Intent[]): Evidence =>
+    createEvidence("PATH_BYPASSES_VIA", { path: describeChain(model, found), via: viaText });
+
+  // With `viaEvery`, one chain that bypasses `via` is enough to fail.
+  if (every) {
+    const bypass = search(true, "bypass", false);
+    if (bypass) return { verdict: "fail", evidence: [bypassing(bypass)], chain: steps(bypass) };
+  }
+  const passing = search(true, "via", privately);
   if (passing) {
+    if (every) {
+      const maybe = search(false, "bypass", false);
+      if (maybe) {
+        return {
+          verdict: "undecidable",
+          evidence: [
+            createEvidence("PATH_MAY_BYPASS_VIA", {
+              path: describeChain(model, maybe),
+              via: viaText,
+            }),
+            ...undecidableEvidence(maybe),
+            ...portEvidence(maybe),
+          ],
+          chain: steps(maybe),
+        };
+      }
+    }
+    const path = describeChain(model, passing);
     return {
       verdict: "pass",
       evidence: [
-        createEvidence("PATH_FOUND", { path: describeChain(model, passing) }),
+        createEvidence("PATH_FOUND", { path }),
+        ...(privately ? [createEvidence("PATH_PRIVATE", { path })] : []),
+        ...(every ? [createEvidence("PATH_ONLY_VIA", { via: viaText })] : []),
         ...portEvidence(passing),
       ],
       chain: steps(passing),
     };
   }
-  const possible = search(["pass", "undecidable"], ["yes", "unknown"]);
+  const possible = search(false, "via", privately);
   if (possible) {
-    const undecidable = possible.filter(
-      (intent) => intentVerdicts.get(intent.id) === "undecidable",
-    );
+    const unknownNetwork = privately
+      ? possible.filter(
+          (intent) => intentVerdicts.get(intent.id) === "pass" && privateHop(intent) === "unknown",
+        )
+      : [];
     return {
       verdict: "undecidable",
       evidence: [
-        ...(undecidable.length > 0
+        ...undecidableEvidence(possible),
+        ...(unknownNetwork.length > 0
           ? [
-              createEvidence("PATH_UNDECIDABLE", {
-                path: describeChain(model, possible),
-                intents: undecidable.map((intent) => intent.id).join(", "),
+              createEvidence("NETWORK_PATH_UNKNOWN", {
+                intents: unknownNetwork.map((intent) => intent.id).join(", "),
               }),
             ]
           : []),
@@ -489,16 +555,26 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       chain: steps(possible),
     };
   }
-  const bypass = via.length > 0 ? search(["pass"], ["yes"], false) : undefined;
-  if (bypass) {
-    return {
-      verdict: "fail",
-      evidence: [
-        createEvidence("PATH_BYPASSES_VIA", { path: describeChain(model, bypass), via: viaText }),
-      ],
-      chain: steps(bypass),
-    };
+  if (privately) {
+    const open = search(true, "via", false);
+    if (open) {
+      return {
+        verdict: "fail",
+        evidence: [
+          createEvidence("PATH_THROUGH_INTERNET", {
+            path: describeChain(model, open),
+            intents: open
+              .filter((intent) => privateHop(intent) === "no")
+              .map((intent) => intent.id)
+              .join(", "),
+          }),
+        ],
+        chain: steps(open),
+      };
+    }
   }
+  const bypass = via.length > 0 ? search(true, "any", false) : undefined;
+  if (bypass) return { verdict: "fail", evidence: [bypassing(bypass)], chain: steps(bypass) };
   return {
     verdict: "fail",
     evidence: [
@@ -507,7 +583,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
         to: describeSelector(requirement.to),
         purpose: `${describePurpose(requirement.action, requirement.port)}${
           viaText ? ` through ${viaText}` : ""
-        }`,
+        }${privately ? " without the internet" : ""}`,
       }),
     ],
   };
@@ -655,6 +731,8 @@ interface ChainSearch {
   countLast?: boolean;
   /** Intents the chain may not take. */
   skip?: (intent: Intent) => boolean;
+  /** The chain must end before reaching the last stage: it bypasses what the stages count. */
+  bypass?: boolean;
 }
 
 /**
@@ -688,7 +766,8 @@ function findChain(search: ChainSearch): Intent[] | undefined {
       if (!verdict || !search.allowed.includes(verdict)) continue;
       const stage = search.advance(intent, current.stage);
       const hop = search.lastHop(intent);
-      const reached = (search.countLast ? stage : current.stage) === search.stages;
+      const final = search.countLast ? stage : current.stage;
+      const reached = search.bypass ? final < search.stages : final === search.stages;
       if (hop !== "no" && search.ends.includes(hop) && reached) {
         return [...trace(currentKey), intent];
       }

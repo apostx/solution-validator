@@ -30,6 +30,14 @@ export interface IntentVerdict {
   intent: string;
   verdict: Verdict;
   checks: CheckResult[];
+  /**
+   * How the traffic goes, when the connectivity check does not fail and decides it: `private`
+   * inside one network, through a private route to a provider service, or to a component
+   * without an endpoint that a forwarder hands it to; `internet` otherwise, including between
+   * components outside every network, which use public endpoints. With several ends or address
+   * families, one way through the internet makes it `internet`.
+   */
+  network?: "private" | "internet";
 }
 
 export function createEvidence(code: EvidenceCode, params: FindingParams = {}): Evidence {
