@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/apostx/solution-validator/compare/v0.29.0...v0.30.0) (2026-12-26)
+
+
+### Features
+
+* connect networks privately through peering and transit gateways (iteration 30) ([#94](https://github.com/apostx/solution-validator/issues/94)) ([0b70044](https://github.com/apostx/solution-validator/commit/0b70044d2866a96601fb07786b050ba15ce2235f))
+
 ## [0.29.0](https://github.com/apostx/solution-validator/compare/v0.28.1...v0.29.0) (2026-12-26)
 
 
