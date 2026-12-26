@@ -1,0 +1,357 @@
+{
+  "id": "peered-networks",
+  "title": "Peered networks (VPC peering, transit gateway)",
+  "description": "Two VPCs share a database in a third one through VPC peering connections. r1 fails: shared-routes has no route back to app-vpc, so the database's replies cannot return. Add the route { destination: app-vpc, gateway: app-shared } to shared-routes (Properties tab) and watch r1 pass. Peering is not transitive: dev reaches the database but not the app, although both VPCs are peered with shared-vpc, and app-sg lets in only the connected networks (r3). Replace the two peerings with one transit gateway attached to all three VPCs, route through it, and r3 fails.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "app-vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16",
+          "region": "eu-west-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "app-subnet",
+        "type": "aws.subnet",
+        "placement": ["app-vpc"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24",
+          "availabilityZone": "eu-west-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "app",
+        "type": "aws.ec2",
+        "placement": ["app-subnet"],
+        "properties": {
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 150
+          }
+        },
+        "roles": ["app-server"]
+      },
+      {
+        "id": "shared-vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.1.0.0/16",
+          "region": "eu-west-1"
+        },
+        "meta": {
+          "position": {
+            "x": 460,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "db-subnet",
+        "type": "aws.subnet",
+        "placement": ["shared-vpc"],
+        "properties": {
+          "cidrBlock": "10.1.1.0/24",
+          "availabilityZone": "eu-west-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 490,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "db",
+        "type": "aws.rds",
+        "placement": ["db-subnet"],
+        "properties": {
+          "endpoint": "private",
+          "engine": "postgresql"
+        },
+        "meta": {
+          "position": {
+            "x": 540,
+            "y": 150
+          }
+        },
+        "roles": ["shared-database"]
+      },
+      {
+        "id": "db-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "attachedTo": ["db"],
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "app-vpc",
+              "ports": ["postgresql"]
+            },
+            {
+              "direction": "inbound",
+              "peer": "dev-vpc",
+              "ports": ["postgresql"]
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 690,
+            "y": 520
+          }
+        }
+      },
+      {
+        "id": "app-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "attachedTo": ["app"],
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "connected",
+              "ports": ["ssh"]
+            },
+            {
+              "direction": "outbound",
+              "peer": "any"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 230,
+            "y": 520
+          }
+        }
+      },
+      {
+        "id": "dev-vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.2.0.0/16",
+          "region": "eu-west-1"
+        },
+        "meta": {
+          "position": {
+            "x": 920,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "dev-subnet",
+        "type": "aws.subnet",
+        "placement": ["dev-vpc"],
+        "properties": {
+          "cidrBlock": "10.2.1.0/24",
+          "availabilityZone": "eu-west-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 950,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "dev",
+        "type": "aws.ec2",
+        "placement": ["dev-subnet"],
+        "properties": {
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 1000,
+            "y": 150
+          }
+        },
+        "roles": ["dev-server"]
+      },
+      {
+        "id": "app-shared",
+        "type": "aws.vpc-peering",
+        "properties": {
+          "vpcs": ["app-vpc", "shared-vpc"]
+        },
+        "meta": {
+          "position": {
+            "x": 230,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "dev-shared",
+        "type": "aws.vpc-peering",
+        "properties": {
+          "vpcs": ["dev-vpc", "shared-vpc"]
+        },
+        "meta": {
+          "position": {
+            "x": 690,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "app-routes",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "shared-vpc",
+              "gateway": "app-shared"
+            }
+          ],
+          "associations": ["app-subnet"]
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 520
+          }
+        }
+      },
+      {
+        "id": "shared-routes",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "dev-vpc",
+              "gateway": "dev-shared"
+            }
+          ],
+          "associations": ["db-subnet"]
+        },
+        "meta": {
+          "position": {
+            "x": 460,
+            "y": 520
+          }
+        }
+      },
+      {
+        "id": "dev-routes",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "shared-vpc",
+              "gateway": "dev-shared"
+            },
+            {
+              "destination": "app-vpc",
+              "gateway": "dev-shared"
+            }
+          ],
+          "associations": ["dev-subnet"]
+        },
+        "meta": {
+          "position": {
+            "x": 920,
+            "y": 520
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "i1",
+        "from": "app",
+        "to": "db",
+        "action": "connect",
+        "port": "postgresql"
+      },
+      {
+        "id": "i2",
+        "from": "dev",
+        "to": "db",
+        "action": "connect",
+        "port": "postgresql"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "peered-networks",
+    "title": "Shared database for two VPCs",
+    "packs": ["core", "aws"],
+    "roles": [
+      {
+        "id": "app-server",
+        "label": "App server"
+      },
+      {
+        "id": "shared-database",
+        "label": "Shared database"
+      },
+      {
+        "id": "dev-server",
+        "label": "Development server"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "The app reaches the shared database without the internet.",
+        "from": {
+          "role": "app-server"
+        },
+        "to": {
+          "role": "shared-database"
+        },
+        "action": "connect",
+        "port": "postgresql",
+        "private": true
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "The development VPC reaches the shared database.",
+        "from": {
+          "role": "dev-server"
+        },
+        "to": {
+          "role": "shared-database"
+        },
+        "action": "connect",
+        "port": "postgresql"
+      },
+      {
+        "id": "r3",
+        "type": "not-reachable",
+        "description": "The development VPC cannot reach the app.",
+        "from": {
+          "role": "dev-server"
+        },
+        "to": {
+          "role": "app-server"
+        }
+      }
+    ]
+  }
+}

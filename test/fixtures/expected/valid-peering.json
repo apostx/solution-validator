@@ -1,0 +1,1718 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 15,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.18.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-app",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.ec2",
+                        "purpose": "connect on port ssh",
+                        "rule": 0
+                      },
+                      "message": "aws.ec2 accepts connect on port ssh from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 3,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "network": "shared-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "app-subnet routes traffic for shared-vpc through app-shared."
+                    },
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "db-subnet",
+                        "network": "app-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "db-subnet routes traffic for app-vpc through app-shared."
+                    },
+                    {
+                      "code": "NETWORKS_LINKED",
+                      "params": {
+                        "from": "app-vpc",
+                        "to": "shared-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "app-vpc and shared-vpc exchange traffic privately through app-shared."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "app",
+                        "type": "aws.security-group",
+                        "zone": "app-vpc"
+                      },
+                      "message": "app has no aws.security-group of its own, so the default one of app-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "app-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "dev-app",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.ec2",
+                        "purpose": "connect on port ssh",
+                        "rule": 0
+                      },
+                      "message": "aws.ec2 accepts connect on port ssh from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "LINK_NOT_TRANSITIVE",
+                      "params": {
+                        "from": "dev-vpc",
+                        "to": "app-vpc",
+                        "through": "shared-vpc"
+                      },
+                      "message": "dev-vpc and app-vpc are both linked to shared-vpc, but links do not carry traffic from one to the other."
+                    },
+                    {
+                      "code": "ENDPOINT_PRIVATE",
+                      "params": {
+                        "from": "dev",
+                        "to": "app"
+                      },
+                      "message": "app has a private endpoint, and dev is not inside its network."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-db",
+              "verdict": "undecidable",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "undecidable",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "dev-subnet",
+                        "network": "shared-vpc",
+                        "link": "dev-shared"
+                      },
+                      "message": "dev-subnet routes traffic for shared-vpc through dev-shared."
+                    },
+                    {
+                      "code": "LINK_ROUTE_NEEDS_DETAILED",
+                      "params": {
+                        "zone": "db-subnet",
+                        "network": "dev-vpc",
+                        "link": "dev-shared",
+                        "cidr": "10.2.0.0/16"
+                      },
+                      "message": "db-subnet routes 10.2.0.0/16 through dev-shared; whether that covers dev-vpc needs the detailed level."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "dev",
+                        "type": "aws.security-group",
+                        "zone": "dev-vpc"
+                      },
+                      "message": "dev has no aws.security-group of its own, so the default one of dev-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "dev-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "dev-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "dev",
+                        "rule": 1
+                      },
+                      "message": "db-sg allows inbound traffic with dev (rule 1)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 1,
+            "fail": 1,
+            "undecidable": 1
+          },
+          "exposure": [
+            {
+              "component": "app",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "dev",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "dev"
+                  },
+                  "message": "dev has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "dev-app"
+              ],
+              "params": {
+                "intent": "dev-app",
+                "from": "dev",
+                "to": "app"
+              },
+              "message": "Intent dev-app: app cannot be reached from dev."
+            },
+            {
+              "code": "ACCESS_ADDRESS_UNDECIDABLE",
+              "severity": "warning",
+              "subjects": [
+                "dev-db"
+              ],
+              "params": {
+                "intent": "dev-db"
+              },
+              "message": "Intent dev-db cannot be decided: an address range in a traffic filter or route cannot be matched with the addresses given."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "app",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "app",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "app runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "eu-west-1"
+                    },
+                    "message": "app and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "undecidable",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "PROPERTY_UNSET",
+                  "params": {
+                    "component": "db",
+                    "property": "multiAz"
+                  },
+                  "message": "db does not set multiAz."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "eu-west-1"
+                    },
+                    "message": "db and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "dev",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "dev"
+                  },
+                  "message": "dev runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "dev",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "dev runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "dev",
+                      "region": "eu-west-1"
+                    },
+                    "message": "dev and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "app"
+              ],
+              "params": {
+                "component": "app",
+                "domain": "eu-west-1a",
+                "intents": "app-db"
+              },
+              "message": "app runs in a single failure domain (eu-west-1a), and intents depend on it: app-db."
+            }
+          ]
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 15,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.18.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-app",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.ec2",
+                        "purpose": "connect on port ssh",
+                        "rule": 0
+                      },
+                      "message": "aws.ec2 accepts connect on port ssh from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 3,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "network": "shared-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "app-subnet routes traffic for shared-vpc through app-shared."
+                    },
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "db-subnet",
+                        "network": "app-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "db-subnet routes traffic for app-vpc through app-shared."
+                    },
+                    {
+                      "code": "NETWORKS_LINKED",
+                      "params": {
+                        "from": "app-vpc",
+                        "to": "shared-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "app-vpc and shared-vpc exchange traffic privately through app-shared."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "app",
+                        "type": "aws.security-group",
+                        "zone": "app-vpc"
+                      },
+                      "message": "app has no aws.security-group of its own, so the default one of app-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "app-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "dev-app",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.ec2",
+                        "purpose": "connect on port ssh",
+                        "rule": 0
+                      },
+                      "message": "aws.ec2 accepts connect on port ssh from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "LINK_NOT_TRANSITIVE",
+                      "params": {
+                        "from": "dev-vpc",
+                        "to": "app-vpc",
+                        "through": "shared-vpc"
+                      },
+                      "message": "dev-vpc and app-vpc are both linked to shared-vpc, but links do not carry traffic from one to the other."
+                    },
+                    {
+                      "code": "ENDPOINT_PRIVATE",
+                      "params": {
+                        "from": "dev",
+                        "to": "app"
+                      },
+                      "message": "app has a private endpoint, and dev is not inside its network."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-db",
+              "verdict": "undecidable",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "undecidable",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "dev-subnet",
+                        "network": "shared-vpc",
+                        "link": "dev-shared"
+                      },
+                      "message": "dev-subnet routes traffic for shared-vpc through dev-shared."
+                    },
+                    {
+                      "code": "LINK_ROUTE_NEEDS_DETAILED",
+                      "params": {
+                        "zone": "db-subnet",
+                        "network": "dev-vpc",
+                        "link": "dev-shared",
+                        "cidr": "10.2.0.0/16"
+                      },
+                      "message": "db-subnet routes 10.2.0.0/16 through dev-shared; whether that covers dev-vpc needs the detailed level."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "dev",
+                        "type": "aws.security-group",
+                        "zone": "dev-vpc"
+                      },
+                      "message": "dev has no aws.security-group of its own, so the default one of dev-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "dev-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "dev-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "dev",
+                        "rule": 1
+                      },
+                      "message": "db-sg allows inbound traffic with dev (rule 1)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 1,
+            "fail": 1,
+            "undecidable": 1
+          },
+          "exposure": [
+            {
+              "component": "app",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "dev",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "dev"
+                  },
+                  "message": "dev has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "dev-app"
+              ],
+              "params": {
+                "intent": "dev-app",
+                "from": "dev",
+                "to": "app"
+              },
+              "message": "Intent dev-app: app cannot be reached from dev."
+            },
+            {
+              "code": "ACCESS_ADDRESS_UNDECIDABLE",
+              "severity": "warning",
+              "subjects": [
+                "dev-db"
+              ],
+              "params": {
+                "intent": "dev-db"
+              },
+              "message": "Intent dev-db cannot be decided: an address range in a traffic filter or route cannot be matched with the addresses given."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "app",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "app",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "app runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "eu-west-1"
+                    },
+                    "message": "app and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "PROPERTY_ASSUMED",
+                  "params": {
+                    "component": "db",
+                    "property": "multiAz",
+                    "value": "false"
+                  },
+                  "message": "db does not set multiAz; the pack default false is assumed."
+                },
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "db",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "db runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "eu-west-1"
+                    },
+                    "message": "db and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "dev",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "dev"
+                  },
+                  "message": "dev runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "dev",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "dev runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "dev",
+                      "region": "eu-west-1"
+                    },
+                    "message": "dev and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "app"
+              ],
+              "params": {
+                "component": "app",
+                "domain": "eu-west-1a",
+                "intents": "app-db"
+              },
+              "message": "app runs in a single failure domain (eu-west-1a), and intents depend on it: app-db."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "db"
+              ],
+              "params": {
+                "component": "db",
+                "domain": "eu-west-1a",
+                "intents": "app-db"
+              },
+              "message": "db runs in a single failure domain (eu-west-1a), and intents depend on it: app-db."
+            }
+          ]
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 15,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.18.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-app",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.ec2",
+                        "purpose": "connect on port ssh",
+                        "rule": 0
+                      },
+                      "message": "aws.ec2 accepts connect on port ssh from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 3,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "network": "shared-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "app-subnet routes traffic for shared-vpc through app-shared."
+                    },
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "db-subnet",
+                        "network": "app-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "db-subnet routes traffic for app-vpc through app-shared."
+                    },
+                    {
+                      "code": "NETWORKS_LINKED",
+                      "params": {
+                        "from": "app-vpc",
+                        "to": "shared-vpc",
+                        "link": "app-shared"
+                      },
+                      "message": "app-vpc and shared-vpc exchange traffic privately through app-shared."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "app",
+                        "type": "aws.security-group",
+                        "zone": "app-vpc"
+                      },
+                      "message": "app has no aws.security-group of its own, so the default one of app-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "app-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "db-sg allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "dev-app",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.ec2",
+                        "purpose": "connect on port ssh",
+                        "rule": 0
+                      },
+                      "message": "aws.ec2 accepts connect on port ssh from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "LINK_NOT_TRANSITIVE",
+                      "params": {
+                        "from": "dev-vpc",
+                        "to": "app-vpc",
+                        "through": "shared-vpc"
+                      },
+                      "message": "dev-vpc and app-vpc are both linked to shared-vpc, but links do not carry traffic from one to the other."
+                    },
+                    {
+                      "code": "ENDPOINT_PRIVATE",
+                      "params": {
+                        "from": "dev",
+                        "to": "app"
+                      },
+                      "message": "app has a private endpoint, and dev is not inside its network."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "dev-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "aws.rds",
+                        "purpose": "connect on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "aws.rds accepts connect on port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "dev-subnet",
+                        "network": "shared-vpc",
+                        "link": "dev-shared"
+                      },
+                      "message": "dev-subnet routes traffic for shared-vpc through dev-shared."
+                    },
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "db-subnet",
+                        "network": "dev-vpc",
+                        "link": "dev-shared"
+                      },
+                      "message": "db-subnet routes traffic for dev-vpc through dev-shared."
+                    },
+                    {
+                      "code": "NETWORKS_LINKED",
+                      "params": {
+                        "from": "dev-vpc",
+                        "to": "shared-vpc",
+                        "link": "dev-shared"
+                      },
+                      "message": "dev-vpc and shared-vpc exchange traffic privately through dev-shared."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "dev",
+                        "type": "aws.security-group",
+                        "zone": "dev-vpc"
+                      },
+                      "message": "dev has no aws.security-group of its own, so the default one of dev-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "dev-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "dev-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "db-sg",
+                        "direction": "inbound",
+                        "peer": "dev",
+                        "rule": 1
+                      },
+                      "message": "db-sg allows inbound traffic with dev (rule 1)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 2,
+            "fail": 1,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "app",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "dev",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "dev"
+                  },
+                  "message": "dev has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "dev-app"
+              ],
+              "params": {
+                "intent": "dev-app",
+                "from": "dev",
+                "to": "app"
+              },
+              "message": "Intent dev-app: app cannot be reached from dev."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [
+            {
+              "zone": "app-subnet",
+              "parent": "app-vpc",
+              "space": "10.0.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "app-vpc",
+              "space": "10.0.0.0/16",
+              "size": 65536
+            },
+            {
+              "zone": "db-subnet",
+              "parent": "shared-vpc",
+              "space": "10.1.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "dev-subnet",
+              "parent": "dev-vpc",
+              "space": "10.2.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "dev-vpc",
+              "space": "10.2.0.0/16",
+              "size": 65536
+            },
+            {
+              "zone": "shared-vpc",
+              "space": "10.1.0.0/16",
+              "size": 65536
+            }
+          ],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "app",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "app",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "app runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "eu-west-1"
+                    },
+                    "message": "app and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "undecidable",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "PROPERTY_UNSET",
+                  "params": {
+                    "component": "db",
+                    "property": "multiAz"
+                  },
+                  "message": "db does not set multiAz."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "eu-west-1"
+                    },
+                    "message": "db and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "dev",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "dev"
+                  },
+                  "message": "dev runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "dev",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "dev runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "dev",
+                      "region": "eu-west-1"
+                    },
+                    "message": "dev and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "app"
+              ],
+              "params": {
+                "component": "app",
+                "domain": "eu-west-1a",
+                "intents": "app-db"
+              },
+              "message": "app runs in a single failure domain (eu-west-1a), and intents depend on it: app-db."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "dev"
+              ],
+              "params": {
+                "component": "dev",
+                "domain": "eu-west-1a",
+                "intents": "dev-db"
+              },
+              "message": "dev runs in a single failure domain (eu-west-1a), and intents depend on it: dev-db."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

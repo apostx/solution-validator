@@ -205,7 +205,7 @@ const RULE_PEERS: readonly string[] = PEER_KEYWORDS;
 /**
  * Checks what network traits refer to: routers serve zones and route to gateways, gateways
  * connect zones, traffic filters attach to the kinds their `attachTo` allows, and rule peers are
- * keywords (`any`, `internet`, `network`, `members`), address ranges or existing ids. Missing ids are reported by the property schemas.
+ * keywords (`any`, `internet`, `network`, `connected`, `members`), address ranges or existing ids. Network links connect zones of at least two networks. Missing ids are reported by the property schemas.
  */
 /**
  * A component's encryption key must control some of the actions on the data it encrypts, as a
@@ -337,7 +337,19 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
   };
   const isGateway = (id: string) => {
     const component = model.getComponent(id);
-    return component !== undefined && model.getType(component)?.traits.gateway !== undefined;
+    const traits = component ? model.getType(component)?.traits : undefined;
+    return traits?.gateway !== undefined || traits?.["network-link"] !== undefined;
+  };
+  const networkOf = (id: string) => {
+    let current = id;
+    const seen = new Set<string>();
+    while (!seen.has(current)) {
+      seen.add(current);
+      const parent = model.getComponent(current)?.placement?.find(isZone);
+      if (parent === undefined) return current;
+      current = parent;
+    }
+    return current;
   };
 
   model.components.forEach((component, index) => {
@@ -378,7 +390,7 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
     const filter = type.traits["traffic-filter"];
     if (router) {
       check(router.zones, "a zone", isZone);
-      check(router.routes, "a gateway", isGateway, "gateway");
+      check(router.routes, "a gateway or a network link", isGateway, "gateway");
       values(router.routes).forEach((route, position) => {
         const destination =
           typeof route === "object" && route !== null
@@ -404,6 +416,25 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
       });
     }
     if (gateway) check(gateway.connects, "a zone", isZone);
+    const link = type.traits["network-link"];
+    if (link) {
+      check(link.networks, "a zone", isZone);
+      const networks = [
+        ...new Set(
+          values(link.networks)
+            .filter((id): id is string => typeof id === "string" && isZone(id))
+            .map(networkOf),
+        ),
+      ];
+      if (networks.length < 2) {
+        findings.push(
+          createFinding("LINK_NETWORKS_INVALID", [component.id], {
+            link: component.id,
+            networks: networks.length > 0 ? networks.join(", ") : "none",
+          }),
+        );
+      }
+    }
     if (filter) {
       const zones = filter.attachTo.includes("zone");
       const components = filter.attachTo.includes("component");

@@ -171,6 +171,13 @@ export const FINDING_CODES = {
     template: "Component {component} sets property {property}, which type {type} does not define.",
     description: "A component sets a property that its type does not declare.",
   },
+  LINK_NETWORKS_INVALID: {
+    severity: "error",
+    source: "model-validity",
+    template: "{link} must connect at least two different networks; it connects {networks}.",
+    description:
+      "A network link connects networks: it needs the ids of zones in at least two different outermost zones.",
+  },
   NETWORK_REFERENCE_INVALID: {
     severity: "error",
     source: "model-validity",
@@ -354,6 +361,14 @@ export const FINDING_CODES = {
     source: "address-plan",
     template: "{zone} ({space}) overlaps {other} ({otherSpace}), which is placed in the same zone.",
     description: "Zones placed in the same zone must not share addresses.",
+  },
+  LINKED_NETWORKS_OVERLAP: {
+    severity: "error",
+    source: "address-plan",
+    template:
+      "{link} links {zone} ({space}) and {other} ({otherSpace}), whose address spaces overlap.",
+    description:
+      "Networks that a link connects must not overlap; providers refuse such a peering or attachment.",
   },
   NETWORK_OVERLAP: {
     severity: "warning",
@@ -839,6 +854,43 @@ export const EVIDENCE_CODES = {
     template: "{from} and {to} are in the same network, {network}.",
     description:
       "Both sides are placed in zones of the same outermost zone; local routes connect them.",
+  },
+  NETWORKS_LINKED: {
+    template: "{from} and {to} exchange traffic privately through {link}.",
+    description:
+      "A network link connects both networks, and the routes it needs, if any, exist on both sides.",
+  },
+  LINK_ROUTE: {
+    template: "{zone} routes traffic for {network} through {link}.",
+    description: "A route of the zone's router sends traffic for the other network to the link.",
+  },
+  LINK_ROUTE_MISSING: {
+    template: "{zone} has no route to {network} through {link}.",
+    description:
+      "The link connects both networks, but the source's zone does not route traffic for the target's network to it.",
+  },
+  LINK_RETURN_ROUTE_MISSING: {
+    template: "{zone} has no route back to {network} through {link}, so replies cannot return.",
+    description:
+      "The link connects both networks and the source routes to it, but the target's zone has no route back through the link.",
+  },
+  LINK_ROUTE_NEEDS_DETAILED: {
+    template:
+      "{zone} routes {cidr} through {link}; whether that covers {network} needs the detailed level.",
+    description:
+      "A route through a link names an address range; it is compared with the other network's address space only at the detailed level.",
+  },
+  LINK_ROUTE_PARTLY_COVERS: {
+    template:
+      "{zone} routes {cidr} through {link}, which covers only part of {network} or an unknown address space.",
+    description:
+      "The route's range overlaps the other side's address space without containing it, or the space is not known.",
+  },
+  LINK_NOT_TRANSITIVE: {
+    template:
+      "{from} and {to} are both linked to {through}, but links do not carry traffic from one to the other.",
+    description:
+      "Network links are not transitive: traffic between two networks needs a link that connects both of them.",
   },
   LOCAL_ROUTES_ONLY: {
     template: "{zone} has no router, so it only has local routes.",

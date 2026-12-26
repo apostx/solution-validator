@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–29 are done; Iteration 30 is approved)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–30 are done; the next one needs the product owner's approval)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -62,7 +62,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 27 | Per-component requirement results | 0.27.0 | Q41 | Done |
 | 28 | Alternatives in tasks | 0.28.0 | Q42 | Done |
 | 29 | Path constraints | 0.29.0 | Q51 | Done |
-| 30 | Network peering and transit | 0.30.0 | Q43 | Approved |
+| 30 | Network peering and transit | 0.30.0 | Q43 | Done |
 | 31 | Hybrid connectivity | 0.31.0 | Q44 | Proposed |
 | 32 | Private endpoints | 0.32.0 | Q45 | Proposed |
 | 33 | Azure data and messaging | 0.33.0 | Q46 | Proposed |
@@ -320,11 +320,18 @@ Added after ArchitectMate's #87 and #88, and approved before the network iterati
 - **Library:** `reachable` gets `viaEvery`, so that every chain must pass through `via` (#87), and `private`, so that no intent of the chain goes through the internet (#88). The access analysis says for each intent whether its traffic is `private` or goes through the `internet` (Q51).
 - **Demo:** orders that must reach the table only through the queue, and reports that must reach S3 without the internet, with the network of each intent in the Inspector.
 
+### Iteration 30 — Network peering and transit (0.30.0)
+
+The owner approved the detailed design with the recommended decisions (Q43).
+
+- **Library:** trait vocabulary 15 adds the `network-link` trait and the `connected` rule peer. Linked networks reach each other privately when both sides route through the link; links are not transitive; linked networks must not overlap at the detailed level.
+- **Packs:** `aws` 0.18.0 adds VPC peering connections and transit gateways; `azure` 0.7.0 adds virtual network peering, and its network security groups allow peered networks by default. Both export to Terraform.
+- **Demo:** two VPCs that share a database in a third one, with a missing route back and peering that is not transitive.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Approved:** Iteration 30, network peering and transit (Q43, see [Design for Iteration 30](design.md#design-for-iteration-30-q43-decided)).
 - **Proposed:** Iterations 31–37 (Q44–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2737-q41q51-proposed). Each one needs the owner's approval; the order may change.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

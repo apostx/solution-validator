@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 14,
+      "vocabulary": 15,
       "packs": [
         {
           "id": "aws",
-          "version": "0.17.0"
+          "version": "0.18.0"
         },
         {
           "id": "core",
@@ -1486,11 +1486,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 14,
+      "vocabulary": 15,
       "packs": [
         {
           "id": "aws",
-          "version": "0.17.0"
+          "version": "0.18.0"
         },
         {
           "id": "core",
@@ -3158,11 +3158,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 14,
+      "vocabulary": 15,
       "packs": [
         {
           "id": "aws",
-          "version": "0.17.0"
+          "version": "0.18.0"
         },
         {
           "id": "core",

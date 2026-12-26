@@ -20,6 +20,7 @@ import highAvailability from "./scenarios/high-availability.json";
 import multiRegion from "./scenarios/multi-region.json";
 import onpremWebTier from "./scenarios/onprem-web-tier.json";
 import pathConstraints from "./scenarios/path-constraints.json";
+import peeredNetworks from "./scenarios/peered-networks.json";
 import roleTags from "./scenarios/role-tags.json";
 import serverlessOrders from "./scenarios/serverless-orders.json";
 import signedInOrders from "./scenarios/signed-in-orders.json";
@@ -64,6 +65,7 @@ export const SCENARIOS: Scenario[] = [
   hardenedSettings as Scenario,
   alternativeDesigns as Scenario,
   pathConstraints as Scenario,
+  peeredNetworks as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,

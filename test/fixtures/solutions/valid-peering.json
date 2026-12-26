@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "packs": ["core", "aws"],
+  "meta": {
+    "description": "Three VPCs: app and dev are peered with shared, not with each other. The shared VPC routes to dev by address range, which only the detailed level can match."
+  },
+  "components": [
+    {
+      "id": "app-vpc",
+      "type": "aws.vpc",
+      "properties": {
+        "cidrBlock": "10.0.0.0/16",
+        "region": "eu-west-1"
+      }
+    },
+    {
+      "id": "app-subnet",
+      "type": "aws.subnet",
+      "placement": ["app-vpc"],
+      "properties": {
+        "cidrBlock": "10.0.1.0/24",
+        "availabilityZone": "eu-west-1a"
+      }
+    },
+    {
+      "id": "app",
+      "type": "aws.ec2",
+      "placement": ["app-subnet"],
+      "properties": {
+        "endpoint": "private"
+      }
+    },
+    {
+      "id": "shared-vpc",
+      "type": "aws.vpc",
+      "properties": {
+        "cidrBlock": "10.1.0.0/16",
+        "region": "eu-west-1"
+      }
+    },
+    {
+      "id": "db-subnet",
+      "type": "aws.subnet",
+      "placement": ["shared-vpc"],
+      "properties": {
+        "cidrBlock": "10.1.1.0/24",
+        "availabilityZone": "eu-west-1a"
+      }
+    },
+    {
+      "id": "db",
+      "type": "aws.rds",
+      "placement": ["db-subnet"],
+      "properties": {
+        "endpoint": "private",
+        "engine": "postgresql"
+      }
+    },
+    {
+      "id": "db-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "attachedTo": ["db"],
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "app-vpc",
+            "ports": ["postgresql"]
+          },
+          {
+            "direction": "inbound",
+            "peer": "dev-vpc",
+            "ports": ["postgresql"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-vpc",
+      "type": "aws.vpc",
+      "properties": {
+        "cidrBlock": "10.2.0.0/16",
+        "region": "eu-west-1"
+      }
+    },
+    {
+      "id": "dev-subnet",
+      "type": "aws.subnet",
+      "placement": ["dev-vpc"],
+      "properties": {
+        "cidrBlock": "10.2.1.0/24",
+        "availabilityZone": "eu-west-1a"
+      }
+    },
+    {
+      "id": "dev",
+      "type": "aws.ec2",
+      "placement": ["dev-subnet"],
+      "properties": {
+        "endpoint": "private"
+      }
+    },
+    {
+      "id": "app-shared",
+      "type": "aws.vpc-peering",
+      "properties": {
+        "vpcs": ["app-vpc", "shared-vpc"]
+      }
+    },
+    {
+      "id": "dev-shared",
+      "type": "aws.vpc-peering",
+      "properties": {
+        "vpcs": ["dev-vpc", "shared-vpc"]
+      }
+    },
+    {
+      "id": "app-routes",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "shared-vpc",
+            "gateway": "app-shared"
+          }
+        ],
+        "associations": ["app-subnet"]
+      }
+    },
+    {
+      "id": "shared-routes",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "app-vpc",
+            "gateway": "app-shared"
+          },
+          {
+            "destination": "10.2.0.0/16",
+            "gateway": "dev-shared"
+          }
+        ],
+        "associations": ["db-subnet"]
+      }
+    },
+    {
+      "id": "dev-routes",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [
+          {
+            "destination": "shared-vpc",
+            "gateway": "dev-shared"
+          },
+          {
+            "destination": "app-vpc",
+            "gateway": "dev-shared"
+          }
+        ],
+        "associations": ["dev-subnet"]
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "app-db",
+      "from": "app",
+      "to": "db",
+      "action": "connect",
+      "port": "postgresql"
+    },
+    {
+      "id": "dev-db",
+      "from": "dev",
+      "to": "db",
+      "action": "connect",
+      "port": "postgresql"
+    },
+    {
+      "id": "dev-app",
+      "from": "dev",
+      "to": "app",
+      "action": "connect",
+      "port": "ssh"
+    }
+  ]
+}

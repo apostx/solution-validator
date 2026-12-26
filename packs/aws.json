@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
-  "vocabulary": 14,
+  "vocabulary": 15,
   "requires": {
     "core": "^0.2.5"
   },
@@ -1438,7 +1438,7 @@
               "destination": {
                 "type": "string",
                 "title": "Destination",
-                "description": "internet (both address families), an IPv4 or IPv6 range such as 0.0.0.0/0 or ::/0 (the detailed level matches the longest prefix of the traffic's family), or the id of a service a gateway endpoint reaches (for example a DynamoDB table).",
+                "description": "internet (both address families), an IPv4 or IPv6 range such as 0.0.0.0/0 or ::/0 (the detailed level matches the longest prefix of the traffic's family), the id of a service a gateway endpoint reaches (for example a DynamoDB table), or the id of another VPC, or a subnet in it, that a peering connection or transit gateway reaches.",
                 "minLength": 1
               },
               "gateway": {
@@ -1482,7 +1482,11 @@
                 "map": {
                   "internet": "0.0.0.0/0"
                 },
-                "family": 4
+                "family": 4,
+                "orReference": {
+                  "attribute": "cidr_block",
+                  "types": ["aws.vpc", "aws.subnet"]
+                }
               },
               "ipv6_cidr_block": {
                 "property": "destination",
@@ -1502,6 +1506,16 @@
                 "reference": "gateway",
                 "attribute": "id",
                 "types": ["aws.egress-only-internet-gateway"]
+              },
+              "vpc_peering_connection_id": {
+                "reference": "gateway",
+                "attribute": "id",
+                "types": ["aws.vpc-peering"]
+              },
+              "transit_gateway_id": {
+                "reference": "gateway",
+                "attribute": "id",
+                "types": ["aws.transit-gateway"]
               }
             },
             "requireAny": ["cidr_block", "ipv6_cidr_block"]
@@ -3383,6 +3397,115 @@
         },
         "notes": [
           "Set service_name for the region, for example com.amazonaws.REGION.dynamodb, and associate the route tables that route to it."
+        ]
+      }
+    },
+    {
+      "id": "aws.vpc-peering",
+      "label": "VPC peering connection",
+      "description": "Connects two VPCs privately. Each VPC needs a route to the other through the peering connection, for the requests and for the replies. Peering is not transitive: a VPC peered with two others does not carry traffic between them.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "vpcs"
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "vpcs": {
+          "type": "array",
+          "title": "VPCs",
+          "description": "The two VPCs it connects: the requester first, then the accepter. Their address ranges must not overlap.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": [],
+          "maxItems": 2
+        }
+      },
+      "terraform": {
+        "resource": "aws_vpc_peering_connection",
+        "attributes": {
+          "vpc_id": {
+            "reference": "vpcs",
+            "attribute": "id",
+            "at": 0
+          },
+          "peer_vpc_id": {
+            "reference": "vpcs",
+            "attribute": "id",
+            "at": 1
+          },
+          "auto_accept": {
+            "value": true
+          }
+        },
+        "notes": [
+          "For VPCs in other accounts or regions, set peer_owner_id or peer_region and accept the connection there instead of auto_accept."
+        ]
+      }
+    },
+    {
+      "id": "aws.transit-gateway",
+      "label": "Transit gateway",
+      "description": "A hub that connects the VPCs attached to it privately: every attached VPC can reach every other one. Each VPC needs a route to the others through the transit gateway, for the requests and for the replies.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "attachments"
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "attachments": {
+          "type": "array",
+          "title": "Attached VPCs",
+          "description": "The VPCs attached to the transit gateway. Their address ranges must not overlap.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "aws_ec2_transit_gateway",
+        "attributes": {
+          "description": {
+            "id": true
+          }
+        },
+        "extra": [
+          {
+            "resource": "aws_ec2_transit_gateway_vpc_attachment",
+            "suffix": "attachment",
+            "each": "attachments",
+            "attributes": {
+              "transit_gateway_id": {
+                "self": "id"
+              },
+              "vpc_id": {
+                "reference": "item",
+                "attribute": "id",
+                "types": ["aws.vpc"]
+              }
+            },
+            "notes": ["Set subnet_ids to one subnet of the VPC per availability zone."]
+          }
+        ],
+        "notes": [
+          "Transit gateway route tables are not modeled: the default route table lets every attachment reach every other."
         ]
       }
     }

@@ -684,6 +684,31 @@
                 },
                 "additionalProperties": false
               },
+              "network-link": {
+                "type": "object",
+                "required": [
+                  "networks"
+                ],
+                "properties": {
+                  "networks": {
+                    "type": "object",
+                    "required": [
+                      "property"
+                    ],
+                    "properties": {
+                      "property": {
+                        "type": "string",
+                        "pattern": "^[a-z][A-Za-z0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "implicit": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "traffic-filter": {
                 "type": "object",
                 "required": [
@@ -2219,6 +2244,27 @@
                           },
                           "first": {
                             "type": "boolean"
+                          },
+                          "orReference": {
+                            "type": "object",
+                            "required": [
+                              "attribute"
+                            ],
+                            "properties": {
+                              "attribute": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "types": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                },
+                                "minItems": 1
+                              }
+                            },
+                            "additionalProperties": false
                           }
                         },
                         "additionalProperties": false
@@ -2263,6 +2309,10 @@
                           },
                           "list": {
                             "type": "boolean"
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
                           }
                         },
                         "additionalProperties": false
@@ -2499,6 +2549,27 @@
                                 },
                                 "first": {
                                   "type": "boolean"
+                                },
+                                "orReference": {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute"
+                                  ],
+                                  "properties": {
+                                    "attribute": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]*$"
+                                    },
+                                    "types": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                      },
+                                      "minItems": 1
+                                    }
+                                  },
+                                  "additionalProperties": false
                                 }
                               },
                               "additionalProperties": false
@@ -2543,6 +2614,10 @@
                                 },
                                 "list": {
                                   "type": "boolean"
+                                },
+                                "at": {
+                                  "type": "integer",
+                                  "minimum": 0
                                 }
                               },
                               "additionalProperties": false
@@ -2788,6 +2863,27 @@
                                 },
                                 "first": {
                                   "type": "boolean"
+                                },
+                                "orReference": {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute"
+                                  ],
+                                  "properties": {
+                                    "attribute": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][a-z0-9_]*$"
+                                    },
+                                    "types": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                      },
+                                      "minItems": 1
+                                    }
+                                  },
+                                  "additionalProperties": false
                                 }
                               },
                               "additionalProperties": false
@@ -2832,6 +2928,10 @@
                                 },
                                 "list": {
                                   "type": "boolean"
+                                },
+                                "at": {
+                                  "type": "integer",
+                                  "minimum": 0
                                 }
                               },
                               "additionalProperties": false
@@ -3068,6 +3168,27 @@
                                       },
                                       "first": {
                                         "type": "boolean"
+                                      },
+                                      "orReference": {
+                                        "type": "object",
+                                        "required": [
+                                          "attribute"
+                                        ],
+                                        "properties": {
+                                          "attribute": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][a-z0-9_]*$"
+                                          },
+                                          "types": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                            },
+                                            "minItems": 1
+                                          }
+                                        },
+                                        "additionalProperties": false
                                       }
                                     },
                                     "additionalProperties": false
@@ -3112,6 +3233,10 @@
                                       },
                                       "list": {
                                         "type": "boolean"
+                                      },
+                                      "at": {
+                                        "type": "integer",
+                                        "minimum": 0
                                       }
                                     },
                                     "additionalProperties": false
