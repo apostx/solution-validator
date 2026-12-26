@@ -205,6 +205,7 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `ENCRYPTION_OFF` | {component} is not encrypted at rest. | The component's data at rest is not encrypted. |
 | `ENCRYPTION_NOT_MODELED` | The pack does not say how {component} ({type}) encrypts its data. | The component's type has no encryption trait, so the requirement cannot be decided for it. |
 | `KEY_GRANT_FOUND` | {from} has {access} access to the key {key}, which allows {action}. | The data is encrypted with a customer-managed key, and the principal may use it. |
+| `KEY_NOT_A_KEY` | {key} is not a key for {component}, so it counts as no customer-managed key. | The component's key property names a component that does not control access to the same actions; the requirement treats it as the provider's key, as the access analysis does, and model-validity reports the reference. |
 | `KEY_GRANT_MISSING` | {from} has no grant on the key {key} that allows {action}. | The data is encrypted with a customer-managed key, and the principal may not use it for the action. |
 | `KEY_COVERED_BY_ROUTE` | {from}'s route also covers the key {key}. | A forwarder's route stands for its role, which may use the target's key. |
 | `KEY_NOT_PUBLIC` | {to} is encrypted with the key {key}, which anonymous callers cannot use. | Public access does not reach data encrypted with a customer-managed key. |

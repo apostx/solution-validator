@@ -217,14 +217,9 @@ function checkEncryptionKeys(model: SolutionModel): Finding[] {
     const binding = model.getType(component)?.traits.encryption?.key;
     const id = binding ? component.properties?.[binding.property] : undefined;
     if (!binding || typeof id !== "string") return;
-    const key = model.getComponent(id);
     // A missing id is reported by the property schemas.
-    if (!key) return;
-    const actions = (levels: Record<string, string[]> | undefined) =>
-      new Set(Object.values(levels ?? {}).flat());
-    const dataActions = actions(model.getType(component)?.traits["access-controlled"]?.levels);
-    const keyActions = actions(model.getType(key)?.traits["access-controlled"]?.levels);
-    if ([...keyActions].some((action) => dataActions.has(action))) return;
+    if (!model.getComponent(id)) return;
+    if (qualifiesAsKey(model, component, id)) return;
     findings.push(
       createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
         path: `/components/${index}/properties/${binding.property}`,
@@ -234,6 +229,20 @@ function checkEncryptionKeys(model: SolutionModel): Finding[] {
     );
   });
   return findings;
+}
+
+/**
+ * Whether a component can be the customer-managed key of another: it controls access to some of
+ * the actions on the data, so that the data's users need a grant on it too.
+ */
+export function qualifiesAsKey(model: SolutionModel, component: Component, id: string): boolean {
+  const key = model.getComponent(id);
+  if (!key) return false;
+  const actions = (levels: Record<string, string[]> | undefined) =>
+    new Set(Object.values(levels ?? {}).flat());
+  const dataActions = actions(model.getType(component)?.traits["access-controlled"]?.levels);
+  const keyActions = actions(model.getType(key)?.traits["access-controlled"]?.levels);
+  return [...keyActions].some((action) => dataActions.has(action));
 }
 
 /** The component an endpoint's callers sign in with must be an authenticator. */

@@ -10,6 +10,7 @@ import {
 } from "../analysis/checks/access-checks";
 import type { ResolvedIntent } from "../analysis/checks/intent-context";
 import { samePort } from "../analysis/checks/ports";
+import { qualifiesAsKey } from "../analysis/model-validity";
 import { invalidValue, ParameterResolver, stringFieldItems } from "../analysis/parameters";
 import {
   combineVerdicts,
@@ -933,7 +934,13 @@ function encryptionOf(
   }
   // An unset key means the provider's key, as an unset placement means no zone.
   const key = encryption.key ? component.properties?.[encryption.key.property] : undefined;
-  if (typeof key === "string") {
+  // A reference to something that is not a key counts as no customer-managed key, as in the
+  // access analysis; model-validity reports it (#86).
+  const notAKey =
+    typeof key === "string" && !qualifiesAsKey(context.model, component, key)
+      ? [createEvidence("KEY_NOT_A_KEY", { component: component.id, key })]
+      : [];
+  if (typeof key === "string" && notAKey.length === 0) {
     return {
       verdict: "pass",
       evidence: [
@@ -947,6 +954,7 @@ function encryptionOf(
       verdict: "fail",
       evidence: [
         ...atRest.evidence,
+        ...notAKey,
         createEvidence("CUSTOMER_KEY_MISSING", { component: component.id }),
       ],
     };
@@ -955,6 +963,7 @@ function encryptionOf(
     verdict: "pass",
     evidence: [
       ...atRest.evidence,
+      ...notAKey,
       createEvidence("ENCRYPTED_PROVIDER_KEY", { component: component.id }),
     ],
   };

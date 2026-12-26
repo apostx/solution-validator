@@ -783,6 +783,11 @@ export const EVIDENCE_CODES = {
     template: "{from} has {access} access to the key {key}, which allows {action}.",
     description: "The data is encrypted with a customer-managed key, and the principal may use it.",
   },
+  KEY_NOT_A_KEY: {
+    template: "{key} is not a key for {component}, so it counts as no customer-managed key.",
+    description:
+      "The component's key property names a component that does not control access to the same actions; the requirement treats it as the provider's key, as the access analysis does, and model-validity reports the reference.",
+  },
   KEY_GRANT_MISSING: {
     template: "{from} has no grant on the key {key} that allows {action}.",
     description:
