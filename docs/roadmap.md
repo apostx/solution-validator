@@ -316,6 +316,6 @@ The owner approved the next proposed iteration.
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Proposed:** Iterations 29–36 (Q43–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2736-q41q50-proposed). Each one needs the owner's approval; the order may change.
+- **Proposed:** Iterations 29–36 (Q43–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2736-q41q50-proposed). Each one needs the owner's approval; the order may change. Iteration 29 has a detailed design: see [Proposal for Iteration 29](design.md#proposal-for-iteration-29-q43-proposed).
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.
