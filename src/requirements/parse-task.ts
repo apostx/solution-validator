@@ -134,6 +134,14 @@ function checkTask(task: Task, registry: Registry): Finding[] {
       requirement.via?.forEach((selector, position) => {
         checkSelector(requirement.id, `${path}/via/${position}`, selector);
       });
+      if (requirement.viaEvery === true && requirement.via === undefined) {
+        findings.push(
+          createFinding("TASK_VIA_EVERY_WITHOUT_VIA", [requirement.id], {
+            requirement: requirement.id,
+            path: `${path}/viaEvery`,
+          }),
+        );
+      }
     }
     if (requirement.action !== undefined && !usable(registry.getAction(requirement.action)?.pack)) {
       unknown(requirement.id, `${path}/action`, "action", requirement.action);

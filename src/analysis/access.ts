@@ -53,7 +53,13 @@ export function checkAccess(
       if (result) outcomes.push(result);
     }
     const verdict = combineVerdicts(outcomes.map((outcome) => outcome.result.verdict));
-    intents.push({ intent: intent.id, verdict, checks: outcomes.map((outcome) => outcome.result) });
+    const route = outcomes.find((outcome) => outcome.result.check === "connectivity")?.route;
+    intents.push({
+      intent: intent.id,
+      verdict,
+      checks: outcomes.map((outcome) => outcome.result),
+      ...(route === undefined ? {} : { network: route }),
+    });
 
     const ids = { intent: intent.id, from: resolved.from.id, to: resolved.to.id };
     if (verdict === "fail") {

@@ -229,6 +229,12 @@
                       "additionalProperties": false
                     },
                     "minItems": 1
+                  },
+                  "viaEvery": {
+                    "type": "boolean"
+                  },
+                  "private": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -980,6 +986,12 @@
                             "additionalProperties": false
                           },
                           "minItems": 1
+                        },
+                        "viaEvery": {
+                          "type": "boolean"
+                        },
+                        "private": {
+                          "type": "boolean"
                         }
                       },
                       "additionalProperties": false

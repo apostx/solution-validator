@@ -360,7 +360,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cache-orders",
@@ -458,7 +459,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "users-alb",
@@ -530,7 +532,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "web-cache",
@@ -690,7 +693,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-orders",
@@ -937,7 +941,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-uploads",
@@ -1089,7 +1094,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -1942,7 +1948,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cache-orders",
@@ -2040,7 +2047,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "users-alb",
@@ -2112,7 +2120,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "web-cache",
@@ -2272,7 +2281,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-orders",
@@ -2519,7 +2529,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-uploads",
@@ -2671,7 +2682,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -3525,7 +3537,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "cache-orders",
@@ -3623,7 +3636,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "users-alb",
@@ -3695,7 +3709,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "web-cache",
@@ -3855,7 +3870,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-orders",
@@ -4102,7 +4118,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-uploads",
@@ -4254,7 +4271,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {

@@ -180,7 +180,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i2",
@@ -244,7 +245,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i3",
@@ -296,7 +298,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i4",
@@ -355,7 +358,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -806,7 +810,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i2",
@@ -870,7 +875,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i3",
@@ -922,7 +928,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i4",
@@ -981,7 +988,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -1433,7 +1441,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i2",
@@ -1497,7 +1506,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i3",
@@ -1549,7 +1559,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "i4",
@@ -1608,7 +1619,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {

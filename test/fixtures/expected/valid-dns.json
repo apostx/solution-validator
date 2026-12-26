@@ -470,7 +470,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "alb-app-us",
@@ -628,7 +629,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "api-dns",
@@ -686,7 +688,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "api-orders",
@@ -750,7 +753,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-site",
@@ -814,7 +818,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "shop-eu",
@@ -900,7 +905,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "shop-us",
@@ -986,7 +992,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-api",
@@ -1030,7 +1037,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-app",
@@ -1074,7 +1082,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-www",
@@ -1118,7 +1127,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "www-eu",
@@ -1204,7 +1214,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "www-site",
@@ -1262,7 +1273,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -2514,7 +2526,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "alb-app-us",
@@ -2672,7 +2685,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "api-dns",
@@ -2730,7 +2744,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "api-orders",
@@ -2794,7 +2809,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-site",
@@ -2858,7 +2874,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "shop-eu",
@@ -2944,7 +2961,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "shop-us",
@@ -3030,7 +3048,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-api",
@@ -3074,7 +3093,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-app",
@@ -3118,7 +3138,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-www",
@@ -3162,7 +3183,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "www-eu",
@@ -3248,7 +3270,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "www-site",
@@ -3306,7 +3329,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {
@@ -4559,7 +4583,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "alb-app-us",
@@ -4717,7 +4742,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "api-dns",
@@ -4775,7 +4801,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "api-orders",
@@ -4839,7 +4866,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "cdn-site",
@@ -4903,7 +4931,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "shop-eu",
@@ -4989,7 +5018,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "shop-us",
@@ -5075,7 +5105,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-api",
@@ -5119,7 +5150,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-app",
@@ -5163,7 +5195,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "users-www",
@@ -5207,7 +5240,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "www-eu",
@@ -5293,7 +5327,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "www-site",
@@ -5351,7 +5386,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             }
           ],
           "summary": {

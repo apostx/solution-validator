@@ -160,7 +160,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "web-app",
@@ -236,7 +237,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-app-metrics",
@@ -312,7 +314,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -688,7 +691,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "web-app",
@@ -764,7 +768,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-app-metrics",
@@ -840,7 +845,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -1217,7 +1223,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "internet"
             },
             {
               "intent": "web-app",
@@ -1301,7 +1308,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "web-app-metrics",

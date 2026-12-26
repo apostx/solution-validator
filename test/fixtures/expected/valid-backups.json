@@ -332,7 +332,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-logs",
@@ -430,7 +431,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-orders",
@@ -528,7 +530,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-sessions",
@@ -626,7 +629,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-shared",
@@ -778,7 +782,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-uploads",
@@ -876,7 +881,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -1630,7 +1636,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-logs",
@@ -1728,7 +1735,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-orders",
@@ -1826,7 +1834,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-sessions",
@@ -1924,7 +1933,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-shared",
@@ -2076,7 +2086,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-uploads",
@@ -2174,7 +2185,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {
@@ -2929,7 +2941,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-logs",
@@ -3027,7 +3040,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-orders",
@@ -3125,7 +3139,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-sessions",
@@ -3223,7 +3238,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-shared",
@@ -3375,7 +3391,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             },
             {
               "intent": "worker-uploads",
@@ -3473,7 +3490,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "network": "private"
             }
           ],
           "summary": {

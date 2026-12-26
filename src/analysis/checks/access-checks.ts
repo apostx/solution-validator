@@ -18,6 +18,7 @@ import {
   type PortSpec,
   type Step,
   step,
+  type TrafficRoute,
 } from "./network";
 import { samePort } from "./ports";
 
@@ -32,6 +33,8 @@ export interface CheckOutcome {
   addressUnknown?: boolean;
   /** The check needed an action, and the intent states none. */
   actionMissing?: boolean;
+  /** For connectivity that does not fail: whether the traffic avoids the internet. */
+  route?: TrafficRoute;
 }
 
 export interface AccessContext {
@@ -132,7 +135,11 @@ export function checkConnectivity(
       evidence.push(createEvidence("ENDPOINT_NONE", ids));
       return outcome("connectivity", "fail", evidence);
     }
-    reach = step("pass", [...routes.evidence, createEvidence("ENDPOINT_FORWARDED", ids)]);
+    // The provider hands the traffic to a component that has no endpoint of its own.
+    reach = {
+      ...step("pass", [...routes.evidence, createEvidence("ENDPOINT_FORWARDED", ids)]),
+      route: "private",
+    };
   } else {
     const network = new Network(context);
     const sources = network.members(from);
@@ -170,6 +177,7 @@ export function checkConnectivity(
     ...outcome("connectivity", reach.verdict, all, reach.missing),
     ...(reach.portUnknown && reach.verdict === "undecidable" ? { portUnknown: true } : {}),
     ...(reach.addressUnknown && reach.verdict === "undecidable" ? { addressUnknown: true } : {}),
+    ...(reach.route !== undefined && reach.verdict !== "fail" ? { route: reach.route } : {}),
   };
 }
 
@@ -239,26 +247,33 @@ function path(
   const sourceNetwork = network.root(source.position);
   const targetNetwork = network.root(target.position);
   const steps: Step[] = [];
+  let route: TrafficRoute;
   if (sourceNetwork !== undefined && sourceNetwork === targetNetwork) {
     steps.push(
       step("pass", [createEvidence("SAME_NETWORK", { from, to, network: sourceNetwork })]),
     );
+    route = "private";
   } else {
     if (visibility === "private") {
       return step("fail", [createEvidence("ENDPOINT_PRIVATE", { from, to })]);
     }
-    if (source.position !== undefined) {
-      steps.push(network.internet(source.position, "outbound", target, ports, 0, source));
-    }
+    const outbound =
+      source.position !== undefined
+        ? network.internet(source.position, "outbound", target, ports, 0, source)
+        : undefined;
+    if (outbound) steps.push(outbound);
     if (target.position !== undefined) {
       steps.push(network.internet(target.position, "inbound", source, ports, 0, target));
     } else {
       steps.push(step("pass", [createEvidence("ENDPOINT_PUBLIC", { from, to })]));
     }
+    // Only a private route to a provider service keeps traffic between networks, or to a public
+    // endpoint outside every network, off the internet.
+    route = outbound?.route === "private" && target.position === undefined ? "private" : "internet";
   }
   steps.push(network.filtersOnSide(source, target, "outbound", ports));
   steps.push(network.filtersOnSide(target, source, "inbound", ports));
-  return combineSteps(steps);
+  return { ...combineSteps(steps), route };
 }
 
 /**
