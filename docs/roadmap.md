@@ -61,14 +61,15 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 26 | Configuration controls | 0.26.0 (0.26.1) | Q40 | Done |
 | 27 | Per-component requirement results | 0.27.0 | Q41 | Done |
 | 28 | Alternatives in tasks | 0.28.0 | Q42 | Done |
-| 29 | Network peering and transit | 0.29.0 | Q43 | Proposed |
-| 30 | Hybrid connectivity | 0.30.0 | Q44 | Proposed |
-| 31 | Private endpoints | 0.31.0 | Q45 | Proposed |
-| 32 | Azure data and messaging | 0.32.0 | Q46 | Proposed |
-| 33 | Azure identity, routing and containers | 0.33.0 | Q47 | Proposed |
-| 34 | Google Cloud pack | 0.34.0 | Q48 | Proposed |
-| 35 | More controls | 0.35.0 | Q49 | Proposed |
-| 36 | API review before 1.0 | 0.36.0 | Q50 | Proposed |
+| 29 | Path constraints | 0.29.0 | Q51 | Approved |
+| 30 | Network peering and transit | 0.30.0 | Q43 | Approved |
+| 31 | Hybrid connectivity | 0.31.0 | Q44 | Proposed |
+| 32 | Private endpoints | 0.32.0 | Q45 | Proposed |
+| 33 | Azure data and messaging | 0.33.0 | Q46 | Proposed |
+| 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Proposed |
+| 35 | Google Cloud pack | 0.35.0 | Q48 | Proposed |
+| 36 | More controls | 0.36.0 | Q49 | Proposed |
+| 37 | API review before 1.0 | 0.37.0 | Q50 | Proposed |
 
 ### Iteration 0 — Foundations
 
@@ -316,6 +317,7 @@ The owner approved the next proposed iteration.
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Proposed:** Iterations 29–36 (Q43–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2736-q41q50-proposed). Each one needs the owner's approval; the order may change. Iteration 29 has a detailed design: see [Proposal for Iteration 29](design.md#proposal-for-iteration-29-q43-proposed).
+- **Approved:** Iteration 29, path constraints (Q51, from #87 and #88), and Iteration 30, network peering and transit (Q43, see [Design for Iteration 30](design.md#design-for-iteration-30-q43-decided)).
+- **Proposed:** Iterations 31–37 (Q44–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2737-q41q51-proposed). Each one needs the owner's approval; the order may change.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.
