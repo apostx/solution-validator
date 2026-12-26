@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/apostx/solution-validator/compare/v0.28.1...v0.29.0) (2026-12-26)
+
+
+### Features
+
+* require every chain through via, or no hop through the internet (iteration 29) ([#92](https://github.com/apostx/solution-validator/issues/92)) ([9637361](https://github.com/apostx/solution-validator/commit/96373615aa733b818800b2b51b3f32cd3151c068)), refs [#87](https://github.com/apostx/solution-validator/issues/87) [#88](https://github.com/apostx/solution-validator/issues/88)
+
 ## [0.28.1](https://github.com/apostx/solution-validator/compare/v0.28.0...v0.28.1) (2026-12-26)
 
 
