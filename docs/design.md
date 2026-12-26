@@ -508,7 +508,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 
 - **Iteration 27, per-component results (Q41, done):** requirements that select components (`redundant`, `encrypted`, `recoverable`, `configured`, `failover`) also return, as data, each matching component's verdict and evidence. Consumers can then credit a partly met requirement themselves; the library still does not score. Library only.
 - **Iteration 28, alternatives in tasks (Q42, done):** a requirement group that passes when any of its requirements passes, fails when all fail, and is `undecidable` otherwise, so that a task can accept different approaches ("Multi-AZ RDS or DynamoDB"). Library only.
-- **Iteration 29, peering and transit (Q43):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, gateways that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs.
+- **Iteration 29, peering and transit (Q43):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, gateways that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs. A detailed design is in "Proposal for Iteration 29".
 - **Iteration 30, hybrid connectivity (Q44):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43.
 - **Iteration 31, private endpoints (Q45):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
 - **Iteration 32, Azure data and messaging (Q46):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known.
@@ -517,6 +517,58 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 35, more controls (Q49):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 36, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
 - **Alternatives** if one of these is dropped: findings for components that nothing connects to or that no entry point reaches, a more complete Terraform export (nested blocks, resources that are notes today), and more on-premises types (message broker, directory).
+
+### Proposal for Iteration 29 (Q43, Proposed)
+
+Today traffic between two networks only goes through the internet: a private endpoint in another network is unreachable (`ENDPOINT_PRIVATE`), and a route's destination is `internet`, an address range or a provider service. The owner asked for a detailed design before work starts. It lets networks be connected privately, as with VPC peering, a transit gateway or Azure virtual network peering.
+
+**Model**
+
+- **A new trait, `network-link`** (trait vocabulary 15): a component that connects networks privately.
+  - `networks`: binding to the networks it connects. A zone placed in another stands for its network. Any two of the networks can exchange traffic over the link.
+  - `implicit` (default `false`): the networks use the link without routes, as Azure adds system routes for a peering. Otherwise each side needs a route.
+  - The link is not placed in a zone. The provider runs it, so packs declare `redundancy.managed`.
+  - Why not `gateway`: a gateway is a way out of a network, to the internet or to provider services, with a direction, address translation and services. A link has none of these, and one trait with two meanings would make both harder to read. The site-to-site connections of Q44 can use the same trait.
+- **Routes to other networks:** at the logical level, a route's destination may name a network, or a zone in it: `{ "destination": "shared-vpc", "gateway": "peering" }`. At the detailed level, an address range also selects the route when it contains the target zone's address space, as in a real route table. A range that covers only part of it is `undecidable`.
+
+**Reachability**
+
+- **Routes both ways.** Traffic between two networks that a link connects needs a route from the source's zone to the target's network through the link, and a route back from the target's zone to the source's network, because the replies need it. A route on one side only is a common mistake, and the evidence says which side lacks it. An `implicit` link needs neither. The traffic filters on both sides apply, as today.
+- **Not transitive.** A link carries traffic only between the networks it names. A to C through B over two peerings fails, and the evidence names B, as in AWS and Azure. A transit gateway connects all its networks with each other, because it is one link.
+- **Endpoints.** A private endpoint in a linked network becomes reachable. A public endpoint may be reached over the link or over the internet, and either path is enough.
+- **Filter peers.** The rule peer `internet` keeps meaning anything outside the protected side's network, so it also covers linked networks, as `0.0.0.0/0` does in AWS. A new peer, `connected`, means the network and the networks linked to it, like Azure's VirtualNetwork service tag. The base rules of Azure network security groups move from `network` to `connected`, so peered virtual networks can talk by default, as in Azure. Without links the two peers mean the same, so existing results do not change.
+- **Detailed level.** Networks that a link connects must not overlap. This is an error, because AWS and Azure refuse such a peering. Other overlapping networks stay a warning (`NETWORK_OVERLAP`).
+- **Model validity.** A link must name at least two different networks.
+- **Availability.** A link is managed, so it is not a single point of failure.
+
+**Packs**
+
+- `aws`:
+  - `aws.vpc-peering`: two VPCs; routes are needed.
+  - `aws.transit-gateway`: any number of VPCs; routes are needed.
+  - Terraform: `aws_vpc_peering_connection`, and `aws_ec2_transit_gateway` with one `aws_ec2_transit_gateway_vpc_attachment` per VPC. The attachment's subnets are a note. A route to a linked network gets that network's CIDR block.
+- `azure`:
+  - `azure.vnet-peering`: two virtual networks; `implicit`.
+  - Terraform: two `azurerm_virtual_network_peering` resources, one per direction.
+- `onprem`: unchanged until Q44.
+
+**Requirements:** `reachable`, `not-reachable` and `authenticated` work unchanged. A task can ask that the application reaches a database in a shared-services network, or that a development network cannot reach production.
+
+**Demo:** an application VPC peered with a shared-services VPC that holds the database, with the route back missing. A third VPC is peered only with the shared one, to show that peering is not transitive.
+
+**Not proposed:**
+- transit gateway route tables, which could keep some attachments apart (all attachments reach each other);
+- Azure Virtual WAN;
+- gateway transit and VPNs (Q44);
+- PrivateLink (Q45);
+- security group references across regions;
+- name resolution across a peering;
+- peering limits and costs.
+
+**Decisions for the owner:**
+1. A new `network-link` trait (recommended), or more parameters on `gateway`.
+2. Routes on both sides (recommended), or only on the source's side.
+3. `internet` keeps covering everything outside the network and a new peer `connected` is added (recommended), or `network` is widened to linked networks. Widening `network` would also open AWS network ACL rules that name it to peered traffic, which AWS does not do.
 
 ## 11. Out of scope for the first version
 ## 11. Out of scope for the first version
@@ -573,7 +625,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 | Q40 | Configuration settings of #36 (encryption in transit, versioning, access logging, deletion protection): named controls in the `core` pack, a `controls` trait and a `configured` requirement (option A, chosen), or one trait parameter per setting (option B). | Decided | Iteration 26 notes |
 | Q41 | Per-component results for requirements that select components, as data for consumers that credit partly met requirements: `items` with each match's verdict and evidence. | Decided | Iteration 27 notes |
 | Q42 | Alternatives in tasks: the `any-of` requirement, which passes when any alternative passes, fails when all fail and is undecidable otherwise; no nesting. | Decided | Iteration 28 notes |
-| Q43 | Network peering and transit gateways, non-transitive peering, overlapping address spaces. | Proposed | Proposals for Iterations 27–36 |
+| Q43 | Network peering and transit gateways: a `network-link` trait, routes to other networks on both sides, non-transitive links, a `connected` filter peer, overlapping linked networks. | Proposed | Proposal for Iteration 29 |
 | Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Proposed | Proposals for Iterations 27–36 |
 | Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Proposed | Proposals for Iterations 27–36 |
 | Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Proposed | Proposals for Iterations 27–36 |
