@@ -32,8 +32,11 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  *   load balancers and global load balancers with health probes do.
  * - 14: the `controls` trait and control definitions in packs: settings such as encryption in
  *   transit or versioning that no analysis evaluates but requirements can check.
+ * - 15: the `network-link` trait and the `connected` rule peer: peering connections and transit
+ *   gateways that connect networks privately, routes to other networks, and rules for the
+ *   networks a network is linked to.
  */
-export const TRAIT_VOCABULARY_VERSION = 14;
+export const TRAIT_VOCABULARY_VERSION = 15;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -51,7 +54,7 @@ export const FILTER_ATTACHMENTS = ["component", "zone", "self"] as const;
 export const ENDPOINT_LOCATIONS = ["placement", "provider"] as const;
 export const FILTER_DIRECTIONS = ["inbound", "outbound"] as const;
 /** Rule peers that are keywords rather than ids or address ranges. */
-export const PEER_KEYWORDS = ["any", "internet", "network", "members"] as const;
+export const PEER_KEYWORDS = ["any", "internet", "network", "connected", "members"] as const;
 
 /**
  * A traffic filter rule that a type applies itself (`traffic-filter.baseRules`). Its peer is a
@@ -226,12 +229,33 @@ export const TraitParameters = {
     },
     closed,
   ),
+  /**
+   * Connects networks privately, as a peering connection or a transit gateway does. Any two of
+   * its networks can exchange traffic over it, but traffic does not pass from one link to
+   * another. The provider runs it, so it is not placed in a zone.
+   */
+  "network-link": Type.Object(
+    {
+      /**
+       * Array property with the ids of the networks the link connects. A zone placed in another
+       * stands for its network.
+       */
+      networks: Binding,
+      /**
+       * The networks use the link without routes, as Azure adds system routes for a peering.
+       * Default: false, so each side needs a route to the other network through the link.
+       */
+      implicit: Type.Optional(Type.Boolean()),
+    },
+    closed,
+  ),
   /** Decides which gateway traffic leaving a zone uses. */
   router: Type.Object(
     {
       /**
-       * Array property with the routes: objects with `destination` (`internet`) and `gateway`
-       * (a component id).
+       * Array property with the routes: objects with `destination` (`internet`, an address range,
+       * a provider service or another network) and `gateway` (the id of a gateway or a network
+       * link).
        */
       routes: Binding,
       /**
@@ -386,6 +410,7 @@ export const Traits = Type.Object(
     zone: Type.Optional(TraitParameters.zone),
     gateway: Type.Optional(TraitParameters.gateway),
     router: Type.Optional(TraitParameters.router),
+    "network-link": Type.Optional(TraitParameters["network-link"]),
     "traffic-filter": Type.Optional(TraitParameters["traffic-filter"]),
     group: Type.Optional(TraitParameters.group),
     redundancy: Type.Optional(TraitParameters.redundancy),
@@ -502,6 +527,8 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("gateway", "services", t.gateway.services, { kind: "references" });
     add("gateway", "translates", t.gateway.translates, { kind: "boolean" });
   }
+  const link = t["network-link"];
+  if (link) add("network-link", "networks", link.networks, { kind: "references" });
   if (t.router) {
     add("router", "routes", t.router.routes, {
       kind: "objects",

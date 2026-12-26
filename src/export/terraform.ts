@@ -122,7 +122,8 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
           : spec.reference === "item"
             ? context.item
             : source()[spec.reference];
-      const ids = (Array.isArray(raw) ? raw : [raw]).filter(
+      const all = Array.isArray(raw) ? raw : [raw];
+      const ids = (spec.at === undefined ? all : all.slice(spec.at, spec.at + 1)).filter(
         (id): id is string => typeof id === "string" && model.getComponent(id) !== undefined,
       );
       const refs: TerraformData[] = [];
@@ -150,6 +151,24 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
       return spec.list ? refs : refs[0];
     }
     const raw = source()[spec.property] ?? spec.default;
+    const named = typeof raw === "string" ? model.getComponent(raw) : undefined;
+    if (
+      spec.orReference &&
+      named &&
+      (!spec.orReference.types || spec.orReference.types.includes(named.type))
+    ) {
+      const resource = resourceOf(named.id);
+      if (resource)
+        return { ref: `${resource.type}.${resource.name}.${spec.orReference.attribute}` };
+      findings.push(
+        createFinding("TERRAFORM_REFERENCE_UNMAPPED", [component.id, named.id], {
+          component: component.id,
+          target: named.id,
+          argument: context.argument,
+        }),
+      );
+      return undefined;
+    }
     if (raw === undefined && spec.orVariable !== undefined) {
       usedVariables.add(spec.orVariable);
       return { ref: `var.${spec.orVariable}` };

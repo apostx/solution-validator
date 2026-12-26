@@ -254,22 +254,68 @@ function path(
     );
     route = "private";
   } else {
+    // Two networks a link connects exchange traffic over it, privately.
+    let linked: Step | undefined;
+    if (
+      sourceNetwork !== undefined &&
+      targetNetwork !== undefined &&
+      source.position !== undefined &&
+      target.position !== undefined
+    ) {
+      const links = network.linksBetween(sourceNetwork, targetNetwork);
+      if (!links.known) return links.step;
+      const from = { ...source, position: source.position };
+      const into = { ...target, position: target.position };
+      if (links.value.length > 0) {
+        linked = anySteps(links.value.map((link) => network.overLink(link, from, into)));
+        linked = { ...linked, evidence: [...links.evidence, ...linked.evidence] };
+      }
+    }
+    // Links do not carry traffic from one link to another.
+    const notTransitive = (): Evidence[] =>
+      sourceNetwork === undefined || targetNetwork === undefined || linked
+        ? []
+        : network.linkedThrough(sourceNetwork, targetNetwork).map((through) =>
+            createEvidence("LINK_NOT_TRANSITIVE", {
+              from: sourceNetwork,
+              to: targetNetwork,
+              through,
+            }),
+          );
     if (visibility === "private") {
-      return step("fail", [createEvidence("ENDPOINT_PRIVATE", { from, to })]);
-    }
-    const outbound =
-      source.position !== undefined
-        ? network.internet(source.position, "outbound", target, ports, 0, source)
-        : undefined;
-    if (outbound) steps.push(outbound);
-    if (target.position !== undefined) {
-      steps.push(network.internet(target.position, "inbound", source, ports, 0, target));
+      if (!linked) {
+        return step("fail", [...notTransitive(), createEvidence("ENDPOINT_PRIVATE", { from, to })]);
+      }
+      steps.push(linked);
+      route = "private";
     } else {
-      steps.push(step("pass", [createEvidence("ENDPOINT_PUBLIC", { from, to })]));
+      const outside: Step[] = [];
+      const outbound =
+        source.position !== undefined
+          ? network.internet(source.position, "outbound", target, ports, 0, source)
+          : undefined;
+      if (outbound) outside.push(outbound);
+      if (target.position !== undefined) {
+        outside.push(network.internet(target.position, "inbound", source, ports, 0, target));
+      } else {
+        outside.push(step("pass", [createEvidence("ENDPOINT_PUBLIC", { from, to })]));
+      }
+      // Only a private route to a provider service keeps traffic between networks, or to a
+      // public endpoint outside every network, off the internet.
+      const viaInternet: Step = {
+        ...combineSteps(outside),
+        route:
+          outbound?.route === "private" && target.position === undefined ? "private" : "internet",
+      };
+      // A public endpoint in a linked network may be reached over the link or the internet.
+      const reach = linked ? anySteps([linked, viaInternet]) : viaInternet;
+      steps.push(
+        reach.verdict === "fail"
+          ? { ...reach, evidence: [...notTransitive(), ...reach.evidence] }
+          : reach,
+      );
+      route = reach.route ?? "internet";
     }
-    // Only a private route to a provider service keeps traffic between networks, or to a public
-    // endpoint outside every network, off the internet.
-    route = outbound?.route === "private" && target.position === undefined ? "private" : "internet";
   }
   steps.push(network.filtersOnSide(source, target, "outbound", ports));
   steps.push(network.filtersOnSide(target, source, "inbound", ports));

@@ -46,6 +46,7 @@ Semantic checks of a parsed solution.
 | `TYPE_UNKNOWN` | error | Component {component} has the unknown type {type}. | A component's type is not defined by any loaded pack. |
 | `TYPE_PACK_NOT_LISTED` | error | Component {component} uses type {type} from pack {pack}, which the solution does not list. | A component's type comes from a pack that is neither listed in the solution's packs nor required by a listed pack. |
 | `PROPERTY_UNKNOWN` | error | Component {component} sets property {property}, which type {type} does not define. | A component sets a property that its type does not declare. |
+| `LINK_NETWORKS_INVALID` | error | {link} must connect at least two different networks; it connects {networks}. | A network link connects networks: it needs the ids of zones in at least two different outermost zones. |
 | `NETWORK_REFERENCE_INVALID` | error | {path} must refer to {expected}; {id} does not qualify. | A router, gateway, traffic filter, rule or encryption key refers to a component of the wrong kind: for example a route to a component that is not a gateway. |
 | `REFERENCE_UNKNOWN` | error | {path} refers to {id}, which is not a component of the solution. | An intent, a placement or a property refers to a component id that does not exist. |
 | `PLACEMENT_NOT_ZONE` | error | Component {component} is placed in {zone}, which is not a zone. | A component can only be placed in components that have the zone trait. |
@@ -93,6 +94,7 @@ Checks the address plan: zones' IPv4 address spaces, their nesting and overlaps,
 | `ADDRESS_SPACE_HOST_BITS` | warning | The address space {value} of zone {zone} is not a network address; it stands for {network}. | The range has host bits set; most providers reject it. |
 | `ADDRESS_SPACE_OUTSIDE_PARENT` | error | The address space {space} of zone {zone} is not within {parentSpace}, the address space of {parent}. | A zone's address space must lie within the address space of the zone it is placed in. |
 | `ADDRESS_SPACE_OVERLAP` | error | {zone} ({space}) overlaps {other} ({otherSpace}), which is placed in the same zone. | Zones placed in the same zone must not share addresses. |
+| `LINKED_NETWORKS_OVERLAP` | error | {link} links {zone} ({space}) and {other} ({otherSpace}), whose address spaces overlap. | Networks that a link connects must not overlap; providers refuse such a peering or attachment. |
 | `NETWORK_OVERLAP` | warning | The networks {zone} ({space}) and {other} ({otherSpace}) overlap, so they cannot be connected directly. | Overlapping networks cannot be peered or routed to each other. |
 | `ROUTE_DESTINATION_INVALID` | error | Route {index} of {router} has the destination {destination}, which is neither internet, an address range nor a service. | Route destinations are `internet`, IPv4 or IPv6 ranges in CIDR notation, or the ids of services. |
 | `ROUTE_SHADOWED` | warning | Route {destination} of {router} lies within {space}, the address space of {network}; the local route takes that traffic. | A route inside the network's own address space never applies. |
@@ -218,6 +220,13 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `ACTION_REQUIRED` | {to} controls access per action, but the intent states no action. | Authorization needs the intent's action. |
 | `PLACEMENT_INVALID` | {component} is placed in {zone}, which is not a zone of the solution. | The component's placement is invalid, so its network position is unknown. |
 | `SAME_NETWORK` | {from} and {to} are in the same network, {network}. | Both sides are placed in zones of the same outermost zone; local routes connect them. |
+| `NETWORKS_LINKED` | {from} and {to} exchange traffic privately through {link}. | A network link connects both networks, and the routes it needs, if any, exist on both sides. |
+| `LINK_ROUTE` | {zone} routes traffic for {network} through {link}. | A route of the zone's router sends traffic for the other network to the link. |
+| `LINK_ROUTE_MISSING` | {zone} has no route to {network} through {link}. | The link connects both networks, but the source's zone does not route traffic for the target's network to it. |
+| `LINK_RETURN_ROUTE_MISSING` | {zone} has no route back to {network} through {link}, so replies cannot return. | The link connects both networks and the source routes to it, but the target's zone has no route back through the link. |
+| `LINK_ROUTE_NEEDS_DETAILED` | {zone} routes {cidr} through {link}; whether that covers {network} needs the detailed level. | A route through a link names an address range; it is compared with the other network's address space only at the detailed level. |
+| `LINK_ROUTE_PARTLY_COVERS` | {zone} routes {cidr} through {link}, which covers only part of {network} or an unknown address space. | The route's range overlaps the other side's address space without containing it, or the space is not known. |
+| `LINK_NOT_TRANSITIVE` | {from} and {to} are both linked to {through}, but links do not carry traffic from one to the other. | Network links are not transitive: traffic between two networks needs a link that connects both of them. |
 | `LOCAL_ROUTES_ONLY` | {zone} has no router, so it only has local routes. | No router serves the zone or the zones it is placed in. |
 | `INTERNET_ROUTE_MISSING` | {router}, the router of {zone}, has no route to the internet. | The zone's router has no route with the destination internet. |
 | `INTERNET_ROUTE` | {zone} reaches the internet through {gateway}. | The zone's internet route uses a gateway that allows both directions. |

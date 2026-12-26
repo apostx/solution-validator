@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 14,
+      "vocabulary": 15,
       "packs": [
         {
           "id": "aws",
-          "version": "0.17.0"
+          "version": "0.18.0"
         },
         {
           "id": "core",
@@ -69,10 +69,10 @@
               ],
               "params": {
                 "path": "/components/4/properties/routes/0/gateway",
-                "expected": "a gateway",
+                "expected": "a gateway or a network link",
                 "id": "subnet"
               },
-              "message": "/components/4/properties/routes/0/gateway must refer to a gateway; subnet does not qualify."
+              "message": "/components/4/properties/routes/0/gateway must refer to a gateway or a network link; subnet does not qualify."
             },
             {
               "code": "NETWORK_REFERENCE_INVALID",
@@ -243,11 +243,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 14,
+      "vocabulary": 15,
       "packs": [
         {
           "id": "aws",
-          "version": "0.17.0"
+          "version": "0.18.0"
         },
         {
           "id": "core",
@@ -303,10 +303,10 @@
               ],
               "params": {
                 "path": "/components/4/properties/routes/0/gateway",
-                "expected": "a gateway",
+                "expected": "a gateway or a network link",
                 "id": "subnet"
               },
-              "message": "/components/4/properties/routes/0/gateway must refer to a gateway; subnet does not qualify."
+              "message": "/components/4/properties/routes/0/gateway must refer to a gateway or a network link; subnet does not qualify."
             },
             {
               "code": "NETWORK_REFERENCE_INVALID",
@@ -477,11 +477,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 14,
+      "vocabulary": 15,
       "packs": [
         {
           "id": "aws",
-          "version": "0.17.0"
+          "version": "0.18.0"
         },
         {
           "id": "core",
@@ -538,10 +538,10 @@
               ],
               "params": {
                 "path": "/components/4/properties/routes/0/gateway",
-                "expected": "a gateway",
+                "expected": "a gateway or a network link",
                 "id": "subnet"
               },
-              "message": "/components/4/properties/routes/0/gateway must refer to a gateway; subnet does not qualify."
+              "message": "/components/4/properties/routes/0/gateway must refer to a gateway or a network link; subnet does not qualify."
             },
             {
               "code": "NETWORK_REFERENCE_INVALID",

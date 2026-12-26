@@ -31,6 +31,19 @@ export const TerraformValue = Type.Union([
       list: Type.Optional(Type.Boolean()),
       /** The first element of an array value. */
       first: Type.Optional(Type.Boolean()),
+      /**
+       * When the value is the id of a component of these types, a reference to its resource's
+       * attribute instead, for example the address range of a network a route leads to.
+       */
+      orReference: Type.Optional(
+        Type.Object(
+          {
+            attribute: AttributeName,
+            types: Type.Optional(Type.Array(TypeId, { minItems: 1 })),
+          },
+          closed,
+        ),
+      ),
     },
     closed,
   ),
@@ -48,6 +61,8 @@ export const TerraformValue = Type.Union([
       network: Type.Optional(Type.Boolean()),
       types: Type.Optional(Type.Array(TypeId, { minItems: 1 })),
       list: Type.Optional(Type.Boolean()),
+      /** Only the id at this position of an array, for example the second network of a link. */
+      at: Type.Optional(Type.Integer({ minimum: 0 })),
     },
     closed,
   ),
