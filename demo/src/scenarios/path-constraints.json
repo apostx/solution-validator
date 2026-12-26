@@ -1,0 +1,409 @@
+{
+  "id": "path-constraints",
+  "title": "Path constraints (only through, never through the internet)",
+  "description": "Orders must reach the table only through the queue, so a spike does not hit the table directly. r1 fails because accept also writes to the table (i6): delete intent i6 and watch r1 pass. A function in a private subnet writes reports to S3 through a gateway endpoint, so its traffic stays off the internet and r3 passes. Remove the route to s3-endpoint from private-routes (Properties tab): the NAT gateway still carries the write, so r2 keeps passing, but r3 fails because the traffic now goes through the internet. The Inspector shows each intent's network.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "customers",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "accept"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "accept",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-queue",
+              "access": "send"
+            },
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "orders-queue",
+        "type": "aws.sqs",
+        "roles": ["order-queue"],
+        "meta": {
+          "position": {
+            "x": 660,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "process",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-queue",
+              "access": "receive"
+            },
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "roles": ["order-store"],
+        "meta": {
+          "position": {
+            "x": 1100,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 340
+          }
+        }
+      },
+      {
+        "id": "private",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "public",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.0.0/24"
+        },
+        "meta": {
+          "position": {
+            "x": 420,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "reporter",
+        "type": "aws.lambda",
+        "placement": ["private"],
+        "roles": ["report-writer"],
+        "properties": {
+          "permissions": [
+            {
+              "resource": "reports",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 480
+          }
+        }
+      },
+      {
+        "id": "reporter-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "attachedTo": ["reporter"],
+          "rules": [
+            {
+              "direction": "outbound",
+              "peer": "internet",
+              "ports": ["https"]
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 720
+          }
+        }
+      },
+      {
+        "id": "reports",
+        "type": "aws.s3",
+        "roles": ["report-store"],
+        "properties": {
+          "publicAccess": false
+        },
+        "meta": {
+          "position": {
+            "x": 1100,
+            "y": 480
+          }
+        }
+      },
+      {
+        "id": "s3-endpoint",
+        "type": "aws.gateway-endpoint",
+        "properties": {
+          "vpc": ["vpc"],
+          "services": ["reports"]
+        },
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 340
+          }
+        }
+      },
+      {
+        "id": "igw",
+        "type": "aws.internet-gateway",
+        "properties": {
+          "attachedTo": ["vpc"]
+        },
+        "meta": {
+          "position": {
+            "x": 660,
+            "y": 720
+          }
+        }
+      },
+      {
+        "id": "nat",
+        "type": "aws.nat-gateway",
+        "placement": ["public"],
+        "meta": {
+          "position": {
+            "x": 470,
+            "y": 480
+          }
+        }
+      },
+      {
+        "id": "private-routes",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "reports",
+              "gateway": "s3-endpoint"
+            },
+            {
+              "destination": "internet",
+              "gateway": "nat"
+            }
+          ],
+          "associations": ["private"]
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 720
+          }
+        }
+      },
+      {
+        "id": "public-routes",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "igw"
+            }
+          ],
+          "associations": ["public"]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 720
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "i1",
+        "from": "customers",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "i2",
+        "from": "api",
+        "to": "accept",
+        "action": "invoke"
+      },
+      {
+        "id": "i3",
+        "from": "accept",
+        "to": "orders-queue",
+        "action": "send"
+      },
+      {
+        "id": "i4",
+        "from": "process",
+        "to": "orders-queue",
+        "action": "receive"
+      },
+      {
+        "id": "i5",
+        "from": "process",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "i6",
+        "from": "accept",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "i7",
+        "from": "reporter",
+        "to": "reports",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "path-constraints",
+    "title": "Only through the queue, never through the internet",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "customers",
+        "type": "core.internet",
+        "label": "Customers"
+      }
+    ],
+    "roles": [
+      {
+        "id": "order-queue",
+        "label": "Order queue"
+      },
+      {
+        "id": "order-store",
+        "label": "Order store"
+      },
+      {
+        "id": "report-writer",
+        "label": "Report writer"
+      },
+      {
+        "id": "report-store",
+        "label": "Report store"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Orders reach the table only through the queue.",
+        "from": {
+          "id": "customers"
+        },
+        "to": {
+          "role": "order-store"
+        },
+        "via": [
+          {
+            "type": "aws.lambda"
+          },
+          {
+            "role": "order-queue"
+          },
+          {
+            "type": "aws.lambda"
+          }
+        ],
+        "viaEvery": true,
+        "action": "write"
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "The report writer writes reports.",
+        "from": {
+          "role": "report-writer"
+        },
+        "to": {
+          "role": "report-store"
+        },
+        "action": "write"
+      },
+      {
+        "id": "r3",
+        "type": "reachable",
+        "description": "Reports do not go through the internet.",
+        "from": {
+          "role": "report-writer"
+        },
+        "to": {
+          "role": "report-store"
+        },
+        "action": "write",
+        "private": true
+      }
+    ]
+  }
+}

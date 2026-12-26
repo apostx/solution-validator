@@ -210,6 +210,12 @@ function VerdictDetails({ verdict }: { verdict: IntentVerdict | undefined }) {
     <div className="verdict-details">
       <p>
         Verdict: <span className={`verdict verdict-${verdict.verdict}`}>{verdict.verdict}</span>
+        {verdict.network && (
+          <>
+            {" "}
+            · Network: <strong>{verdict.network}</strong>
+          </>
+        )}
       </p>
       <ul>
         {verdict.checks.map((check) => (
