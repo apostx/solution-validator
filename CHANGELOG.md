@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.1](https://github.com/apostx/solution-validator/compare/v0.28.0...v0.28.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* treat a key reference to a non-key as no customer-managed key ([#90](https://github.com/apostx/solution-validator/issues/90)) ([47e83e0](https://github.com/apostx/solution-validator/commit/47e83e09a54dfc93b113310396141d43197f6e10)), refs [#86](https://github.com/apostx/solution-validator/issues/86)
+
 ## [0.28.0](https://github.com/apostx/solution-validator/compare/v0.27.0...v0.28.0) (2026-12-25)
 
 
