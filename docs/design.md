@@ -536,7 +536,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 28, alternatives in tasks (Q42, done):** a requirement group that passes when any of its requirements passes, fails when all fail, and is `undecidable` otherwise, so that a task can accept different approaches ("Multi-AZ RDS or DynamoDB"). Library only.
 - **Iteration 29, path constraints (Q51, done):** added after ArchitectMate's #87 and #88, and moved before the network iterations because two of its challenges wait for it. `reachable` gets two options: `viaEvery: true` fails when a chain that reaches the target bypasses the `via` components (#87), and `private: true` fails when a hop of the chain goes through the internet (#88). Library only.
 - **Iteration 30, peering and transit (Q43, done):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, links that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs. The design is in "Design for Iteration 30".
-- **Iteration 31, hybrid connectivity (Q44):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43.
+- **Iteration 31, hybrid connectivity (Q44):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43. The design is in "Design for Iteration 31"; it needs the owner's decisions.
 - **Iteration 32, private endpoints (Q45):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
 - **Iteration 33, Azure data and messaging (Q46):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known.
 - **Iteration 34, Azure identity, routing and containers (Q47):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
@@ -544,6 +544,150 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 36, more controls (Q49):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
 - **Alternatives** if one of these is dropped: findings for components that nothing connects to or that no entry point reaches, a more complete Terraform export (nested blocks, resources that are notes today), and more on-premises types (message broker, directory).
+
+### Design for Iteration 31 (Q44, Proposed)
+
+Today a site's network (the `onprem` pack) and a cloud network reach each other only through the internet. A private database in the data center is therefore unreachable from a VPC, and two sites cannot be connected at all. This design connects them with the network links of Iteration 30, as a site-to-site VPN, AWS Direct Connect, Azure ExpressRoute or a WAN line between sites does. Work starts only after the owner decides the questions at the end.
+
+**Model** (trait vocabulary 16)
+
+- **Links attached to a hub:** a new `network-link` parameter, `hub`: the link this link attaches to. Examples are a VPN connection that ends on a virtual private gateway, on a transit gateway or on an Azure virtual network gateway.
+  - A hub and the links attached to it act as one link: all their networks reach each other. This matches a transit gateway, and AWS VPN CloudHub for several sites on one virtual private gateway.
+  - Each network routes through the link that names it. A VPC's route table names the virtual private gateway; the site's router names the VPN connection, or the device it ends on (below).
+  - A hub may name only one network of its own, since the attached links bring the others. Model validity counts the attached links' networks.
+- **The cloud end:** a link that is placed in a zone and has no `networks` belongs to that zone's network, as a gateway without `connects` does. This covers an Azure virtual network gateway, which is placed in the virtual network's GatewaySubnet. `networks` may also be a single reference, such as the one VPC of a virtual private gateway.
+- **The site end:** a new parameter, `ends`: the devices the link ends on, such as the on-premises firewall that is the customer gateway.
+  - Their `self` traffic filters apply to the traffic over the link, as they do for a gateway the traffic passes. Traffic that enters the device's network is inbound, and traffic that leaves it is outbound.
+  - An end must be placed in, or connect, one of the link's networks; otherwise `NETWORK_REFERENCE_INVALID`.
+- **Learned routes:** `implicit` becomes bindable, so a connection with dynamic routing (BGP) can learn its routes. The hub and the attached link each decide for their own networks.
+  - A VPC needs a route through its virtual private gateway, or route propagation.
+  - Azure adds the routes to a virtual network itself.
+  - The site learns its routes when the connection uses BGP. Otherwise it needs a route (decision 3).
+- **Route propagation:** a new `router` parameter, `propagates`: the links whose routes the router learns, as an AWS route table that propagates the routes of a virtual private gateway.
+- **Over the internet:** a new parameter, `overInternet` (bindable boolean, default `false`): the link's traffic crosses the internet in an encrypted tunnel, as a VPN's does (decision 2).
+
+**Reachability**
+
+- The rules of Iteration 30 stay:
+  - routes both ways, unless they are learned;
+  - private and public endpoints;
+  - the filters on both sides;
+  - no transit between links, except within a hub.
+- AWS does not route from one connection of a VPC to another, so a peered VPC cannot use another VPC's VPN. Such a case fails with `LINK_NOT_TRANSITIVE`.
+- **Over the internet:** traffic over a link with `overInternet` has `network: "internet"` and the evidence `LINK_OVER_INTERNET`, so `private: true` fails with `PATH_THROUGH_INTERNET`.
+  - With Direct Connect and a VPN as its backup, the intent's `network` is `internet`, because traffic may take either way, as in Iteration 29.
+  - A plain internet path to a private endpoint is impossible, so `reachable` alone is met only by a VPN or a private line.
+- **`connected`:** this peer also covers networks connected through a hub, as Azure's VirtualNetwork service tag covers the on-premises ranges behind a virtual network gateway.
+- **Azure gateway transit:** a new parameter, `transit` (bindable boolean), lets the other networks of a peering use the hub links of its first network. This is the hub-and-spoke case: a spoke virtual network reaches the data center through the hub's VPN or ExpressRoute gateway (decision 5).
+- **Detailed level:** linked networks must not overlap. This error from Iteration 30 now covers sites too.
+
+**Availability** (decision 4)
+
+- A link, with its ends, becomes a dependency of the intents that go over it. Some links run in one failure domain:
+  - a Direct Connect connection at one location;
+  - an ExpressRoute circuit at one peering location;
+  - a WAN line without a second circuit;
+  - an end device at one site.
+
+  Such a link becomes an `AVAILABILITY_SINGLE_POINT`.
+- **Several working links between the same networks back each other up.** None of them is a single point alone.
+  - A device that all of them end on is still a dependency.
+  - Links that each run in one failure domain, all the same one, get a new warning, `AVAILABILITY_LINKS_SHARE_DOMAIN`. An example is two Direct Connect connections at one location.
+- **Managed links never become single points.** These are peerings, transit gateways, virtual private gateways, the provider side of VPN tunnels and virtual network gateways. Results of Iteration 30 models do not change.
+
+**Packs**
+
+- **`aws` 0.19.0:**
+  - **`aws.vpn-gateway`** (virtual private gateway):
+    - one VPC, as in AWS; a hub; managed;
+    - routes are needed, or propagation;
+    - Terraform `aws_vpn_gateway`.
+  - **`aws.vpn-connection`** (site-to-site VPN connection with its customer gateway):
+    - `gateway`: a virtual private gateway or a transit gateway;
+    - `site`: the on-premises network;
+    - `device`: the firewall or router it ends on;
+    - `customerGatewayAddress`, `bgpAsn`, and `dynamicRouting` (default `true`, as in the AWS API).
+    - It crosses the internet, and its two tunnels are managed on the AWS side.
+    - Terraform: `aws_customer_gateway` and `aws_vpn_connection`.
+  - **`aws.direct-connect`** (a dedicated connection with a private virtual interface):
+    - `gateway`: a virtual private gateway;
+    - `site`, `device`, `bandwidth`;
+    - `location`: the Direct Connect location, its failure domain.
+    - Routing is always dynamic.
+    - Terraform: `aws_dx_connection` and `aws_dx_private_virtual_interface`.
+    - A transit gateway needs a Direct Connect gateway and a transit virtual interface; the export writes them as a note.
+  - **Route tables:**
+    - `propagatingGateways` (Terraform `propagating_vgws`);
+    - routes through a virtual private gateway (`gateway_id`);
+    - a route that names a site exports the site's address space.
+- **`azure` 0.8.0:**
+  - **`azure.virtual-network-gateway`:**
+    - `gatewayType`: `Vpn` or `ExpressRoute`; `sku`;
+    - placed in the GatewaySubnet; a hub; managed; Azure adds the routes;
+    - Terraform: `azurerm_virtual_network_gateway`, with an `azurerm_public_ip` for a VPN gateway.
+  - **`azure.vpn-connection`** (with its local network gateway):
+    - `gateway`, `site`, `device`, `deviceAddress`;
+    - `bgp` (default `false`, as in Azure, so the site needs a route to the virtual network).
+    - It crosses the internet.
+    - Terraform: `azurerm_local_network_gateway` and `azurerm_virtual_network_gateway_connection`. The shared key is a Terraform input variable, never a property.
+  - **`azure.expressroute-circuit`** (with its connection):
+    - `gateway`, `site`, `device`, `serviceProvider`, `bandwidth`;
+    - `peeringLocation`: its failure domain.
+    - Routing is always dynamic.
+    - Terraform: `azurerm_express_route_circuit` and `azurerm_virtual_network_gateway_connection`. The private peering's addresses are a note.
+  - **`azure.vnet-peering`:**
+    - `gatewayTransit`: the first virtual network shares its gateway with the second;
+    - Terraform: `allow_gateway_transit` on the first peering and `use_remote_gateways` on the other.
+- **`onprem` 0.4.0:**
+  - **`onprem.wan-link`** (a leased line, MPLS or SD-WAN connection between sites):
+    - `networks`, `devices`;
+    - `dynamicRouting` (default `true`);
+    - `redundantCircuit` (default `false`, so a single line is a single point of failure).
+  - A firewall can be the end of a VPN, and its rules apply to the traffic that comes through it.
+
+**Requirements:** `reachable`, `not-reachable`, `redundant` and `uses` work unchanged. For example, a task can ask:
+- that the application reaches the on-premises database (`reachable`);
+- that it does so without the internet (`private: true`, which a VPN does not meet);
+- that the connection to the data center has no single point of failure.
+
+**Demo:**
+- A VPC with an application and a data center with a database, connected by a VPN that ends on the data center's firewall.
+- At first the VPC's route table has no route to the data center, and the firewall has no rule for the VPC.
+- Adding a Direct Connect connection shows the single location, and keeping the VPN as backup removes the warning.
+
+**Not proposed:**
+- Direct Connect gateways and transit virtual interfaces, beyond the note;
+- public virtual interfaces and Microsoft peering;
+- Azure Virtual WAN;
+- point-to-site and client VPNs;
+- which of several links BGP prefers (AS paths, route priorities);
+- tunnel options, bandwidth and latency, MACsec;
+- device configuration beyond routes and filters;
+- transit gateway route tables;
+- Azure route tables (Q47);
+- Terraform for on-premises devices.
+
+**Decisions to make (recommended option first):**
+
+1. **Hub and connection.**
+   - **A (recommended):** two components, as in the providers. A gateway sits on the cloud network (virtual private gateway, transit gateway or Azure virtual network gateway), and connections to sites attach to it (`hub`). Route tables name the gateway, several connections share it, and the Terraform export matches.
+   - **B:** one component per connection, naming the cloud network and the site. There are fewer components, but two connections to one VPC would export two virtual private gateways, which AWS does not allow, and a VPN to a transit gateway could not be expressed.
+2. **VPN and the internet.**
+   - **A (recommended):** a VPN's traffic counts as going through the internet, as AWS and Azure describe it. `private: true` then asks for Direct Connect or ExpressRoute.
+   - **B:** a VPN counts as private. `private: true` then cannot tell it from a private line.
+   - **C:** a third `network` value for tunnels. This is more precise, but it changes a field released in 0.29.0.
+3. **Routes on the site.**
+   - **A (recommended):** with static routing, the site needs a route to the cloud network, through the connection or its device. With BGP, it learns the route.
+   - **B:** the site never needs a route, because the device's configuration is not modeled. This is simpler, but it can pass a static VPN whose site side is not set up.
+4. **Availability of links.**
+   - **A (recommended):** links and their ends become dependencies, as described above. A single Direct Connect location or a single firewall at the site is reported.
+   - **B:** links stay outside the availability analysis, as in Iteration 30.
+5. **Azure gateway transit.**
+   - **A (recommended):** included now, since Iteration 30 left it to this iteration and hub-and-spoke is the usual Azure design.
+   - **B:** later.
+6. **Networks that span sites.**
+   - **A (recommended):** `onprem.wan-link` connects the networks of two sites, so each site keeps its own network and region.
+   - **B:** one network with VLANs at several sites, which would need a region per VLAN and cannot show a single line between sites.
 
 ### Design for Iteration 30 (Q43, Decided)
 
@@ -653,7 +797,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q41 | Per-component results for requirements that select components, as data for consumers that credit partly met requirements: `items` with each match's verdict and evidence. | Decided | Iteration 27 notes |
 | Q42 | Alternatives in tasks: the `any-of` requirement, which passes when any alternative passes, fails when all fail and is undecidable otherwise; no nesting. | Decided | Iteration 28 notes |
 | Q43 | Network peering and transit gateways: a `network-link` trait, routes to other networks on both sides, non-transitive links, a `connected` filter peer, overlapping linked networks. | Decided (Iteration 30, done) | Design for Iteration 30, Implementation notes (Iteration 30) |
-| Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Proposed | Proposals for Iterations 27–37 |
+| Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Proposed (design written, six decisions open) | Proposals for Iterations 27–37, Design for Iteration 31 |
 | Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Proposed | Proposals for Iterations 27–37 |
 | Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Proposed | Proposals for Iterations 27–37 |
 | Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Proposed | Proposals for Iterations 27–37 |
