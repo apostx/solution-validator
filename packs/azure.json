@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups), with backups.",
-  "vocabulary": 14,
+  "vocabulary": 15,
   "requires": {
     "core": "^0.2.5"
   },
@@ -623,11 +623,11 @@
           "baseRules": [
             {
               "direction": "inbound",
-              "peer": "network"
+              "peer": "connected"
             },
             {
               "direction": "outbound",
-              "peer": "network"
+              "peer": "connected"
             },
             {
               "direction": "outbound",
@@ -658,7 +658,7 @@
                 "type": "string",
                 "title": "Peer",
                 "minLength": 1,
-                "description": "any, internet, network (the VirtualNetwork service tag), the id of a component, subnet or virtual network, or an IPv4 range such as 10.0.0.0/16 (matched at the detailed level)."
+                "description": "any, internet, network (this virtual network; exported as the VirtualNetwork service tag), connected (this and the peered virtual networks: the VirtualNetwork service tag), the id of a component, subnet or virtual network, or an IPv4 range such as 10.0.0.0/16 (matched at the detailed level)."
               },
               "ports": {
                 "type": "array",
@@ -756,7 +756,8 @@
                 "map": {
                   "internet": "Internet",
                   "any": "*",
-                  "network": "VirtualNetwork"
+                  "network": "VirtualNetwork",
+                  "connected": "VirtualNetwork"
                 },
                 "ranges": true
               },
@@ -824,7 +825,8 @@
                 "map": {
                   "internet": "Internet",
                   "any": "*",
-                  "network": "VirtualNetwork"
+                  "network": "VirtualNetwork",
+                  "connected": "VirtualNetwork"
                 },
                 "ranges": true
               },
@@ -939,6 +941,83 @@
         "notes": [
           "Add a public IP address (azurerm_public_ip) and associate it with the NAT gateway."
         ]
+      }
+    },
+    {
+      "id": "azure.vnet-peering",
+      "label": "Virtual network peering",
+      "description": "Connects two virtual networks privately. Azure adds the routes on both sides, so no route table is needed. Peering is not transitive: a virtual network peered with two others does not carry traffic between them.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "vnets"
+          },
+          "implicit": true
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "vnets": {
+          "type": "array",
+          "title": "Virtual networks",
+          "description": "The two virtual networks it connects. Their address spaces must not overlap.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": [],
+          "maxItems": 2
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_virtual_network_peering",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "virtual_network_name": {
+            "reference": "vnets",
+            "attribute": "name",
+            "at": 0
+          },
+          "remote_virtual_network_id": {
+            "reference": "vnets",
+            "attribute": "id",
+            "at": 1
+          }
+        },
+        "extra": [
+          {
+            "resource": "azurerm_virtual_network_peering",
+            "suffix": "back",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "resource_group_name": {
+                "variable": "resource_group_name"
+              },
+              "virtual_network_name": {
+                "reference": "vnets",
+                "attribute": "name",
+                "at": 1
+              },
+              "remote_virtual_network_id": {
+                "reference": "vnets",
+                "attribute": "id",
+                "at": 0
+              }
+            }
+          }
+        ],
+        "notes": ["A peering is two resources, one on each virtual network."]
       }
     },
     {
