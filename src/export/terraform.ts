@@ -23,6 +23,13 @@ export type TerraformData =
 export interface TerraformBlockOutput {
   name: string;
   arguments: Record<string, TerraformData>;
+  /** Nested blocks, when the block has any. */
+  blocks?: TerraformBlockOutput[];
+}
+
+/** A block definition, with its nested block definitions. */
+interface BlockSpec extends Omit<TerraformBlock, "blocks"> {
+  readonly blocks?: readonly BlockSpec[];
 }
 
 export interface TerraformResource {
@@ -52,7 +59,7 @@ interface Context {
   component: Component;
   /** The current item of a block or of an extra resource's `each`. */
   item?: unknown;
-  /** How many blocks of the current block definition came before this one. */
+  /** How many blocks (or extra resources) of the current definition came before this one. */
   count?: number;
   argument: string;
 }
@@ -86,6 +93,14 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
         : (component.properties ?? {});
     if ("value" in spec) return clone(spec.value);
     if ("id" in spec) return component.id;
+    if ("item" in spec) return context.item === undefined ? undefined : clone(context.item);
+    if ("typeOf" in spec) {
+      const named = source()[spec.typeOf];
+      const type = typeof named === "string" ? model.getComponent(named)?.type : undefined;
+      return type !== undefined && Object.hasOwn(spec.map, type)
+        ? clone(spec.map[type])
+        : undefined;
+    }
     if ("variable" in spec) {
       usedVariables.add(spec.variable);
       return { ref: `var.${spec.variable}` };
@@ -211,29 +226,41 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
   };
 
   const blocks = (
-    specs: readonly TerraformBlock[] | undefined,
+    specs: readonly BlockSpec[] | undefined,
     component: Component,
+    parent?: unknown,
   ): TerraformBlockOutput[] => {
     const result: TerraformBlockOutput[] = [];
+    const fields = (): Record<string, unknown> =>
+      parent !== undefined && isObject(parent) ? parent : (component.properties ?? {});
+    const matches = (spec: BlockSpec, values: unknown) =>
+      Object.entries(spec.where ?? {}).every(
+        ([field, value]) => isObject(values) && values[field] === value,
+      );
+    const build = (spec: BlockSpec, item: unknown, count: number) => {
+      const values = attributes(spec.attributes, { component, item, count });
+      const nested = blocks(spec.blocks, component, item);
+      const block: TerraformBlockOutput = { name: spec.name, arguments: values };
+      if (nested.length > 0) block.blocks = nested;
+      const present = (name: string) => name in values || nested.some((b) => b.name === name);
+      return !spec.requireAny || spec.requireAny.some(present) ? block : undefined;
+    };
     for (const spec of specs ?? []) {
       let count = 0;
       if (spec.each === undefined) {
-        const values = attributes(spec.attributes, { component });
-        if (!spec.requireAny || spec.requireAny.some((name) => name in values)) {
-          result.push({ name: spec.name, arguments: values });
-        }
+        if (!matches(spec, fields())) continue;
+        const block = build(spec, parent, 0);
+        if (block) result.push(block);
         continue;
       }
-      const items = component.properties?.[spec.each];
+      const items = fields()[spec.each];
       if (!Array.isArray(items)) continue;
       items.forEach((item, index) => {
-        if (!isObject(item)) return;
-        const where = Object.entries(spec.where ?? {});
-        if (where.some(([field, value]) => item[field] !== value)) return;
-        const expanded = spec.expand ? expand(item, spec.expand) : [item];
+        if (!matches(spec, item)) return;
+        const expanded = spec.expand && isObject(item) ? expand(item, spec.expand) : [item];
         for (const entry of expanded) {
-          const values = attributes(spec.attributes, { component, item: entry, count });
-          if (spec.requireAny && !spec.requireAny.some((name) => name in values)) {
+          const block = build(spec, entry, count);
+          if (!block) {
             findings.push(
               createFinding("TERRAFORM_ITEM_SKIPPED", [component.id], {
                 component: component.id,
@@ -245,7 +272,7 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
             continue;
           }
           count += 1;
-          result.push({ name: spec.name, arguments: values });
+          result.push(block);
         }
       });
     }
@@ -282,12 +309,22 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
     noteAll(findings, component, mapping.resource, mapping.notes);
     for (const extra of mapping.extra ?? []) {
       const suffix = extra.suffix ?? extra.resource;
-      const items =
-        extra.each === undefined ? [undefined] : asIds(component.properties?.[extra.each]);
+      const properties = component.properties ?? {};
+      const where = Object.entries(extra.where ?? {});
+      if (where.some(([property, value]) => properties[property] !== value)) continue;
+      const items = extra.each === undefined ? [undefined] : asItems(properties[extra.each]);
+      let count = 0;
       items.forEach((item, index) => {
-        const itemName = item === undefined ? suffix : `${suffix}_${terraformName(item)}`;
-        const values = attributes(extra.attributes, { component, item });
-        if (extra.requireAny && !extra.requireAny.some((argument) => argument in values)) {
+        const itemName =
+          item === undefined
+            ? suffix
+            : typeof item === "string"
+              ? `${suffix}_${terraformName(item)}`
+              : `${suffix}_${index}`;
+        const values = attributes(extra.attributes, { component, item, count });
+        const nested = blocks(extra.blocks, component, item);
+        const present = (name: string) => name in values || nested.some((b) => b.name === name);
+        if (extra.requireAny && !extra.requireAny.some(present)) {
           if (item !== undefined) {
             findings.push(
               createFinding("TERRAFORM_ITEM_SKIPPED", [component.id], {
@@ -300,12 +337,13 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
           }
           return;
         }
+        count += 1;
         resources.push({
           type: extra.resource,
           name: `${name}_${itemName}`,
           component: component.id,
           arguments: values,
-          blocks: blocks(extra.blocks, component),
+          blocks: nested,
         });
       });
       noteAll(findings, component, extra.resource, extra.notes);
@@ -384,9 +422,11 @@ function expand(item: Record<string, unknown>, field: string): Record<string, un
   return entries.map((entry) => ({ ...item, [field]: [entry] }));
 }
 
-function asIds(value: unknown): string[] {
+/** The ids and objects of an array property, for an extra resource's `each`. */
+function asItems(value: unknown): (string | Record<string, unknown>)[] {
   return (Array.isArray(value) ? value : []).filter(
-    (entry): entry is string => typeof entry === "string",
+    (entry): entry is string | Record<string, unknown> =>
+      typeof entry === "string" || isObject(entry),
   );
 }
 
@@ -462,6 +502,16 @@ function isReference(value: TerraformData): value is TerraformReference {
   );
 }
 
+function addJsonBlocks(body: Record<string, unknown>, blocks: readonly TerraformBlockOutput[]) {
+  for (const block of blocks) {
+    const list = (body[block.name] as unknown[] | undefined) ?? [];
+    const inner = jsonValue(block.arguments) as Record<string, unknown>;
+    addJsonBlocks(inner, block.blocks ?? []);
+    list.push(inner);
+    body[block.name] = list;
+  }
+}
+
 function toJson({ providers, variables, resources }: Exported): Record<string, unknown> {
   const document: Record<string, unknown> = {};
   if (providers.length > 0) {
@@ -489,11 +539,7 @@ function toJson({ providers, variables, resources }: Exported): Record<string, u
   for (const resource of resources) {
     const body: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(resource.arguments)) body[key] = jsonValue(value);
-    for (const block of resource.blocks) {
-      const list = (body[block.name] as unknown[] | undefined) ?? [];
-      list.push(jsonValue(block.arguments));
-      body[block.name] = list;
-    }
+    addJsonBlocks(body, resource.blocks);
     const group = byType[resource.type] ?? {};
     group[resource.name] = body;
     byType[resource.type] = group;
@@ -531,17 +577,16 @@ function hclArguments(entries: [string, TerraformData][], indent: string): strin
 
 function hclBody(
   arguments_: Record<string, TerraformData>,
-  blocks: TerraformBlockOutput[],
+  blocks: readonly TerraformBlockOutput[],
+  indent = "  ",
 ): string {
   const parts: string[] = [];
   const entries = Object.entries(arguments_);
-  if (entries.length > 0) parts.push(hclArguments(entries, "  "));
+  if (entries.length > 0) parts.push(hclArguments(entries, indent));
   for (const block of blocks) {
-    const inner = Object.entries(block.arguments);
+    const inner = hclBody(block.arguments, block.blocks ?? [], `${indent}  `);
     parts.push(
-      inner.length === 0
-        ? `  ${block.name} {}`
-        : `  ${block.name} {\n${hclArguments(inner, "    ")}\n  }`,
+      inner ? `${indent}${block.name} {\n${inner}\n${indent}}` : `${indent}${block.name} {}`,
     );
   }
   return parts.join("\n\n");

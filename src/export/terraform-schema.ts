@@ -88,6 +88,19 @@ export const TerraformValue = Type.Union([
   Type.Object({ variable: AttributeName }, closed),
   /** The component's id, as a name. */
   Type.Object({ id: Type.Literal(true) }, closed),
+  /** The current item of `each` itself, for arrays of plain values such as regions. */
+  Type.Object({ item: Type.Literal(true) }, closed),
+  /**
+   * The type of the component that a property (or the item's field) names, replaced with `map`,
+   * for example `aws.sqs` with `sqs`. A type that `map` does not list leaves the argument out.
+   */
+  Type.Object(
+    {
+      typeOf: PropertyName,
+      map: Type.Record(TypeId, Type.Unknown()),
+    },
+    closed,
+  ),
   /**
    * A port of the item's ports field: `from` and `to` as numbers (0 for all ports), `range` as
    * text (`443`, `1024-65535`, or `*` for all), `protocol` as `tcp`, `udp` or `-1` for all.
@@ -107,8 +120,9 @@ export const TerraformValue = Type.Union([
     closed,
   ),
   /**
-   * A number that counts the blocks of a block definition: `start`, then `start + step`, and so
-   * on, for rule priorities. With `prefix`, a name such as `rule-100`.
+   * A number that counts the blocks of a block definition, or the resources of an extra
+   * resource definition: `start`, then `start + step`, and so on, for rule priorities. With
+   * `prefix`, a name such as `rule-100`.
    */
   Type.Object(
     {
@@ -125,20 +139,40 @@ export type TerraformValue = Type.Static<typeof TerraformValue>;
 
 const Attributes = Type.Record(AttributeName, TerraformValue, closed);
 
-/** A nested block, once or for each item of an array property. */
+/** Property values (or item fields) that must match. */
+const Where = Type.Record(PropertyName, Type.Union([Type.String(), Type.Boolean()]), closed);
+
+const blockFields = {
+  name: AttributeName,
+  /**
+   * Array property (or, in a nested block, array field of the current item): one block per
+   * item. Without it, one block.
+   */
+  each: Type.Optional(PropertyName),
+  /** Only items whose fields have these values; without `each`, the component's properties. */
+  where: Type.Optional(Where),
+  /** One block per entry of this array field of the item, for example its ports. */
+  expand: Type.Optional(PropertyName),
+  attributes: Attributes,
+  /**
+   * The block is left out unless one of these arguments or nested blocks has a value; an item
+   * of `each` that is left out gets a finding.
+   */
+  requireAny: Type.Optional(Type.Array(AttributeName, { minItems: 1 })),
+};
+
+const InnerBlock = Type.Object(blockFields, closed);
+const MiddleBlock = Type.Object(
+  { ...blockFields, blocks: Type.Optional(Type.Array(InnerBlock)) },
+  closed,
+);
+
+/**
+ * A nested block, once or for each item of an array property. It can hold nested blocks, two
+ * levels deep, which see the same item.
+ */
 export const TerraformBlock = Type.Object(
-  {
-    name: AttributeName,
-    /** Array property: one block per item. Without it, one block. */
-    each: Type.Optional(PropertyName),
-    /** Only items whose fields have these values. */
-    where: Type.Optional(Type.Record(PropertyName, Type.String(), closed)),
-    /** One block per entry of this array field of the item, for example its ports. */
-    expand: Type.Optional(PropertyName),
-    attributes: Attributes,
-    /** The block is left out, with a note, unless one of these arguments has a value. */
-    requireAny: Type.Optional(Type.Array(AttributeName, { minItems: 1 })),
-  },
+  { ...blockFields, blocks: Type.Optional(Type.Array(MiddleBlock)) },
   closed,
 );
 export type TerraformBlock = Type.Static<typeof TerraformBlock>;
@@ -148,7 +182,7 @@ const resourceFields = {
   resource: ResourceType,
   attributes: Type.Optional(Attributes),
   blocks: Type.Optional(Type.Array(TerraformBlock)),
-  /** The resource is left out, with a note, unless one of these arguments has a value. */
+  /** The resource is left out unless one of these arguments or blocks has a value. */
   requireAny: Type.Optional(Type.Array(AttributeName, { minItems: 1 })),
   /** Arguments the model does not hold; each one becomes a note on the export. */
   notes: Type.Optional(Type.Array(Type.String({ minLength: 1 }))),
@@ -158,13 +192,18 @@ const resourceFields = {
 export const TerraformMapping = Type.Object(
   {
     ...resourceFields,
-    /** Further resources per component, once or for each id in an array property. */
+    /**
+     * Further resources per component, once or for each item of an array property: an id, or
+     * an object whose fields `property` and `reference` read.
+     */
     extra: Type.Optional(
       Type.Array(
         Type.Object(
           {
             ...resourceFields,
             each: Type.Optional(PropertyName),
+            /** Only when the component's properties have these values. */
+            where: Type.Optional(Where),
             /** Appended to the component's name to name the extra resource. */
             suffix: Type.Optional(Type.String({ pattern: "^[a-z0-9_]+$" })),
           },
