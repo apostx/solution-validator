@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.0](https://github.com/apostx/solution-validator/compare/v0.42.0...v0.43.0) (2026-12-27)
+
+
+### Features
+
+* filters for every component of a zone and private service access limits (Iteration 43) ([#136](https://github.com/apostx/solution-validator/issues/136)) ([711c169](https://github.com/apostx/solution-validator/commit/711c169ad4e9d28c0bf0f8468e2a3567e9331131))
+
 ## [0.42.0](https://github.com/apostx/solution-validator/compare/v0.41.0...v0.42.0) (2026-12-27)
 
 
