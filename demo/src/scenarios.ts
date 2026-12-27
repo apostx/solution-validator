@@ -21,6 +21,7 @@ import hardenedSettings from "./scenarios/hardened-settings.json";
 import highAvailability from "./scenarios/high-availability.json";
 import hybridConnectivity from "./scenarios/hybrid-connectivity.json";
 import multiRegion from "./scenarios/multi-region.json";
+import onpremServices from "./scenarios/onprem-services.json";
 import onpremWebTier from "./scenarios/onprem-web-tier.json";
 import pathConstraints from "./scenarios/path-constraints.json";
 import peeredNetworks from "./scenarios/peered-networks.json";
@@ -81,5 +82,6 @@ export const SCENARIOS: Scenario[] = [
   azureWebTier as Scenario,
   azureGlobalRouting as Scenario,
   onpremWebTier as Scenario,
+  onpremServices as Scenario,
   roleTags as Scenario,
 ];
