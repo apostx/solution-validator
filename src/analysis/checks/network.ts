@@ -1,6 +1,7 @@
+import type { SolutionModel } from "../../core/model";
 import type { ComponentType } from "../../core/registry";
 import type { Component } from "../../core/solution-schema";
-import { type BaseRule, isBinding, type Traits } from "../../core/traits";
+import { type BaseRule, isBinding, type TraitId, type Traits } from "../../core/traits";
 import { compareStrings } from "../../util/compare";
 import {
   type AddressFamily,
@@ -139,6 +140,75 @@ interface LinkState {
   groups: LinkGroups;
   links: Map<string, LinkInfo>;
 }
+
+interface Typed {
+  readonly component: Component;
+  readonly type: ComponentType;
+}
+
+/**
+ * The components whose type has a trait, once per id and sorted by id. The model does not
+ * change, so the lists are kept per model and trait instead of being searched again for every
+ * intent.
+ */
+const withTraitByModel = new WeakMap<SolutionModel, Map<TraitId, readonly Typed[]>>();
+
+function withTrait(model: SolutionModel, trait: TraitId): readonly Typed[] {
+  let byTrait = withTraitByModel.get(model);
+  if (!byTrait) {
+    byTrait = new Map();
+    withTraitByModel.set(model, byTrait);
+  }
+  const cached = byTrait.get(trait);
+  if (cached) return cached;
+  const found: Typed[] = [];
+  const seen = new Set<string>();
+  for (const component of model.components) {
+    if (seen.has(component.id)) continue;
+    seen.add(component.id);
+    const type = model.getType(component);
+    if (type?.traits[trait] !== undefined) found.push({ component, type });
+  }
+  found.sort((a, b) => compareStrings(a.component.id, b.component.id));
+  byTrait.set(trait, found);
+  return found;
+}
+
+/** The components whose type has a trait, in the model's order, duplicates included. */
+const inOrderByModel = new WeakMap<SolutionModel, Map<TraitId, readonly Typed[]>>();
+
+function withTraitInOrder(model: SolutionModel, trait: TraitId): readonly Typed[] {
+  let byTrait = inOrderByModel.get(model);
+  if (!byTrait) {
+    byTrait = new Map();
+    inOrderByModel.set(model, byTrait);
+  }
+  const cached = byTrait.get(trait);
+  if (cached) return cached;
+  const found: Typed[] = [];
+  for (const component of model.components) {
+    const type = model.getType(component);
+    if (type?.traits[trait] !== undefined) found.push({ component, type });
+  }
+  byTrait.set(trait, found);
+  return found;
+}
+
+const filtersByModel = new WeakMap<SolutionModel, readonly FilterInfo[]>();
+
+/**
+ * The filters of one kind of attachment, by the ids they are attached to. Resolving their
+ * targets depends on the assumption policy, so the index is kept per access context.
+ */
+interface AttachIndex {
+  /** Why the targets of some filters are unknown. */
+  readonly unknown: readonly Step[];
+  readonly entries: readonly { readonly filter: FilterInfo; readonly evidence: Evidence[] }[];
+  /** Positions in `entries`, by target id. */
+  readonly byTarget: ReadonlyMap<string, readonly number[]>;
+}
+
+const attachIndexByContext = new WeakMap<AccessContext, Map<string, AttachIndex>>();
 
 export class Network {
   readonly #context: AccessContext;
@@ -310,16 +380,8 @@ export class Network {
   // Network links
 
   /** The components that link networks, sorted by id. */
-  #links(): { component: Component; type: ComponentType }[] {
-    const links: { component: Component; type: ComponentType }[] = [];
-    const seen = new Set<string>();
-    for (const component of this.#context.model.components) {
-      if (seen.has(component.id)) continue;
-      seen.add(component.id);
-      const type = this.#type(component);
-      if (type?.traits["network-link"]) links.push({ component, type });
-    }
-    return links.sort((a, b) => compareStrings(a.component.id, b.component.id));
+  #links(): readonly Typed[] {
+    return withTrait(this.#context.model, "network-link");
   }
 
   /**
@@ -704,10 +766,9 @@ export class Network {
     const used: Component[] = [];
     const ignored: Component[] = [];
     const evidence: Evidence[] = [];
-    for (const component of this.#context.model.components) {
-      const type = this.#type(component);
-      const params = type?.traits["private-endpoint"];
-      if (!type || !params) continue;
+    for (const { component, type } of withTraitInOrder(this.#context.model, "private-endpoint")) {
+      const params = type.traits["private-endpoint"];
+      if (!params) continue;
       const positions = this.positions(component);
       if (!positions.known) return positions;
       if (!positions.value.some((position) => this.root(position) === network)) continue;
@@ -847,28 +908,58 @@ export class Network {
 
   // Filters
 
-  #filters(): FilterInfo[] {
+  /** The model's filters, sorted by id. The model does not change, so they are kept per model. */
+  #filters(): readonly FilterInfo[] {
+    const model = this.#context.model;
+    const cached = filtersByModel.get(model);
+    if (cached) return cached;
     const filters: FilterInfo[] = [];
-    const seen = new Set<string>();
-    for (const component of this.#context.model.components) {
-      if (seen.has(component.id)) continue;
-      seen.add(component.id);
-      const type = this.#type(component);
-      const params = type?.traits["traffic-filter"];
-      if (type && params) filters.push({ component, type, params });
+    for (const { component, type } of withTrait(model, "traffic-filter")) {
+      const params = type.traits["traffic-filter"];
+      if (params) filters.push({ component, type, params });
     }
-    return filters.sort((a, b) => compareStrings(a.component.id, b.component.id));
+    filtersByModel.set(model, filters);
+    return filters;
   }
 
-  /** Filters attached to any of the ids, for the given kind of attachment. */
+  /** Filters attached to any of the ids, for the given kind of attachment, in id order. */
   #attached(ids: readonly string[], kind: "component" | "zone" | "self"): Resolved<FilterInfo[]> {
+    const index = this.#attachIndex(kind);
+    if (index.unknown.length > 0) return { known: false, step: combineSteps(index.unknown) };
+    const positions = new Set<number>();
+    for (const id of ids)
+      for (const position of index.byTarget.get(id) ?? []) positions.add(position);
     const found: FilterInfo[] = [];
     const evidence: Evidence[] = [];
+    for (const position of [...positions].sort((a, b) => a - b)) {
+      const entry = index.entries[position];
+      if (!entry) continue;
+      found.push(entry.filter);
+      evidence.push(...entry.evidence);
+    }
+    return { known: true, value: found, evidence };
+  }
+
+  #attachIndex(kind: "component" | "zone" | "self"): AttachIndex {
+    let byKind = attachIndexByContext.get(this.#context);
+    if (!byKind) {
+      byKind = new Map();
+      attachIndexByContext.set(this.#context, byKind);
+    }
+    const cached = byKind.get(kind);
+    if (cached) return cached;
     const unknown: Step[] = [];
+    const entries: { filter: FilterInfo; evidence: Evidence[] }[] = [];
+    const byTarget = new Map<string, number[]>();
+    const add = (target: string, position: number) => {
+      const list = byTarget.get(target) ?? [];
+      if (!list.includes(position)) list.push(position);
+      byTarget.set(target, list);
+    };
     for (const filter of this.#filters()) {
       if (!filter.params.attachTo.includes(kind)) continue;
       if (kind === "self") {
-        if (ids.includes(filter.component.id)) found.push(filter);
+        add(filter.component.id, entries.push({ filter, evidence: [] }) - 1);
         continue;
       }
       const targets = this.#references(filter.component, filter.type, filter.params.targets);
@@ -876,13 +967,12 @@ export class Network {
         unknown.push(targets.step);
         continue;
       }
-      if (targets.value.some((target) => ids.includes(target))) {
-        found.push(filter);
-        evidence.push(...targets.evidence);
-      }
+      const position = entries.push({ filter, evidence: targets.evidence }) - 1;
+      for (const target of targets.value) add(target, position);
     }
-    if (unknown.length > 0) return { known: false, step: combineSteps(unknown) };
-    return { known: true, value: found, evidence };
+    const index = { unknown, entries, byTarget };
+    byKind.set(kind, index);
+    return index;
   }
 
   /**
@@ -1211,15 +1301,7 @@ export class Network {
   #routes(
     zone: string,
   ): Resolved<{ router: Component; routes: Record<string, unknown>[] } | undefined> {
-    const routers: { component: Component; type: ComponentType }[] = [];
-    const seen = new Set<string>();
-    for (const component of this.#context.model.components) {
-      if (seen.has(component.id)) continue;
-      seen.add(component.id);
-      const type = this.#type(component);
-      if (type?.traits.router) routers.push({ component, type });
-    }
-    routers.sort((a, b) => compareStrings(a.component.id, b.component.id));
+    const routers = withTrait(this.#context.model, "router");
     for (const current of this.chain(zone)) {
       for (const { component, type } of routers) {
         const router = type.traits.router;
@@ -1448,17 +1530,10 @@ export class Network {
 
   /** The implicit gateway attached to the nearest zone of a zone's chain, if any. */
   #implicitGateway(zone: string): Resolved<string | undefined> {
-    const gateways: { component: Component; type: ComponentType }[] = [];
-    const seen = new Set<string>();
-    for (const component of this.#context.model.components) {
-      if (seen.has(component.id)) continue;
-      seen.add(component.id);
-      const type = this.#type(component);
-      const params = type?.traits.gateway;
-      const carries = params?.families?.includes(this.family) ?? true;
-      if (type && params?.implicit && carries) gateways.push({ component, type });
-    }
-    gateways.sort((a, b) => compareStrings(a.component.id, b.component.id));
+    const gateways = withTrait(this.#context.model, "gateway").filter(({ type }) => {
+      const params = type.traits.gateway;
+      return params?.implicit && (params.families?.includes(this.family) ?? true);
+    });
     for (const current of this.chain(zone)) {
       for (const { component, type } of gateways) {
         const connects = this.#references(component, type, type.traits.gateway?.connects);
