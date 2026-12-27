@@ -26,6 +26,7 @@ import pathConstraints from "./scenarios/path-constraints.json";
 import peeredNetworks from "./scenarios/peered-networks.json";
 import privateEndpoints from "./scenarios/private-endpoints.json";
 import roleTags from "./scenarios/role-tags.json";
+import safetyNets from "./scenarios/safety-nets.json";
 import serverlessOrders from "./scenarios/serverless-orders.json";
 import signedInOrders from "./scenarios/signed-in-orders.json";
 import webAndWorkers from "./scenarios/web-and-workers.json";
@@ -67,6 +68,7 @@ export const SCENARIOS: Scenario[] = [
   dnsFailover as Scenario,
   backups as Scenario,
   hardenedSettings as Scenario,
+  safetyNets as Scenario,
   alternativeDesigns as Scenario,
   pathConstraints as Scenario,
   peeredNetworks as Scenario,

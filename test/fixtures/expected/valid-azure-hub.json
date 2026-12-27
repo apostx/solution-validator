@@ -13,11 +13,11 @@
       "packs": [
         {
           "id": "azure",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "id": "core",
-          "version": "0.2.6"
+          "version": "0.2.7"
         }
       ],
       "options": {
@@ -1160,11 +1160,11 @@
       "packs": [
         {
           "id": "azure",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "id": "core",
-          "version": "0.2.6"
+          "version": "0.2.7"
         }
       ],
       "options": {
@@ -2307,11 +2307,11 @@
       "packs": [
         {
           "id": "azure",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "id": "core",
-          "version": "0.2.6"
+          "version": "0.2.7"
         }
       ],
       "options": {

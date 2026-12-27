@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "label": "Core",
   "description": "Provider-neutral basics: common categories, actions, ports, configuration controls and the internet.",
   "vocabulary": 14,
@@ -162,6 +162,21 @@
       "id": "deletion-protection",
       "label": "Deletion protection",
       "description": "The component cannot be deleted until the protection is turned off."
+    },
+    {
+      "id": "web-application-firewall",
+      "label": "Web application firewall",
+      "description": "A web application firewall inspects HTTP requests before the component serves them and blocks common attacks."
+    },
+    {
+      "id": "dead-letter-queue",
+      "label": "Dead-letter queue",
+      "description": "Messages or events that cannot be delivered or processed are kept in a dead-letter queue instead of being lost."
+    },
+    {
+      "id": "rotation",
+      "label": "Rotation",
+      "description": "The key or secret is rotated automatically on a schedule."
     }
   ],
   "types": [
