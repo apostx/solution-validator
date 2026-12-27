@@ -1197,6 +1197,21 @@ export const EVIDENCE_CODES = {
     template: "A chain exists, {path}, but these intents are undecidable: {intents}.",
     description: "The only chains include intents whose verdict is undecidable.",
   },
+  PATH_EVERY_MESSAGE: {
+    template: "No component on {path} splits its messages among several receivers.",
+    description: "With everyMessage, every message the chain carries reaches the target.",
+  },
+  MESSAGES_SPLIT: {
+    template:
+      "{component} gives each message to one of {receivers}, so {path} carries only some messages.",
+    description:
+      "With everyMessage, the chain passes a component whose messages each go to one of several receivers.",
+  },
+  MESSAGES_MAY_SPLIT: {
+    template: "{component} may give each message to only one of {receivers}.",
+    description:
+      "With everyMessage: the component's delivery is not known, or some of its receivers' intents are undecidable.",
+  },
   PATH_BYPASSES_VIA: {
     template: "Reachable, but not through {via}: {path}.",
     description:

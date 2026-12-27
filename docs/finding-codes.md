@@ -292,6 +292,9 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `ANALYSIS_MISSING` | The analysis result has no {analysis} report. | The requirement needs an analysis that was not run. |
 | `PATH_FOUND` | Reachable: {path}. | A chain of intents with a pass verdict leads from a source to a target. |
 | `PATH_UNDECIDABLE` | A chain exists, {path}, but these intents are undecidable: {intents}. | The only chains include intents whose verdict is undecidable. |
+| `PATH_EVERY_MESSAGE` | No component on {path} splits its messages among several receivers. | With everyMessage, every message the chain carries reaches the target. |
+| `MESSAGES_SPLIT` | {component} gives each message to one of {receivers}, so {path} carries only some messages. | With everyMessage, the chain passes a component whose messages each go to one of several receivers. |
+| `MESSAGES_MAY_SPLIT` | {component} may give each message to only one of {receivers}. | With everyMessage: the component's delivery is not known, or some of its receivers' intents are undecidable. |
 | `PATH_BYPASSES_VIA` | Reachable, but not through {via}: {path}. | A chain of passing intents leads to a target, but not through the components the requirement names in `via`. |
 | `PATH_ONLY_VIA` | Every chain that reaches the target passes through {via}. | With `viaEvery`, no chain of passing or undecidable intents reaches a target without the components in `via`. |
 | `PATH_MAY_BYPASS_VIA` | A chain may reach the target without passing through {via}: {path}. | With `viaEvery`, a chain that bypasses `via` has undecidable intents or a last intent whose port is not known. |

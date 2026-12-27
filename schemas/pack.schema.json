@@ -1026,6 +1026,38 @@
                 },
                 "additionalProperties": false
               },
+              "messaging": {
+                "type": "object",
+                "required": [
+                  "delivery"
+                ],
+                "properties": {
+                  "delivery": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "one-receiver",
+                          "every-receiver"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
               "redundancy": {
                 "type": "object",
                 "properties": {

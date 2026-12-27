@@ -235,6 +235,9 @@
                   },
                   "private": {
                     "type": "boolean"
+                  },
+                  "everyMessage": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -991,6 +994,9 @@
                           "type": "boolean"
                         },
                         "private": {
+                          "type": "boolean"
+                        },
+                        "everyMessage": {
                           "type": "boolean"
                         }
                       },

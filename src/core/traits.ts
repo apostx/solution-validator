@@ -43,7 +43,7 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  * - 18: `encryption.keyUsedBy`: services that use their customer-managed key with their own
  *   identity, so that their callers need no grant on it, as Azure services do.
  */
-export const TRAIT_VOCABULARY_VERSION = 19;
+export const TRAIT_VOCABULARY_VERSION = 20;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -60,6 +60,7 @@ export const GATEWAY_DIRECTIONS = ["both", "outbound-only"] as const;
 export const FILTER_ATTACHMENTS = ["component", "zone", "self"] as const;
 export const ENDPOINT_LOCATIONS = ["placement", "provider"] as const;
 export const FILTER_DIRECTIONS = ["inbound", "outbound"] as const;
+export const DELIVERIES = ["one-receiver", "every-receiver"] as const;
 /** Rule peers that are keywords rather than ids or address ranges. */
 export const PEER_KEYWORDS = ["any", "internet", "network", "connected", "members"] as const;
 
@@ -471,6 +472,18 @@ export const TraitParameters = {
     },
     closed,
   ),
+  /** Holds messages for the components that receive them, as a queue, topic or stream does. */
+  messaging: Type.Object(
+    {
+      /**
+       * `one-receiver`: each message goes to one of the components that receive from it, as
+       * with a queue's competing consumers. `every-receiver`: each of them gets every message,
+       * as with a topic's subscriptions or a stream's readers.
+       */
+      delivery: bindable(Type.Enum([...DELIVERIES])),
+    },
+    closed,
+  ),
 };
 
 export type TraitId = keyof typeof TraitParameters;
@@ -491,6 +504,7 @@ export const Traits = Type.Object(
     "private-endpoint": Type.Optional(TraitParameters["private-endpoint"]),
     "traffic-filter": Type.Optional(TraitParameters["traffic-filter"]),
     group: Type.Optional(TraitParameters.group),
+    messaging: Type.Optional(TraitParameters.messaging),
     redundancy: Type.Optional(TraitParameters.redundancy),
     encryption: Type.Optional(TraitParameters.encryption),
     backup: Type.Optional(TraitParameters.backup),
@@ -647,6 +661,9 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     });
     add("traffic-filter", "targets", filter.targets, { kind: "references" });
     add("traffic-filter", "priority", filter.priority, { kind: "integer" });
+  }
+  if (t.messaging) {
+    add("messaging", "delivery", t.messaging.delivery, { kind: "enum", values: DELIVERIES });
   }
   if (t.group) {
     add("group", "members", t.group.members, { kind: "references" });
