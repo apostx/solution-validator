@@ -1173,37 +1173,113 @@ export class Network {
     ports: PortSpec,
     network: string | undefined,
   ): Step | undefined {
-    const name = filter.component.id;
-    const peerName = peer.component?.id ?? "the internet";
     for (const [index, rule] of rules.entries()) {
-      if (!isObject(rule) || rule.direction !== direction || typeof rule.peer !== "string") {
-        continue;
-      }
-      const matches = this.#peerMatches(filter, rule.peer, peer, network);
-      if (!matches.known) return matches.step;
-      if (!matches.value) continue;
-      const portMatch = this.#portsMatch(rule.ports, ports);
-      if (portMatch === false) continue;
-      if (portMatch === "unknown") {
-        return {
-          ...step("undecidable", [
-            createEvidence(base ? "FILTER_BASE_PORT_UNKNOWN" : "FILTER_PORT_UNKNOWN", {
-              filter: name,
-              rule: index,
-            }),
-          ]),
-          portUnknown: true,
-        };
-      }
-      const params = { filter: name, direction, peer: peerName, rule: index };
-      if (rule.effect === "deny") {
-        return step("fail", [
-          createEvidence(base ? "FILTER_BASE_DENIES" : "FILTER_DENIES", params),
-        ]);
-      }
-      return step("pass", [createEvidence(base ? "FILTER_BASE_ALLOWS" : "FILTER_ALLOWS", params)]);
+      const decided = this.#ruleMatch(filter, rule, index, base, direction, peer, ports, network);
+      if (decided) return decided;
     }
     return undefined;
+  }
+
+  /** The step of one rule, if it matches the traffic. */
+  #ruleMatch(
+    filter: FilterInfo,
+    rule: unknown,
+    index: number,
+    base: boolean,
+    direction: "inbound" | "outbound",
+    peer: Party,
+    ports: PortSpec,
+    network: string | undefined,
+  ): Step | undefined {
+    const name = filter.component.id;
+    const peerName = peer.component?.id ?? "the internet";
+    if (!isObject(rule) || rule.direction !== direction || typeof rule.peer !== "string") {
+      return undefined;
+    }
+    const matches = this.#peerMatches(filter, rule.peer, peer, network);
+    if (!matches.known) return matches.step;
+    if (!matches.value) return undefined;
+    const portMatch = this.#portsMatch(rule.ports, ports);
+    if (portMatch === false) return undefined;
+    if (portMatch === "unknown") {
+      return {
+        ...step("undecidable", [
+          createEvidence(base ? "FILTER_BASE_PORT_UNKNOWN" : "FILTER_PORT_UNKNOWN", {
+            filter: name,
+            rule: index,
+          }),
+        ]),
+        portUnknown: true,
+      };
+    }
+    const params = { filter: name, direction, peer: peerName, rule: index };
+    if (rule.effect === "deny") {
+      return step("fail", [createEvidence(base ? "FILTER_BASE_DENIES" : "FILTER_DENIES", params)]);
+    }
+    return step("pass", [createEvidence(base ? "FILTER_BASE_ALLOWS" : "FILTER_ALLOWS", params)]);
+  }
+
+  /**
+   * Evaluates filters of one type on one component or zone as one filter (Q55): the rules of
+   * all of them, by priority (lower first), then deny before allow, then by filter id and rule
+   * order; then the type's base rules and default policy. A single filter is evaluated alone.
+   */
+  #evaluateGroup(
+    group: readonly FilterInfo[],
+    place: string,
+    direction: "inbound" | "outbound",
+    peer: Party,
+    ports: PortSpec,
+    network: string | undefined,
+  ): Step {
+    const [first] = group;
+    if (!first) return step("pass", []);
+    if (group.length === 1) return this.evaluate(first, direction, peer, ports, network);
+    const names = group.map((filter) => filter.component.id).join(", ");
+    const evidence: Evidence[] = [
+      createEvidence("FILTERS_COMBINED", { filters: names, type: first.type.id, place }),
+    ];
+    const entries: { filter: FilterInfo; rule: unknown; index: number; priority: number }[] = [];
+    for (const filter of group) {
+      let priority = 0;
+      if (filter.params.priority !== undefined) {
+        const value = this.#resolve(filter.component, filter.type, filter.params.priority);
+        if (!value.known) return value.step;
+        if (typeof value.value !== "number" || !Number.isInteger(value.value)) {
+          return step(
+            "undecidable",
+            invalidValue(filter.component, filter.params.priority).evidence,
+          );
+        }
+        evidence.push(...value.evidence);
+        priority = value.value;
+      }
+      if (filter.params.rules === undefined) continue;
+      const rules = this.#resolve(filter.component, filter.type, filter.params.rules);
+      if (!rules.known) return rules.step;
+      if (!Array.isArray(rules.value)) {
+        return step("undecidable", invalidValue(filter.component, filter.params.rules).evidence);
+      }
+      evidence.push(...rules.evidence);
+      for (const [index, rule] of rules.value.entries()) {
+        entries.push({ filter, rule, index, priority });
+      }
+    }
+    const denies = (rule: unknown) => (isObject(rule) && rule.effect === "deny" ? 0 : 1);
+    // The sort is stable, so filters stay in id order and rules in their own order.
+    entries.sort((a, b) => a.priority - b.priority || denies(a.rule) - denies(b.rule));
+    for (const { filter, rule, index } of entries) {
+      const decided = this.#ruleMatch(filter, rule, index, false, direction, peer, ports, network);
+      if (decided) return { ...decided, evidence: [...evidence, ...decided.evidence] };
+    }
+    const base = first.params.baseRules ?? [];
+    const decided = this.#firstMatch(first, base, true, direction, peer, ports, network);
+    if (decided) return { ...decided, evidence: [...evidence, ...decided.evidence] };
+    const policy = first.params.default?.[direction] ?? "deny";
+    const params = { filters: names, direction, peer: peer.component?.id ?? "the internet" };
+    return policy === "allow"
+      ? step("pass", [...evidence, createEvidence("FILTERS_DEFAULT_ALLOWS", params)])
+      : step("fail", [...evidence, createEvidence("FILTERS_DEFAULT_DENIES", params)]);
   }
 
   #default(
@@ -1273,26 +1349,61 @@ export class Network {
         steps.push(attached.step);
         continue;
       }
-      for (const filter of attached.value) {
-        steps.push(this.evaluate(filter, direction, other, ports, network));
-        if (!filter.params.stateful) {
+      const groups =
+        attached === own
+          ? this.#groups(attached.value, () => party.component?.id ?? "")
+          : this.#groups(attached.value, (filter) => this.#zoneOf(filter, crossed));
+      for (const { place, filters } of groups) {
+        const [first] = filters;
+        if (!first) continue;
+        steps.push(this.#evaluateGroup(filters, place, direction, other, ports, network));
+        if (!first.params.stateful) {
           const reverse = direction === "inbound" ? "outbound" : "inbound";
           const replies: PortSpec =
             this.#context.level === "detailed"
               ? { kind: "range", range: EPHEMERAL_PORTS }
               : { kind: "any" };
-          const back = this.evaluate(filter, reverse, other, replies, network);
+          const back = this.#evaluateGroup(filters, place, reverse, other, replies, network);
+          const names = filters.map((filter) => filter.component.id).join(", ");
           steps.push({
             ...back,
-            evidence: [
-              createEvidence("STATELESS_RETURN", { filter: filter.component.id }),
-              ...back.evidence,
-            ],
+            evidence: [createEvidence("STATELESS_RETURN", { filter: names }), ...back.evidence],
           });
         }
       }
     }
     return combineSteps(steps);
+  }
+
+  /**
+   * Groups filters by type and by the place they are attached to, in the order of each group's
+   * first filter.
+   */
+  #groups(
+    filters: readonly FilterInfo[],
+    placeOf: (filter: FilterInfo) => string,
+  ): { place: string; filters: FilterInfo[] }[] {
+    const groups = new Map<string, { place: string; filters: FilterInfo[] }>();
+    for (const filter of filters) {
+      // A zone's default filter applies on its own: no filter of its type is attached.
+      const place = placeOf(filter);
+      const key = filter.fallback
+        ? `\u0001${filter.component.id}`
+        : `${filter.type.id}\u0000${place}`;
+      const group = groups.get(key);
+      if (group) group.filters.push(filter);
+      else groups.set(key, { place, filters: [filter] });
+    }
+    return [...groups.values()];
+  }
+
+  /** The innermost of the crossed zones a zone filter is attached to. */
+  #zoneOf(filter: FilterInfo, crossed: readonly string[]): string {
+    for (const zone of crossed) {
+      const attached = this.#attached([zone], "zone");
+      if (attached.known && attached.value.includes(filter)) return zone;
+    }
+    return crossed[0] ?? "";
   }
 
   // Routing
@@ -1439,6 +1550,22 @@ export class Network {
         return this.#serviceRoute(zone, private_.gateway, peer, ports, found.evidence);
       }
     }
+    if (direction === "outbound" && peer.component && peer.position === undefined) {
+      const access = this.#privateServiceAccess(zone, peer.component);
+      if (!access.known) return access.step;
+      if (access.value !== undefined) {
+        return {
+          ...step("pass", [
+            ...access.evidence,
+            createEvidence("PRIVATE_SERVICE_ACCESS", {
+              zone: access.value,
+              service: peer.component.id,
+            }),
+          ]),
+          route: "private",
+        };
+      }
+    }
     const direct = this.#directInternet(zone);
     if (!direct.known) return direct.step;
     if (direction === "inbound" && direct.value !== undefined) {
@@ -1478,6 +1605,27 @@ export class Network {
       ...found.evidence,
       createEvidence("INTERNET_ROUTE_MISSING", { zone, router: found.value.router.id }),
     ]);
+  }
+
+  /**
+   * The zone of a zone's chain whose private service access lets it reach a provider service:
+   * the nearest zone that declares the parameter decides, and the service must belong to the
+   * same pack as that zone.
+   */
+  #privateServiceAccess(zone: string, service: Component): Resolved<string | undefined> {
+    const none = { known: true as const, value: undefined, evidence: [] };
+    for (const current of this.chain(zone)) {
+      const component = this.#component(current);
+      const type = component && this.#type(component);
+      const parameter = type?.traits.zone?.privateServiceAccess;
+      if (!component || !type || parameter === undefined) continue;
+      const value = this.#resolve(component, type, parameter);
+      if (!value.known) return value;
+      if (value.value !== true) return none;
+      if (this.#type(service)?.pack !== type.pack) return none;
+      return { known: true, value: current, evidence: value.evidence };
+    }
+    return none;
   }
 
   /** The nearest zone with direct internet access in a zone's chain, if any. */

@@ -1008,6 +1008,12 @@ export const EVIDENCE_CODES = {
     description:
       "The private endpoint's private DNS is off: clients still use the service's public address.",
   },
+  PRIVATE_SERVICE_ACCESS: {
+    template:
+      "{zone} reaches {service} privately: it has private access to its provider's services.",
+    description:
+      "The zone reaches the provider services of its own pack without a route or gateway, as with Private Google Access.",
+  },
   PRIVATE_SERVICE_ROUTE: {
     template: "{zone} reaches {service} privately through {gateway}.",
     description:
@@ -1060,6 +1066,22 @@ export const EVIDENCE_CODES = {
   FILTER_BASE_PORT_UNKNOWN: {
     template: "Base rule {rule} of {filter} limits ports, but the traffic's port is not known.",
     description: "The intent states no port and the target's endpoint lists none.",
+  },
+  FILTERS_COMBINED: {
+    template:
+      "{filters} are filters of type {type} on {place}; their rules are evaluated together.",
+    description:
+      "Filters of one type attached to the same component or zone act as one filter: their rules together, by priority.",
+  },
+  FILTERS_DEFAULT_ALLOWS: {
+    template:
+      "No rule of {filters} matches {direction} traffic with {peer}; their default allows it.",
+    description: "No rule of filters evaluated together matches, and their default policy allows.",
+  },
+  FILTERS_DEFAULT_DENIES: {
+    template:
+      "No rule of {filters} matches {direction} traffic with {peer}; their default denies it.",
+    description: "No rule of filters evaluated together matches, and their default policy denies.",
   },
   STATELESS_RETURN: {
     template: "{filter} is stateless, so the return traffic needs a rule of its own.",

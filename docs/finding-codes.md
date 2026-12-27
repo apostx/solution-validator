@@ -249,6 +249,7 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `GATEWAY_OUTBOUND_ONLY` | {gateway} only allows outbound connections, so {zone} cannot be reached from the internet. | Inbound traffic needs a gateway that allows both directions. |
 | `PRIVATE_ENDPOINT` | {from} reaches {to} through the private endpoint {endpoint} in {zone}. | The service's name resolves to a private endpoint in the source's network, so the traffic stays in the network and the filters on the endpoint apply. |
 | `PRIVATE_ENDPOINT_NOT_RESOLVED` | {endpoint} reaches {service}, but the service's name does not resolve to it, so traffic from its network does not use it. | The private endpoint's private DNS is off: clients still use the service's public address. |
+| `PRIVATE_SERVICE_ACCESS` | {zone} reaches {service} privately: it has private access to its provider's services. | The zone reaches the provider services of its own pack without a route or gateway, as with Private Google Access. |
 | `PRIVATE_SERVICE_ROUTE` | {zone} reaches {service} privately through {gateway}. | A route names the service, and its gateway reaches the service without the internet. |
 | `SERVICE_NOT_SERVED` | {gateway} does not reach {service}. | A route sends traffic for a service to a gateway that does not list it. |
 | `NAT_WITHOUT_INTERNET` | {gateway} sits in {zone}, which has no route to the internet through a gateway that allows both directions. | An outbound-only gateway needs a route to the internet itself. |
@@ -261,6 +262,9 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `FILTER_BASE_ALLOWS` | {filter} allows {direction} traffic with {peer} (base rule {rule} of its type). | No rule of the filter matches; the first matching base rule of its type allows the traffic. |
 | `FILTER_BASE_DENIES` | {filter} denies {direction} traffic with {peer} (base rule {rule} of its type). | No rule of the filter matches; the first matching base rule of its type denies the traffic. |
 | `FILTER_BASE_PORT_UNKNOWN` | Base rule {rule} of {filter} limits ports, but the traffic's port is not known. | The intent states no port and the target's endpoint lists none. |
+| `FILTERS_COMBINED` | {filters} are filters of type {type} on {place}; their rules are evaluated together. | Filters of one type attached to the same component or zone act as one filter: their rules together, by priority. |
+| `FILTERS_DEFAULT_ALLOWS` | No rule of {filters} matches {direction} traffic with {peer}; their default allows it. | No rule of filters evaluated together matches, and their default policy allows. |
+| `FILTERS_DEFAULT_DENIES` | No rule of {filters} matches {direction} traffic with {peer}; their default denies it. | No rule of filters evaluated together matches, and their default policy denies. |
 | `STATELESS_RETURN` | {filter} is stateless, so the return traffic needs a rule of its own. | Stateless filters check the replies as well, on any port. |
 | `CIDR_NEEDS_DETAILED` | A rule names the address range {cidr}; comparing it with {party} needs the detailed level. | Address ranges other than 0.0.0.0/0 are only matched at the detailed level. |
 | `PEER_ADDRESS_UNKNOWN` | The address of {party} is not known, so it cannot be compared with {cidr}. | The party is outside every zone, or its zones have no address space. |
