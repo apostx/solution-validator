@@ -105,10 +105,28 @@ describe("security groups on one component (Q55)", () => {
 });
 
 /** A provider whose firewall rules have priorities, and whose networks may reach its services. */
+const firewallRuleProperties = {
+  rules: {
+    type: "array",
+    items: {
+      type: "object",
+      properties: {
+        direction: { type: "string", enum: ["inbound", "outbound"] },
+        peer: { type: "string" },
+        ports: { type: "array", items: { type: "string" } },
+        effect: { type: "string", enum: ["allow", "deny"] },
+      },
+      required: ["direction", "peer"],
+    },
+  },
+  targets: { type: "array", items: { type: "string", "x-component-ref": true } },
+  priority: { type: "integer" },
+};
+
 const acme = createRegistry([
   ...officialPacks,
   testPack({
-    vocabulary: 19,
+    vocabulary: 21,
     types: [
       {
         id: "acme.network",
@@ -166,23 +184,33 @@ const acme = createRegistry([
             default: { inbound: "deny", outbound: "allow" },
           },
         },
-        properties: {
-          rules: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                direction: { type: "string", enum: ["inbound", "outbound"] },
-                peer: { type: "string" },
-                ports: { type: "array", items: { type: "string" } },
-                effect: { type: "string", enum: ["allow", "deny"] },
-              },
-              required: ["direction", "peer"],
-            },
+        properties: firewallRuleProperties,
+      },
+      ...[true, false].map((members) => ({
+        id: members ? "acme.member-rule" : "acme.instance-rule",
+        label: members ? "Member rule" : "Instance rule",
+        category: "network",
+        traits: {
+          "traffic-filter": {
+            stateful: true,
+            attachTo: ["component"],
+            rules: { property: "rules" },
+            targets: { property: "targets" },
+            priority: { property: "priority" },
+            default: { inbound: "deny", outbound: "allow" },
+            ...(members ? { zoneMembers: true } : {}),
           },
-          targets: { type: "array", items: { type: "string", "x-component-ref": true } },
-          priority: { type: "integer" },
         },
+        properties: firewallRuleProperties,
+      })),
+      {
+        id: "acme.database",
+        label: "Database",
+        category: "data-store",
+        traits: {
+          endpoint: { visibility: "public", ports: ["https"], privateServiceAccess: false },
+        },
+        accepts: [{ from: { category: "compute" }, actions: ["read", "write"] }],
       },
       {
         id: "acme.storage",
@@ -387,5 +415,113 @@ describe("private service access (Q56)", () => {
     );
     expect(result("read").verdict).toBe("fail");
     expect(result("read").codes).toContain("PRIVATE_SERVICE_ACCESS");
+  });
+});
+
+describe("filters for every component of a zone (Q60)", () => {
+  const memberRule = (
+    id: string,
+    priority: number,
+    effect: "allow" | "deny",
+    targets: string[],
+  ) => ({
+    ...rule(id, priority, effect, targets),
+    type: "acme.member-rule",
+  });
+  const intents: Intent[] = [{ id: "in", from: "users", to: "vm", port: "https" }];
+
+  it("applies to components placed in a zone it targets, at any depth, with their own filters", () => {
+    const allowFirst = acmeConnectivity(
+      [
+        ...acmeNetwork(),
+        memberRule("net-allow", 1000, "allow", ["net"]),
+        memberRule("vm-deny", 2000, "deny", ["vm"]),
+      ],
+      intents,
+    );
+    expect(allowFirst("in").verdict).toBe("pass");
+    expect(allowFirst("in").messages).toContain(
+      "net-allow, vm-deny are filters of type acme.member-rule on vm; their rules are evaluated together.",
+    );
+    const denyFirst = acmeConnectivity(
+      [
+        ...acmeNetwork(),
+        memberRule("net-allow", 3000, "allow", ["net"]),
+        memberRule("vm-deny", 2000, "deny", ["vm"]),
+      ],
+      intents,
+    );
+    expect(denyFirst("in").verdict).toBe("fail");
+  });
+
+  it("does not apply to components outside the zones it targets", () => {
+    const components = [
+      ...acmeNetwork(),
+      { id: "other", type: "acme.subnet", placement: ["net"] },
+      { id: "client", type: "acme.vm", placement: ["other"], properties: { endpoint: "public" } },
+      memberRule("sub-allow", 1000, "allow", ["sub"]),
+    ] as Component[];
+    const result = acmeConnectivity(components, [
+      ...intents,
+      { id: "other-in", from: "users", to: "client", port: "https" },
+    ]);
+    expect(result("in").verdict).toBe("pass");
+    expect(result("other-in").verdict).toBe("pass");
+    expect(result("other-in").codes).not.toContain("FILTER_ALLOWS");
+  });
+
+  it("is valid only for filters that declare it", () => {
+    const findings = (type: string) => {
+      const parsed = parseSolution(
+        {
+          schemaVersion: 1,
+          packs: ["core", "aws", "acme"],
+          components: [
+            ...acmeNetwork(),
+            { ...rule("zone-rule", 1000, "allow", ["sub"]), type },
+          ] as Component[],
+          intents: [],
+        },
+        acme,
+      );
+      if (!parsed.ok) throw new Error(JSON.stringify(parsed.findings));
+      const report = analyze(parsed.model).analyses.find((r) => r.id === "model-validity");
+      return report?.id === "model-validity" ? report.findings.map((f) => f.code) : [];
+    };
+    expect(findings("acme.member-rule")).toEqual([]);
+    expect(findings("acme.instance-rule")).toEqual(["NETWORK_REFERENCE_INVALID"]);
+  });
+});
+
+describe("endpoints that private service access does not reach (Q61)", () => {
+  const withDatabase = (endpoint: "public" | "private") =>
+    [
+      ...acmeNetwork({ privateAccess: true }).map((component) =>
+        component.id === "vm"
+          ? { ...component, properties: { ...component.properties, endpoint } }
+          : component,
+      ),
+      { id: "db", type: "acme.database" },
+    ] as Component[];
+  const read: Intent[] = [
+    { id: "db", from: "vm", to: "db", action: "read" },
+    { id: "files", from: "vm", to: "files", action: "read" },
+  ];
+
+  it("needs a way out for a service whose type opts out", () => {
+    const result = acmeConnectivity(withDatabase("private"), read);
+    expect(result("db").verdict).toBe("fail");
+    expect(result("db").messages).toContain(
+      "sub has private access to its provider's services, but not to db, which needs a way out.",
+    );
+    expect(result("files").codes).toContain("PRIVATE_SERVICE_ACCESS");
+  });
+
+  it("passes through another way out, with the same evidence", () => {
+    const result = acmeConnectivity(withDatabase("public"), read);
+    expect(result("db").verdict).toBe("pass");
+    expect(result("db").codes).toEqual(
+      expect.arrayContaining(["PRIVATE_SERVICE_ACCESS_EXCLUDED", "DIRECT_INTERNET"]),
+    );
   });
 });

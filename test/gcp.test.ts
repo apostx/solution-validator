@@ -115,6 +115,76 @@ describe("google cloud networking", () => {
   });
 });
 
+describe("firewall rules for every instance of a subnet (Q60)", () => {
+  const withSubnetRule = (priority: number) => {
+    const solution = fixture("valid-gcp-network");
+    solution.components.push({
+      id: "internal-ssh",
+      type: "gcp.firewall-rule",
+      properties: {
+        network: "vpc",
+        priority,
+        targets: ["app-subnet", "ops-subnet"],
+        rules: [{ direction: "inbound", peer: "network", ports: ["ssh"] }],
+      },
+    });
+    solution.intents.push({ id: "jump-batch", from: "jump", to: "batch", port: "ssh" });
+    return solution;
+  };
+
+  it("evaluates a rule that targets subnets with each instance's own rules, by priority", () => {
+    const solution = withSubnetRule(1500);
+    expect(intent(solution, "jump-web")).toMatchObject({ verdict: "pass" });
+    expect(intent(solution, "jump-web").codes).toContain("FILTERS_COMBINED");
+    // The deny rule at priority 2000 comes first now.
+    expect(intent(withSubnetRule(2500), "jump-web").verdict).toBe("fail");
+  });
+
+  it("replaces the implied rules' default filter for instances that no rule targeted", () => {
+    const solution = withSubnetRule(1500);
+    expect(intent(solution, "jump-batch")).toMatchObject({ verdict: "pass" });
+    expect(intent(solution, "jump-batch").codes).not.toContain("DEFAULT_FILTER_APPLIES");
+    expect(intent(solution, "batch-assets").codes).not.toContain("DEFAULT_FILTER_APPLIES");
+  });
+
+  it("does not apply to components placed in the network itself", () => {
+    const solution = withSubnetRule(1500);
+    expect(intent(solution, "users-lb")).toMatchObject({ verdict: "pass" });
+    expect(intent(solution, "web-db")).toMatchObject({ verdict: "pass" });
+  });
+});
+
+describe("endpoints that Private Google Access does not reach (Q61)", () => {
+  const withPublicDatabase = () => {
+    const solution = fixture("valid-gcp-network");
+    solution.components.push({
+      id: "reports",
+      type: "gcp.cloud-sql",
+      properties: { endpoint: "public", engine: "postgresql", region: "europe-west1" },
+    });
+    solution.intents.push({
+      id: "web-reports",
+      from: "web-b",
+      to: "reports",
+      action: "read",
+      port: "postgresql",
+    });
+    return solution;
+  };
+
+  it("needs a way out to reach a Cloud SQL public IP address", () => {
+    const solution = withPublicDatabase();
+    expect(intent(solution, "web-reports").verdict).toBe("fail");
+    expect(intent(solution, "web-reports").codes).toContain("PRIVATE_SERVICE_ACCESS_EXCLUDED");
+    expect(intent(solution, "web-assets").codes).toContain("PRIVATE_SERVICE_ACCESS");
+    (properties(solution, "nat").subnets as string[]).push("app-subnet");
+    expect(intent(solution, "web-reports")).toMatchObject({ verdict: "pass" });
+    expect(intent(solution, "web-reports").codes).toEqual(
+      expect.arrayContaining(["PRIVATE_SERVICE_ACCESS_EXCLUDED", "NAT_ROUTE"]),
+    );
+  });
+});
+
 describe("google cloud serverless", () => {
   it("lets anyone call a Cloud Run service only when unauthenticated calls are allowed", () => {
     const solution = fixture("valid-gcp-serverless");

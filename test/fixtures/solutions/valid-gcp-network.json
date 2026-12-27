@@ -170,6 +170,7 @@
       "type": "gcp.firewall-rule",
       "properties": {
         "network": "vpc",
+        "priority": 1000,
         "targets": ["jump"],
         "rules": [
           {

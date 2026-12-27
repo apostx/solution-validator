@@ -524,8 +524,9 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
       single(privateEndpoint.services, "a component with an endpoint", isService);
     }
     if (filter) {
-      const zones = filter.attachTo.includes("zone");
       const components = filter.attachTo.includes("component");
+      // With `zoneMembers`, a zone in the targets stands for every component placed in it.
+      const zones = filter.attachTo.includes("zone") || (components && filter.zoneMembers === true);
       const expected =
         zones && components
           ? "a component or a zone"

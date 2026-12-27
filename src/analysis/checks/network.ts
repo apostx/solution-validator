@@ -206,6 +206,11 @@ interface AttachIndex {
   readonly entries: readonly { readonly filter: FilterInfo; readonly evidence: Evidence[] }[];
   /** Positions in `entries`, by target id. */
   readonly byTarget: ReadonlyMap<string, readonly number[]>;
+  /**
+   * For component attachments: positions of `zoneMembers` filters whose targets name a zone, by
+   * zone id. They apply to every component placed in the zone.
+   */
+  readonly byZone: ReadonlyMap<string, readonly number[]>;
 }
 
 const attachIndexByContext = new WeakMap<AccessContext, Map<string, AttachIndex>>();
@@ -922,13 +927,23 @@ export class Network {
     return filters;
   }
 
-  /** Filters attached to any of the ids, for the given kind of attachment, in id order. */
-  #attached(ids: readonly string[], kind: "component" | "zone" | "self"): Resolved<FilterInfo[]> {
+  /**
+   * Filters attached to any of the ids, for the given kind of attachment, in id order. For
+   * component attachments, `zones` are the zones the component is placed in: `zoneMembers`
+   * filters that target one of them apply too.
+   */
+  #attached(
+    ids: readonly string[],
+    kind: "component" | "zone" | "self",
+    zones: readonly string[] = [],
+  ): Resolved<FilterInfo[]> {
     const index = this.#attachIndex(kind);
     if (index.unknown.length > 0) return { known: false, step: combineSteps(index.unknown) };
     const positions = new Set<number>();
     for (const id of ids)
       for (const position of index.byTarget.get(id) ?? []) positions.add(position);
+    for (const zone of zones)
+      for (const position of index.byZone.get(zone) ?? []) positions.add(position);
     const found: FilterInfo[] = [];
     const evidence: Evidence[] = [];
     for (const position of [...positions].sort((a, b) => a - b)) {
@@ -951,13 +966,17 @@ export class Network {
     const unknown: Step[] = [];
     const entries: { filter: FilterInfo; evidence: Evidence[] }[] = [];
     const byTarget = new Map<string, number[]>();
-    const add = (target: string, position: number) => {
-      const list = byTarget.get(target) ?? [];
+    const byZone = new Map<string, number[]>();
+    const add = (target: string, position: number, map = byTarget) => {
+      const list = map.get(target) ?? [];
       if (!list.includes(position)) list.push(position);
-      byTarget.set(target, list);
+      map.set(target, list);
     };
     for (const filter of this.#filters()) {
       if (!filter.params.attachTo.includes(kind)) continue;
+      // The zones a `zoneMembers` filter targets stand for their members, not for the zones.
+      const members = filter.params.zoneMembers === true;
+      if (kind === "zone" && members) continue;
       if (kind === "self") {
         add(filter.component.id, entries.push({ filter, evidence: [] }) - 1);
         continue;
@@ -968,9 +987,11 @@ export class Network {
         continue;
       }
       const position = entries.push({ filter, evidence: targets.evidence }) - 1;
-      for (const target of targets.value) add(target, position);
+      for (const target of targets.value) {
+        add(target, position, members && this.isZone(target) ? byZone : byTarget);
+      }
     }
-    const index = { unknown, entries, byTarget };
+    const index = { unknown, entries, byTarget, byZone };
     byKind.set(kind, index);
     return index;
   }
@@ -989,7 +1010,7 @@ export class Network {
       const type = this.#context.model.registry.getType(declared.type);
       const params = type?.traits["traffic-filter"];
       if (!type || !params) return none;
-      const attached = this.#attached(party.ids, "component");
+      const attached = this.#ownAttached(party);
       if (!attached.known) return attached;
       if (attached.value.some((filter) => filter.type.id === type.id)) return none;
       const reason = createEvidence("DEFAULT_FILTER_APPLIES", {
@@ -1006,9 +1027,18 @@ export class Network {
     return none;
   }
 
+  /**
+   * The filters attached to a party's own component: by its ids, or through a zone it is placed
+   * in, for `zoneMembers` filters.
+   */
+  #ownAttached(party: Party): Resolved<FilterInfo[]> {
+    const zones = party.position === undefined ? [] : this.chain(party.position);
+    return this.#attached(party.ids, "component", zones);
+  }
+
   /** The filters on a party's own component: those attached to it, or its zone's default. */
   #componentFilters(party: Party): Resolved<FilterInfo[]> {
-    const attached = this.#attached(party.ids, "component");
+    const attached = this.#ownAttached(party);
     if (!attached.known) return attached;
     const fallback = this.#defaultFilter(party);
     if (!fallback.known) return fallback;
@@ -1565,7 +1595,25 @@ export class Network {
           route: "private",
         };
       }
+      if (access.evidence.length > 0) {
+        const way = this.#wayOut(zone, direction, peer, ports, depth, local);
+        return { ...way, evidence: [...access.evidence, ...way.evidence] };
+      }
     }
+    return this.#wayOut(zone, direction, peer, ports, depth, local);
+  }
+
+  /** The way between a zone and the internet through routes, gateways or direct access. */
+  #wayOut(
+    zone: string,
+    direction: "inbound" | "outbound",
+    peer: Party,
+    ports: PortSpec,
+    depth: number,
+    local: Party | undefined,
+  ): Step {
+    const found = this.#routes(zone);
+    if (!found.known) return found.step;
     const direct = this.#directInternet(zone);
     if (!direct.known) return direct.step;
     if (direction === "inbound" && direct.value !== undefined) {
@@ -1610,7 +1658,8 @@ export class Network {
   /**
    * The zone of a zone's chain whose private service access lets it reach a provider service:
    * the nearest zone that declares the parameter decides, and the service must belong to the
-   * same pack as that zone.
+   * same pack as that zone and must not opt out (`endpoint.privateServiceAccess: false`). An
+   * opted-out service gives evidence and no zone.
    */
   #privateServiceAccess(zone: string, service: Component): Resolved<string | undefined> {
     const none = { known: true as const, value: undefined, evidence: [] };
@@ -1622,7 +1671,21 @@ export class Network {
       const value = this.#resolve(component, type, parameter);
       if (!value.known) return value;
       if (value.value !== true) return none;
-      if (this.#type(service)?.pack !== type.pack) return none;
+      const serviceType = this.#type(service);
+      if (serviceType?.pack !== type.pack) return none;
+      if (serviceType.traits.endpoint?.privateServiceAccess === false) {
+        return {
+          known: true,
+          value: undefined,
+          evidence: [
+            ...value.evidence,
+            createEvidence("PRIVATE_SERVICE_ACCESS_EXCLUDED", {
+              zone: current,
+              service: service.id,
+            }),
+          ],
+        };
+      }
       return { known: true, value: current, evidence: value.evidence };
     }
     return none;

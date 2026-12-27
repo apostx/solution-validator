@@ -503,6 +503,19 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 43)
+
+The owner approved the recommended options of Q60 and Q61.
+
+- **Filters for every component of a zone (Q60, vocabulary 21).** A filter type that declares `traffic-filter.zoneMembers: true` may name zones in its `targets`. Such a zone stands for every component placed in it, at any depth: the filter is one of each such component's own filters, so it is grouped and ordered by priority with the filters attached to the component itself (Q55). It is not a zone filter, so it does not apply to traffic that only crosses the zone.
+  - **An opt-in, not every component filter.** The proposal let any filter that attaches only to components target a zone. Model validity rejects that today, for example an AWS security group that names a subnet, which AWS does not allow. A parameter keeps that check for the other packs, so no existing result changes.
+  - **Google Cloud:** the firewall rule declares `zoneMembers`. A rule without target tags applies to every instance of its network; in the model it targets the network's subnets. It does not target the network itself, because a load balancer and a Cloud SQL instance with a private IP address are placed in the network, and firewall rules do not apply to them. The pack's descriptions say so.
+- **Endpoints that private service access does not reach (Q61, vocabulary 21).** `endpoint.privateServiceAccess: false` is a type-level boolean. A zone's private service access does not reach such a component; the traffic needs a way out like other internet traffic, and its evidence starts with `PRIVATE_SERVICE_ACCESS_EXCLUDED`, whatever the way out decides.
+  - **Google Cloud:** the Cloud SQL instance (its public IP address), the load balancer and the Cloud DNS record opt out. Cloud Run, Cloud Functions, Firestore, Cloud Storage and Pub/Sub are still reached through Private Google Access.
+- **Packs:** `gcp` 0.2.0 needs vocabulary 21. The other official packs are unchanged.
+- **Results:** no golden file or demo result changes, apart from the vocabulary and pack version. The only results that change are wrong passes of the `gcp` 0.1.0 pack: traffic from a subnet with Private Google Access, and no other way out, to a Cloud SQL public IP address, a load balancer or a DNS record outside every network fails now.
+- **Fixtures:** the `allow-ssh` firewall rule in the Google Cloud fixture and demo sets its priority. Strict assumptions need it as soon as another rule applies to the same instance.
+
 ### Implementation notes (Iteration 35)
 
 The owner approved Iteration 35 after deciding Q55 to Q59. Iteration 41 did the engine work it needed (Q55, Q56) and Iteration 42 the delivery trait (Q57), so this iteration adds only a pack. The engine is unchanged.
@@ -523,10 +536,10 @@ The owner approved Iteration 35 after deciding Q55 to Q59. Iteration 41 did the 
 - **Edge.** The load balancer forwards to healthy backends only and is global and managed, with Cloud Armor as its web application firewall control. A Cloud DNS record forwards to its targets without health checks.
 - **Terraform:** the `google` provider, with the variables `region`, `machine_type`, `container_image`, `sql_tier` and `dns_managed_zone`. What the model does not hold is a note: IAM bindings, the allow and deny blocks of firewall rules, a subscription's topic, and the proxies and forwarding rules of a load balancer.
 - **Results:** no existing result changes. The `invalid-references` fixture and a requirement test named `gcp` as a pack that is not loaded; they name `example` now.
-- **Two things do not fit yet** and are proposed as Q60 and Q61 below.
+- **Two things did not fit yet** and were proposed as Q60 and Q61 below; Iteration 43 did both.
 - **Demo:** a Google Cloud web tier: a load balancer, two instances in different zones, firewall rules with priorities, Private Google Access, Cloud NAT and Cloud SQL with a private IP address.
 
-### Proposals after the Google Cloud pack (Q60, Q61, Proposed)
+### Proposals after the Google Cloud pack (Q60, Q61, Decided: option A)
 
 - **Q60, firewall rules for every instance of a network.** A Google Cloud firewall rule without target tags applies to every instance of its network. A filter attached to a zone applies only to traffic that crosses the zone, and it is grouped apart from the instance's own filters, so a network-wide rule and an instance's tagged rules would not be evaluated together by priority. Today such a rule lists every instance in `targets`.
   - **Option A (recommended):** a filter attached to components may name a zone in `targets`, which means every component placed in it, at any depth. It is then one of each such component's own filters and is grouped with them. Vocabulary 21. Model validity rejects such targets today, so only models that were invalid change.
@@ -1038,5 +1051,5 @@ Today traffic between two networks only goes through the internet: a private end
 | Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Decided: the recommendation (Iteration 42, done) | Proposal for #99 |
 | Q58 | Three public names that do not follow the pattern (`ParseResult`, `ComponentType`, `TerraformBlock`). | Decided: option A (Iteration 41, done) | Proposal for names before 1.0 |
 | Q59 | Official packs as 1.0.0 with the library's 1.0, so that caret ranges of custom packs keep working. | Decided: option A | Proposal for official pack versions at 1.0 |
-| Q60 | Firewall rules for every instance of a network: a component filter whose targets name a zone. | Proposed | Proposals after the Google Cloud pack |
-| Q61 | Provider endpoints that private service access does not reach, such as a Cloud SQL public IP address. | Proposed | Proposals after the Google Cloud pack |
+| Q60 | Firewall rules for every instance of a network: a component filter whose targets name a zone. | Decided: option A (Iteration 43, done) | Proposals after the Google Cloud pack |
+| Q61 | Provider endpoints that private service access does not reach, such as a Cloud SQL public IP address. | Decided: option A (Iteration 43, done) | Proposals after the Google Cloud pack |

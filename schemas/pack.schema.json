@@ -225,6 +225,9 @@
                       "provider"
                     ]
                   },
+                  "privateServiceAccess": {
+                    "type": "boolean"
+                  },
                   "authentication": {
                     "type": "object",
                     "required": [
@@ -947,6 +950,9 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "zoneMembers": {
+                    "type": "boolean"
                   },
                   "priority": {
                     "type": "object",

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–42 are done; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–43 are done; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -75,6 +75,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 40 | More on-premises types | 0.37.0 | Q54 | Done |
 | 41 | Filters of one type together and private service access | 0.40.0 | Q55, Q56, Q58 | Done |
 | 42 | Messages for every receiver | 0.41.0 | Q57 | Done |
+| 43 | Filters for every component of a zone and private service access limits | 0.43.0 | Q60, Q61 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -432,12 +433,19 @@ Approved after the owner decided Q55 to Q59. Iterations 41 and 42 did the engine
 - **Demo:** a Google Cloud web tier.
 - **Proposed:** Q60 (firewall rules for every instance of a network) and Q61 (provider endpoints that Private Google Access does not reach).
 
+### Iteration 43 — Filters for every component of a zone and private service access limits (0.43.0)
+
+The owner approved the recommended options of Q60 and Q61.
+
+- **Library:** trait vocabulary 21 adds `traffic-filter.zoneMembers`, with which a filter that targets a zone applies to every component in it, together with the component's own filters, and `endpoint.privateServiceAccess`, with which a type opts out of private service access (`PRIVATE_SERVICE_ACCESS_EXCLUDED`).
+- **Packs:** `gcp` 0.2.0: firewall rules may target subnets, and the Cloud SQL instance, the load balancer and the DNS record are not reached through Private Google Access.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Done out of order:** Iteration 35 (Q48) waited for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0, the API review (Iteration 37) as 0.39.0, Iteration 41 as 0.40.0, Iteration 42 as 0.41.0 and, last, Iteration 35 as 0.42.0.
+- **Done out of order:** Iteration 35 (Q48) waited for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0, the API review (Iteration 37) as 0.39.0, Iteration 41 as 0.40.0, Iteration 42 as 0.41.0 and Iteration 35 as 0.42.0. Iteration 43 followed as 0.43.0.
 - **Q59** applies when 1.0 is released.
-- **Proposed after the Google Cloud pack:** Q60, a component filter whose targets name a zone, for firewall rules that apply to every instance of a network; Q61, a type-level way to keep private service access from reaching endpoints that are not the provider's APIs, such as a Cloud SQL public IP address. See [design.md](design.md#proposals-after-the-google-cloud-pack-q60-q61-proposed).
+- **Decided after the Google Cloud pack:** Q60 and Q61, done in Iteration 43. See [design.md](design.md#proposals-after-the-google-cloud-pack-q60-q61-decided-option-a).
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

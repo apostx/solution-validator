@@ -152,6 +152,7 @@ resource "google_compute_firewall" "deny-internal" {
 }
 
 resource "google_compute_firewall" "allow-ssh" {
-  name    = "allow-ssh"
-  network = google_compute_network.vpc.id
+  name     = "allow-ssh"
+  network  = google_compute_network.vpc.id
+  priority = 1000
 }

@@ -1014,6 +1014,12 @@ export const EVIDENCE_CODES = {
     description:
       "The zone reaches the provider services of its own pack without a route or gateway, as with Private Google Access.",
   },
+  PRIVATE_SERVICE_ACCESS_EXCLUDED: {
+    template:
+      "{zone} has private access to its provider's services, but not to {service}, which needs a way out.",
+    description:
+      "The service's type is not reached through private service access (`endpoint.privateServiceAccess: false`), as a database's public IP address is not.",
+  },
   PRIVATE_SERVICE_ROUTE: {
     template: "{zone} reaches {service} privately through {gateway}.",
     description:
