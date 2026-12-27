@@ -58,7 +58,7 @@ Each pack has its own semantic version, independent of the library's:
 
 A pack's `requires` names the versions of the packs it builds on, exactly or with a caret range (`^1.2.0`). A caret range accepts later minor and patch versions of the same major version, so a pack written against `aws` `^1.2.0` keeps loading when `aws` 1.3.0 adds types.
 
-The official packs (`core`, `aws`, `azure`, `onprem`) ship with the library. A release of the library may raise their versions by the rules above. A result lists the packs and versions it used (`packs`), so a consumer can tell when an official pack changed.
+The official packs (`core`, `aws`, `azure`, `gcp`, `onprem`) ship with the library. A release of the library may raise their versions by the rules above. A result lists the packs and versions it used (`packs`), so a consumer can tell when an official pack changed.
 
 ## Before 1.0
 

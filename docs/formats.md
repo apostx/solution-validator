@@ -379,7 +379,7 @@ The export is a starting point, not a deployable configuration. It does not gues
 
 A block has a `name`, optional `each` (one block per item of an array property, objects or plain values), `where` (item fields that must match; without `each`, the component's properties), `expand` (one block per entry of an item's array field, such as its ports), `attributes`, `requireAny` and nested `blocks`, up to two levels deep, which see the same item. `createRegistry` checks that the properties, item fields, types and variables a mapping names exist.
 
-The official `aws` and `azure` packs have mappings; CloudFront, Microsoft Entra ID (another provider, `azuread`) and the `onprem` pack have none.
+The official `aws`, `azure` and `gcp` packs have mappings; CloudFront, Microsoft Entra ID (another provider, `azuread`) and the `onprem` pack have none.
 
 ## Metadata and facts
 
