@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0](https://github.com/apostx/solution-validator/compare/v0.33.0...v0.34.0) (2026-12-27)
+
+
+### Features
+
+* add Azure routing, firewall, load balancer, AKS, vaults and Entra ID (iteration 34) ([#111](https://github.com/apostx/solution-validator/issues/111)) ([6134e65](https://github.com/apostx/solution-validator/commit/6134e654eee8e72d1c896bb9ac9a0a529ba0cd0e))
+
 ## [0.33.0](https://github.com/apostx/solution-validator/compare/v0.32.0...v0.33.0) (2026-12-27)
 
 
