@@ -3,7 +3,7 @@ import type { ComponentType } from "../core/registry";
 import type { Component } from "../core/solution-schema";
 import { createFinding, type Finding } from "../messages/finding";
 import { compareStrings, sortedUnique } from "../util/compare";
-import { checkAccess } from "./access";
+import { type AccessAnalysis, checkAccess } from "./access";
 import type { AccessContext } from "./checks/access-checks";
 import { Network, type Party, type PortSpec } from "./checks/network";
 import { type AssumptionPolicy, ParameterResolver } from "./parameters";
@@ -51,6 +51,7 @@ export function checkAvailability(
   model: SolutionModel,
   policy: AssumptionPolicy,
   level: "logical" | "detailed",
+  access: AccessAnalysis = checkAccess(model, policy, level),
 ): { components: AvailabilityFact[]; findings: Finding[] } {
   const context: AccessContext = { model, resolver: new ParameterResolver(policy), level };
   const network = new Network(context);
@@ -70,7 +71,6 @@ export function checkAvailability(
   }
 
   // Single points of failure on the paths of intents that pass.
-  const access = checkAccess(model, policy, level);
   const dependents = new Map<string, Set<string>>();
   const shared = new Map<string, { domain: string; components: string[]; intents: Set<string> }>();
   for (const verdict of access.intents) {
@@ -314,6 +314,32 @@ function locationsOf(
 }
 
 /**
+ * The components that name each id as their replica or as the original they copy, in the
+ * model's order. The model does not change, so the index is kept per model.
+ */
+const copiesByModel = new WeakMap<SolutionModel, Map<string, Component[]>>();
+
+function copiesNaming(model: SolutionModel): ReadonlyMap<string, readonly Component[]> {
+  const cached = copiesByModel.get(model);
+  if (cached) return cached;
+  const index = new Map<string, Component[]>();
+  const add = (id: unknown, other: Component) => {
+    if (typeof id !== "string") return;
+    const list = index.get(id) ?? [];
+    if (!list.includes(other)) list.push(other);
+    index.set(id, list);
+  };
+  for (const other of model.components) {
+    const theirs = model.getType(other)?.traits.redundancy;
+    const names = theirs?.replicas && other.properties?.[theirs.replicas.property];
+    if (Array.isArray(names)) for (const name of names) add(name, other);
+    add(theirs?.replicaOf && other.properties?.[theirs.replicaOf.property], other);
+  }
+  copiesByModel.set(model, index);
+  return index;
+}
+
+/**
  * A component's regions and those of its copies: the components its `replicas` name, the
  * components whose `replicaOf` names it, and its `replicaRegions`. Unset relations mean no
  * copies, as an unset placement means no zone.
@@ -363,13 +389,9 @@ function regionalOf(
     }
   }
   // Copies go both ways: the original keeps the copy's data too.
-  for (const other of model.components) {
+  for (const other of copiesNaming(model).get(component.id) ?? []) {
     if (other.id === component.id) continue;
-    const theirs = model.getType(other)?.traits.redundancy;
-    const names = theirs?.replicas && other.properties?.[theirs.replicas.property];
-    const of = theirs?.replicaOf && other.properties?.[theirs.replicaOf.property];
-    const linked = (Array.isArray(names) && names.includes(component.id)) || of === component.id;
-    if (linked && !copies.some((copy) => copy.id === other.id)) copies.push(other);
+    if (!copies.some((copy) => copy.id === other.id)) copies.push(other);
   }
   for (const copy of copies.sort((a, b) => compareStrings(a.id, b.id))) {
     const copyType = model.getType(copy);

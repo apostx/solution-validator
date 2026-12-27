@@ -1,6 +1,6 @@
 # Formats
 
-> **Status:** Implemented in 0.x (initial). The formats may still change while the version is below 1.0. JSON Schemas: [`schemas/solution.schema.json`](../schemas/solution.schema.json), [`schemas/pack.schema.json`](../schemas/pack.schema.json) and [`schemas/task.schema.json`](../schemas/task.schema.json), also exported by the package (`solution-validator/schemas/*.json`).
+> **Status:** Implemented in 0.x (initial). The formats may still change while the version is below 1.0; [versioning.md](versioning.md) says how each version number changes. JSON Schemas: [`schemas/solution.schema.json`](../schemas/solution.schema.json), [`schemas/pack.schema.json`](../schemas/pack.schema.json) and [`schemas/task.schema.json`](../schemas/task.schema.json), also exported by the package (`solution-validator/schemas/*.json`).
 
 This document describes the implemented JSON formats. The reasoning behind them is in [design.md](design.md) and [component-model.md](component-model.md).
 

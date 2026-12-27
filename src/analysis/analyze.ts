@@ -1,7 +1,7 @@
 import type { SolutionModel } from "../core/model";
 import { type Finding, hasErrors, sortFindings } from "../messages/finding";
 import { VERSION } from "../version";
-import { checkAccess } from "./access";
+import { type AccessAnalysis, checkAccess } from "./access";
 import { type AddressFact, checkAddressPlan } from "./address-plan";
 import { type AvailabilityFact, checkAvailability } from "./availability";
 import type { ExposureFact } from "./checks/access-checks";
@@ -107,12 +107,22 @@ export interface AnalysisResult {
   readonly analyses: readonly AnalysisReport[];
 }
 
+/** Results that several analyses of one `analyze` call use, computed once. */
+interface Shared {
+  access(): AccessAnalysis;
+}
+
 interface AnalysisDefinition {
   readonly id: AnalysisId;
   readonly levels: readonly AnalysisLevel[];
   /** Analyses that run whenever this one runs. */
   readonly requires?: readonly AnalysisId[];
-  run(model: SolutionModel, policy: AssumptionPolicy, level: AnalysisLevel): AnalysisReport;
+  run(
+    model: SolutionModel,
+    policy: AssumptionPolicy,
+    level: AnalysisLevel,
+    shared: Shared,
+  ): AnalysisReport;
 }
 
 /** The available analyses, in the order they run. */
@@ -142,8 +152,8 @@ const ANALYSES: readonly AnalysisDefinition[] = [
     id: "access",
     levels: ["logical", "detailed"],
     requires: ["connection-validity"],
-    run: (model, policy, level) => {
-      const { intents, exposure, assumptions, findings } = checkAccess(model, policy, level);
+    run: (_model, _policy, _level, shared) => {
+      const { intents, exposure, assumptions, findings } = shared.access();
       return {
         id: "access",
         intents,
@@ -165,8 +175,8 @@ const ANALYSES: readonly AnalysisDefinition[] = [
   {
     id: "availability",
     levels: ["logical", "detailed"],
-    run: (model, policy, level) => {
-      const { components, findings } = checkAvailability(model, policy, level);
+    run: (model, policy, level, shared) => {
+      const { components, findings } = checkAvailability(model, policy, level, shared.access());
       return { id: "availability", components, findings: sortFindings(findings) };
     },
   },
@@ -213,6 +223,13 @@ export function analyze(model: SolutionModel, options: AnalyzeOptions = {}): Ana
     for (const analysis of ANALYSES) if (analysis.levels.includes(level)) wanted.add(analysis.id);
   }
   const selected = ANALYSES.filter((analysis) => wanted.has(analysis.id));
+  let access: AccessAnalysis | undefined;
+  const shared: Shared = {
+    access: () => {
+      access ??= checkAccess(model, policy, level);
+      return access;
+    },
+  };
 
   return {
     library: { name: LIBRARY_NAME, version: VERSION },
@@ -222,7 +239,7 @@ export function analyze(model: SolutionModel, options: AnalyzeOptions = {}): Ana
       return pack ? [{ id: pack.id, version: pack.version }] : [];
     }),
     options: { level, analyses: selected.map((analysis) => analysis.id), assumptions: policy },
-    analyses: selected.map((analysis) => analysis.run(model, policy, level)),
+    analyses: selected.map((analysis) => analysis.run(model, policy, level, shared)),
   };
 }
 
