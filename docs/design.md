@@ -503,6 +503,20 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 31)
+
+The design is in "Design for Iteration 31" below; these notes record what the implementation decided on top of it.
+
+- **Trait vocabulary 16:** `network-link.hub`, `ends`, `overInternet` and `transit`, a bindable `implicit`, a single network in `networks` (or the placement's network without it), `router.propagates`, and a single failure domain in `redundancy.domains`. Two binding kinds were added for the single values (`reference-or-references`, `string-or-strings`).
+- **Groups:** a hub and the links attached to it form one group; a link whose hub has a hub of its own is not attached (`NETWORK_REFERENCE_INVALID`). The evidence `NETWORKS_LINKED_BY_HUB` names the hub and the link each side uses. AWS VPN CloudHub follows: two sites on one virtual private gateway reach each other.
+- **Routes on each side:** a route counts when its gateway is the link that names the side's network or a device the link ends on in that network; a router that `propagates` the link has its routes (`ROUTE_PROPAGATED`). Unset `ends` mean none, so a VPN without a device is not undecidable.
+- **Gateway transit:** only hubs that other links attach to are shared, and networks that joined through transit do not reach each other or the network they joined from through the hub. Its value is not repeated in the link evidence.
+- **VPN and the internet:** with Direct Connect and a VPN as backup, `network` is `internet` and `private: true` fails, as designed; the demo shows the trade-off.
+- **Availability:** network links are running components, so they get availability facts. A link is in the region of its first network, or of its hub's. Between linked networks, the intent depends on what every working connection uses (and, for a public endpoint, every working internet path), which leaves Iteration 30 results unchanged; a new warning, `AVAILABILITY_LINKS_SHARE_DOMAIN`, names connections that back each other up but share one failure domain.
+- **Terraform:** a new `orProperty` value option exports the address space of an on-premises network that a route or a local network gateway names. The VPN's customer gateway is the component's main resource and the VPN connection an extra one, so that the connection can refer to it; the Azure VPN's pre-shared key is the input variable `vpn_shared_key`. Public IP addresses of virtual network gateways, static VPN routes, Direct Connect gateways and ExpressRoute peerings are notes.
+- **Packs:** `aws` 0.19.0 (virtual private gateway, Site-to-Site VPN connection, Direct Connect connection, route propagation), `azure` 0.8.0 (virtual network gateway, site-to-site VPN connection, ExpressRoute circuit, gateway transit on peerings) and `onprem` 0.4.0 (WAN link; a firewall can be the end of a VPN). All three need vocabulary 16.
+- **Demo:** a VPC that reaches a database in the data center through a VPN, with the route and the firewall rule missing at first, then Direct Connect and the VPN as backup.
+
 ### Implementation notes (Iteration 30)
 
 The design is in "Design for Iteration 30" below; these notes record what the implementation decided on top of it.
@@ -528,26 +542,28 @@ The design is in "Design for Iteration 30" below; these notes record what the im
 - **Not done:** a `private` option on `not-reachable` or `authenticated`, and private endpoints (Iteration 32, Q45), which will add private routes to more services.
 - **Demo:** an orders API whose task requires that orders reach the table only through the queue, and a report writer in a private subnet that must reach S3 without the internet.
 
-### Proposals for Iterations 27–37 (Q41–Q51, Proposed)
+### Proposals for Iterations 27–40 (Q41–Q54, Approved)
 
-The owner asked for a proposal for the next ten iterations after Iteration 26 and approved recording it; Iterations 27 to 30 are approved. Iteration 29 was added later for two of ArchitectMate's issues, which moved the others one number down. Each of the others needs approval before it starts, and may be reordered or replaced. None of them adds scoring, cost, capacity, runtime simulation, policy documents, Terraform import or AI.
+The owner asked for a proposal for the next ten iterations after Iteration 26 and approved recording it; Iterations 27 to 30 were approved one by one. Iteration 29 was added later for two of ArchitectMate's issues, which moved the others one number down. After Iteration 30 the owner approved Iteration 31 with the recommended decisions, and then "the next ten proposed iterations": Iterations 32 to 37 below and the three alternatives, recorded as Iterations 38 to 40 (Q52–Q54). Each one follows its recommended options; a decision that would change existing results is recorded in its implementation notes. None of them adds scoring, cost, capacity, runtime simulation, policy documents, Terraform import or AI.
 
 - **Iteration 27, per-component results (Q41, done):** requirements that select components (`redundant`, `encrypted`, `recoverable`, `configured`, `failover`) also return, as data, each matching component's verdict and evidence. Consumers can then credit a partly met requirement themselves; the library still does not score. Library only.
 - **Iteration 28, alternatives in tasks (Q42, done):** a requirement group that passes when any of its requirements passes, fails when all fail, and is `undecidable` otherwise, so that a task can accept different approaches ("Multi-AZ RDS or DynamoDB"). Library only.
 - **Iteration 29, path constraints (Q51, done):** added after ArchitectMate's #87 and #88, and moved before the network iterations because two of its challenges wait for it. `reachable` gets two options: `viaEvery: true` fails when a chain that reaches the target bypasses the `via` components (#87), and `private: true` fails when a hop of the chain goes through the internet (#88). Library only.
 - **Iteration 30, peering and transit (Q43, done):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, links that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs. The design is in "Design for Iteration 30".
-- **Iteration 31, hybrid connectivity (Q44):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43. The design is in "Design for Iteration 31"; it needs the owner's decisions.
+- **Iteration 31, hybrid connectivity (Q44, done):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43. The design is in "Design for Iteration 31".
 - **Iteration 32, private endpoints (Q45):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
 - **Iteration 33, Azure data and messaging (Q46):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known.
 - **Iteration 34, Azure identity, routing and containers (Q47):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
 - **Iteration 35, Google Cloud pack (Q48):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
 - **Iteration 36, more controls (Q49):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
-- **Alternatives** if one of these is dropped: findings for components that nothing connects to or that no entry point reaches, a more complete Terraform export (nested blocks, resources that are notes today), and more on-premises types (message broker, directory).
+- **Iteration 38, unconnected components (Q52):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
+- **Iteration 39, a fuller Terraform export (Q53):** nested blocks and resources that are notes today, where the model holds the values.
+- **Iteration 40, more on-premises types (Q54):** a message broker and a directory service for the `onprem` pack.
 
-### Design for Iteration 31 (Q44, Proposed)
+### Design for Iteration 31 (Q44, Decided)
 
-Today a site's network (the `onprem` pack) and a cloud network reach each other only through the internet. A private database in the data center is therefore unreachable from a VPC, and two sites cannot be connected at all. This design connects them with the network links of Iteration 30, as a site-to-site VPN, AWS Direct Connect, Azure ExpressRoute or a WAN line between sites does. Work starts only after the owner decides the questions at the end.
+Today a site's network (the `onprem` pack) and a cloud network reach each other only through the internet. A private database in the data center is therefore unreachable from a VPC, and two sites cannot be connected at all. This design connects them with the network links of Iteration 30, as a site-to-site VPN, AWS Direct Connect, Azure ExpressRoute or a WAN line between sites does. The owner approved it with the recommended option (A) of each decision.
 
 **Model** (trait vocabulary 16)
 
@@ -667,7 +683,7 @@ Today a site's network (the `onprem` pack) and a cloud network reach each other 
 - Azure route tables (Q47);
 - Terraform for on-premises devices.
 
-**Decisions to make (recommended option first):**
+**Decisions (option A approved by the owner):**
 
 1. **Hub and connection.**
    - **A (recommended):** two components, as in the providers. A gateway sits on the cloud network (virtual private gateway, transit gateway or Azure virtual network gateway), and connections to sites attach to it (`hub`). Route tables name the gateway, several connections share it, and the Terraform export matches.
@@ -797,11 +813,14 @@ Today traffic between two networks only goes through the internet: a private end
 | Q41 | Per-component results for requirements that select components, as data for consumers that credit partly met requirements: `items` with each match's verdict and evidence. | Decided | Iteration 27 notes |
 | Q42 | Alternatives in tasks: the `any-of` requirement, which passes when any alternative passes, fails when all fail and is undecidable otherwise; no nesting. | Decided | Iteration 28 notes |
 | Q43 | Network peering and transit gateways: a `network-link` trait, routes to other networks on both sides, non-transitive links, a `connected` filter peer, overlapping linked networks. | Decided (Iteration 30, done) | Design for Iteration 30, Implementation notes (Iteration 30) |
-| Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Proposed (design written, six decisions open) | Proposals for Iterations 27–37, Design for Iteration 31 |
-| Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Proposed | Proposals for Iterations 27–37 |
-| Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Proposed | Proposals for Iterations 27–37 |
-| Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Proposed | Proposals for Iterations 27–37 |
-| Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Proposed | Proposals for Iterations 27–37 |
-| Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Proposed | Proposals for Iterations 27–37 |
-| Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Proposed | Proposals for Iterations 27–37 |
+| Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Decided (Iteration 31, done) | Design for Iteration 31, Implementation notes (Iteration 31) |
+| Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Approved (Iteration 32) | Proposals for Iterations 27–37 |
+| Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Approved (Iteration 33) | Proposals for Iterations 27–37 |
+| Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Approved (Iteration 34) | Proposals for Iterations 27–37 |
+| Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Approved (Iteration 35) | Proposals for Iterations 27–37 |
+| Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Approved (Iteration 36) | Proposals for Iterations 27–37 |
+| Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Approved (Iteration 37) | Proposals for Iterations 27–37 |
 | Q51 | Path constraints in `reachable`: every chain through `via` (`viaEvery`, #87) and no hop through the internet (`private`, #88). | Decided (Iteration 29) | Proposals for Iterations 27–37 |
+| Q52 | Findings for components that nothing reaches or uses. | Approved (Iteration 38) | Proposals for Iterations 27–40 |
+| Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Approved (Iteration 39) | Proposals for Iterations 27–40 |
+| Q54 | More on-premises types: a message broker and a directory service. | Approved (Iteration 40) | Proposals for Iterations 27–40 |
