@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.0](https://github.com/apostx/solution-validator/compare/v0.36.0...v0.37.0) (2026-12-27)
+
+
+### Features
+
+* **packs:** add an on-premises message broker and directory service (iteration 40) ([#117](https://github.com/apostx/solution-validator/issues/117)) ([b2ac06d](https://github.com/apostx/solution-validator/commit/b2ac06db8c5898715c36b7f7fb752d328a80d328))
+
 ## [0.36.0](https://github.com/apostx/solution-validator/compare/v0.35.0...v0.36.0) (2026-12-27)
 
 
