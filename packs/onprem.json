@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "onprem",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "label": "On-premises",
   "description": "A site's own infrastructure: networks and VLANs, firewalls, routers, WAN links between sites, servers, server clusters, load balancers, database servers, message brokers and directory services.",
-  "vocabulary": 16,
+  "vocabulary": 20,
   "requires": {
     "core": "^0.2.8"
   },
@@ -572,6 +572,11 @@
           "dead-letter-queue": {
             "property": "deadLetterQueue"
           }
+        },
+        "messaging": {
+          "delivery": {
+            "property": "delivery"
+          }
         }
       },
       "accepts": [
@@ -589,6 +594,12 @@
           "title": "Engine",
           "enum": ["rabbitmq", "activemq", "kafka"],
           "description": "Informational only."
+        },
+        "delivery": {
+          "type": "string",
+          "title": "Delivery",
+          "enum": ["one-receiver", "every-receiver"],
+          "description": "one-receiver: each message goes to one of the consumers, as with a RabbitMQ or ActiveMQ queue, or Kafka consumers in one consumer group. every-receiver: each consumer gets every message, as with Kafka consumers in their own consumer groups or a fan-out exchange with a queue per consumer. Used by the everyMessage option of reachable requirements."
         },
         "locations": {
           "type": "array",
