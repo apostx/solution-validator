@@ -148,7 +148,7 @@ const result = analyze(model, {
 });
 ```
 
-`access` always brings `connection-validity` along, which reports compatibility failures. Under `strict`, an unset property that a verdict depends on makes it `undecidable`. Under `pack-defaults`, the property's documented `default` is used, and every such assumption is listed in the access report and in the evidence.
+`access` always brings `connection-validity` along, which reports compatibility failures and unconnected components. Under `strict`, an unset property that a verdict depends on makes it `undecidable`. Under `pack-defaults`, the property's documented `default` is used, and every such assumption is listed in the access report and in the evidence.
 
 | Field | Meaning |
 |---|---|
@@ -193,6 +193,8 @@ An intent verdict has the shape below. A verdict is never a boolean: `pass` is p
 ```
 
 `connection-validity` runs the compatibility check. It is `undecidable` when an end of the intent, a type, the action, the port or the purpose is missing (the `model-validity` findings say why), or when the target's type declares no `accepts` rules.
+
+It also reports components that nothing connects to the rest of the solution (`COMPONENT_UNCONNECTED`, a warning), such as a forgotten function or a security group attached to nothing. A component whose type has an `endpoint` or is a `principal` is connected when an intent names it or another such component refers to it (an API's route, a store's key, an endpoint's authenticator); a filter, a zone or a backup plan that refers to it does not count. Any other component (a zone, a filter, a router, a gateway, a backup plan) is connected when it refers to another component, another component refers to it, or it is placed in a zone or holds one.
 
 ### Access checks (logical level)
 

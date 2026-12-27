@@ -63,6 +63,7 @@ Whether the target's type accepts each intent from the source's type. Intents th
 | Code | Severity | Message template | Meaning |
 |---|---|---|---|
 | `CONNECTION_NOT_ACCEPTED` | error | Intent {intent}: {toType} does not accept {purpose} from {fromType}. | No accepts rule of the target's type allows the intent's action and port from the source's type. |
+| `COMPONENT_UNCONNECTED` | warning | {component} is not connected to the rest of the solution. | No intent names the component and no other component refers to it; a component that intents cannot name, such as a zone or a filter, also refers to nothing and is not placed in a zone or holding one. It may have been forgotten. |
 | `CONNECTION_RULES_MISSING` | warning | Intent {intent} cannot be checked: type {type} does not declare which interactions it accepts. | The target's type has no accepts rules in its pack, so the intent's compatibility is undecidable. |
 
 ## Analysis: access

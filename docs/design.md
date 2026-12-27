@@ -503,6 +503,15 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 38)
+
+Approved with the recommended options (Q52). Library only. Done before Iteration 37, the API review, so that the review covers it.
+
+- **What counts as connected:** a component that intents can name (its type has an `endpoint` or is a `principal`) is connected when an intent names it or another such component refers to it, through any component reference in its properties: an API's route, a forwarder's target, a store's key, an endpoint's authenticator. A filter, a zone or a backup plan that refers to it does not use it, so an instance with a security group and no intent is still reported. Any other component (zones, filters, routers, gateways, links, backup plans, private endpoints) is connected when it refers to another component, another component refers to it, or it is placed in a zone or holds one; a security group attached to nothing or a network with nothing in it is reported.
+- **"No entry point reaches it":** not a separate finding. Components that only intents among themselves connect, such as a scheduled function that writes a table, are a common design, so a chain that starts nowhere is not reported.
+- **Finding:** `COMPONENT_UNCONNECTED`, a warning of the `connection-validity` analysis, one per component, sorted like the other findings. It does not change any verdict.
+- **Demo:** no new scenario: the finding shows in the existing ones where a component is not yet used, for example the security group of the private endpoint scenario before it is attached, or the vault and Entra ID in the Azure firewall scenario before they are used.
+
 ### Implementation notes (Iteration 36)
 
 Approved with the recommended options (Q49). Packs only; Iteration 35 waits for Q55 and Q56 (see "Proposal after the check for Iteration 35").
@@ -631,7 +640,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 35, Google Cloud pack (Q48, waits for Q55 and Q56):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
 - **Iteration 36, more controls (Q49, done):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
-- **Iteration 38, unconnected components (Q52):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
+- **Iteration 38, unconnected components (Q52, done):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
 - **Iteration 39, a fuller Terraform export (Q53):** nested blocks and resources that are notes today, where the model holds the values.
 - **Iteration 40, more on-premises types (Q54):** a message broker and a directory service for the `onprem` pack.
 
@@ -895,7 +904,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Decided (Iteration 36, done) | Proposals for Iterations 27–37 |
 | Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Approved (Iteration 37) | Proposals for Iterations 27–37 |
 | Q51 | Path constraints in `reachable`: every chain through `via` (`viaEvery`, #87) and no hop through the internet (`private`, #88). | Decided (Iteration 29) | Proposals for Iterations 27–37 |
-| Q52 | Findings for components that nothing reaches or uses. | Approved (Iteration 38) | Proposals for Iterations 27–40 |
+| Q52 | Findings for components that nothing reaches or uses. | Decided (Iteration 38, done) | Proposals for Iterations 27–40 |
 | Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Approved (Iteration 39) | Proposals for Iterations 27–40 |
 | Q54 | More on-premises types: a message broker and a directory service. | Approved (Iteration 40) | Proposals for Iterations 27–40 |
 | Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Open (recommended: option A) | Proposal after the check for Iteration 35 |

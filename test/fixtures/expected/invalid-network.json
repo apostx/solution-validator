@@ -122,7 +122,19 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "fn"
+              ],
+              "params": {
+                "component": "fn"
+              },
+              "message": "fn is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",
@@ -356,7 +368,19 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "fn"
+              ],
+              "params": {
+                "component": "fn"
+              },
+              "message": "fn is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",
@@ -591,7 +615,19 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "fn"
+              ],
+              "params": {
+                "component": "fn"
+              },
+              "message": "fn is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",
