@@ -46,7 +46,7 @@ Semantic checks of a parsed solution.
 | `TYPE_UNKNOWN` | error | Component {component} has the unknown type {type}. | A component's type is not defined by any loaded pack. |
 | `TYPE_PACK_NOT_LISTED` | error | Component {component} uses type {type} from pack {pack}, which the solution does not list. | A component's type comes from a pack that is neither listed in the solution's packs nor required by a listed pack. |
 | `PROPERTY_UNKNOWN` | error | Component {component} sets property {property}, which type {type} does not define. | A component sets a property that its type does not declare. |
-| `LINK_NETWORKS_INVALID` | error | {link} must connect at least two different networks; it connects {networks}. | A network link connects networks: it needs the ids of zones in at least two different outermost zones. |
+| `LINK_NETWORKS_INVALID` | error | {link} names too few networks ({networks}): a link needs two different networks, or one when it attaches to a hub or other links attach to it. | A network link connects networks: it needs the ids of zones in at least two different outermost zones, or one in a hub and its attached links. |
 | `NETWORK_REFERENCE_INVALID` | error | {path} must refer to {expected}; {id} does not qualify. | A router, gateway, traffic filter, rule or encryption key refers to a component of the wrong kind: for example a route to a component that is not a gateway. |
 | `REFERENCE_UNKNOWN` | error | {path} refers to {id}, which is not a component of the solution. | An intent, a placement or a property refers to a component id that does not exist. |
 | `PLACEMENT_NOT_ZONE` | error | Component {component} is placed in {zone}, which is not a zone. | A component can only be placed in components that have the zone trait. |
@@ -106,6 +106,7 @@ Failure domains per component, single points of failure on the paths of passing 
 | Code | Severity | Message template | Meaning |
 |---|---|---|---|
 | `AVAILABILITY_SINGLE_POINT` | warning | {component} runs in a single failure domain ({domain}), and intents depend on it: {intents}. | A component that passing intents depend on would fail with its failure domain. |
+| `AVAILABILITY_LINKS_SHARE_DOMAIN` | warning | {components} back each other up, but all of them run in {domain}, and intents depend on them: {intents}. | Connections that back each other up fail together with a failure domain they share, such as one Direct Connect location. |
 | `AVAILABILITY_CROSS_DOMAIN` | warning | {zone} ({domain}) reaches the internet through {gateway} in {gatewayDomain}; if {gatewayDomain} fails, {zone} loses its outbound connections. | An outbound-only gateway in another failure domain ties the zone to that domain. |
 
 ## Terraform export
@@ -221,6 +222,10 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PLACEMENT_INVALID` | {component} is placed in {zone}, which is not a zone of the solution. | The component's placement is invalid, so its network position is unknown. |
 | `SAME_NETWORK` | {from} and {to} are in the same network, {network}. | Both sides are placed in zones of the same outermost zone; local routes connect them. |
 | `NETWORKS_LINKED` | {from} and {to} exchange traffic privately through {link}. | A network link connects both networks, and the routes it needs, if any, exist on both sides. |
+| `NETWORKS_LINKED_BY_HUB` | {from} and {to} exchange traffic through {hub}: {from} through {fromLink}, {to} through {toLink}. | Links attached to one hub act as one link; each network routes through the link that names it. |
+| `LINK_OVER_INTERNET` | Traffic over {link} crosses the internet in an encrypted tunnel. | The link is a VPN: its traffic is encrypted, but it goes through the internet, so it is not private. |
+| `LINK_ENDS_ON` | {link} ends on {device}, whose rules apply to its traffic. | The traffic over the link passes the device it ends on, such as the firewall that terminates a VPN. |
+| `ROUTE_PROPAGATED` | {router} learns the routes of {link}, so {zone} routes traffic for {network} to it. | The router propagates the link's routes, as an AWS route table with route propagation does. |
 | `LINK_ROUTE` | {zone} routes traffic for {network} through {link}. | A route of the zone's router sends traffic for the other network to the link. |
 | `LINK_ROUTE_MISSING` | {zone} has no route to {network} through {link}. | The link connects both networks, but the source's zone does not route traffic for the target's network to it. |
 | `LINK_RETURN_ROUTE_MISSING` | {zone} has no route back to {network} through {link}, so replies cannot return. | The link connects both networks and the source routes to it, but the target's zone has no route back through the link. |

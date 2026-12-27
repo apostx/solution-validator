@@ -352,6 +352,45 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
     return current;
   };
 
+  const isLink = (id: string) => {
+    const component = model.getComponent(id);
+    return (
+      component !== undefined && model.getType(component)?.traits["network-link"] !== undefined
+    );
+  };
+  /** The property values a binding names: one reference or an array of them. */
+  const referencesOf = (component: Component, binding: { property: string } | undefined) => {
+    const value = binding ? component.properties?.[binding.property] : undefined;
+    return typeof value === "string" ? [value] : Array.isArray(value) ? value : [];
+  };
+  const hubOf = (id: string): string | undefined => {
+    const component = model.getComponent(id);
+    const link = component && model.getType(component)?.traits["network-link"];
+    const hub = component && link ? referencesOf(component, link.hub)[0] : undefined;
+    return typeof hub === "string" && hub !== id && isLink(hub) ? hub : undefined;
+  };
+  const ownNetworks = (component: Component): string[] => {
+    const link = model.getType(component)?.traits["network-link"];
+    const zones =
+      link?.networks === undefined
+        ? (component.placement ?? []).filter(isZone)
+        : referencesOf(component, link.networks);
+    return [
+      ...new Set(
+        zones.filter((id): id is string => typeof id === "string" && isZone(id)).map(networkOf),
+      ),
+    ];
+  };
+  // The networks links bring to each hub.
+  const attached = new Map<string, Set<string>>();
+  for (const component of model.components) {
+    const hub = hubOf(component.id);
+    if (hub === undefined || hubOf(hub) !== undefined) continue;
+    const set = attached.get(hub) ?? new Set<string>();
+    for (const network of ownNetworks(component)) set.add(network);
+    attached.set(hub, set);
+  }
+
   model.components.forEach((component, index) => {
     const type = model.getType(component);
     if (!type) return;
@@ -361,6 +400,16 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
       binding && Array.isArray(properties[binding.property])
         ? (properties[binding.property] as unknown[])
         : [];
+    // A single reference, checked like an array's items but with its own path.
+    const single = (
+      binding: { property: string } | undefined,
+      expected: string,
+      valid: (id: string) => boolean,
+    ) => {
+      const value = binding ? properties[binding.property] : undefined;
+      if (typeof value !== "string" || model.getComponent(value) === undefined) return;
+      if (!valid(value)) invalid(`${base}/${binding?.property}`, expected, value);
+    };
     const invalid = (path: string, expected: string, id: string) =>
       findings.push(
         createFinding("NETWORK_REFERENCE_INVALID", [component.id], { path, expected, id }),
@@ -391,6 +440,7 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
     if (router) {
       check(router.zones, "a zone", isZone);
       check(router.routes, "a gateway or a network link", isGateway, "gateway");
+      check(router.propagates, "a network link", isLink);
       values(router.routes).forEach((route, position) => {
         const destination =
           typeof route === "object" && route !== null
@@ -419,14 +469,36 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
     const link = type.traits["network-link"];
     if (link) {
       check(link.networks, "a zone", isZone);
-      const networks = [
-        ...new Set(
-          values(link.networks)
-            .filter((id): id is string => typeof id === "string" && isZone(id))
-            .map(networkOf),
-        ),
-      ];
-      if (networks.length < 2) {
+      single(link.networks, "a zone", isZone);
+      single(
+        link.hub,
+        "a network link without a hub of its own",
+        (id) => id !== component.id && isLink(id) && hubOf(id) === undefined,
+      );
+      const own = ownNetworks(component);
+      const endValid = (id: string) => {
+        const end = model.getComponent(id);
+        const endType = end && model.getType(end);
+        if (!end || !endType) return false;
+        const zones = [
+          ...(end.placement ?? []),
+          ...referencesOf(end, endType.traits.gateway?.connects),
+        ].filter((zone): zone is string => typeof zone === "string" && isZone(zone));
+        const linked = new Set([...own, ...(attached.get(component.id) ?? [])]);
+        const hub = hubOf(component.id);
+        if (hub !== undefined) {
+          const hubComponent = model.getComponent(hub);
+          if (hubComponent) for (const network of ownNetworks(hubComponent)) linked.add(network);
+        }
+        return zones.some((zone) => linked.has(networkOf(zone)));
+      };
+      check(link.ends, "a component in one of the link's networks", endValid);
+      single(link.ends, "a component in one of the link's networks", endValid);
+      // A link attached to a hub, or a hub others attach to, needs one network of its own.
+      const needed =
+        hubOf(component.id) !== undefined || (attached.get(component.id)?.size ?? 0) > 0 ? 1 : 2;
+      const networks = own;
+      if (networks.length < needed) {
         findings.push(
           createFinding("LINK_NETWORKS_INVALID", [component.id], {
             link: component.id,

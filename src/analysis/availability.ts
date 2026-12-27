@@ -5,7 +5,7 @@ import { createFinding, type Finding } from "../messages/finding";
 import { compareStrings, sortedUnique } from "../util/compare";
 import { checkAccess } from "./access";
 import type { AccessContext } from "./checks/access-checks";
-import { Network, type Party } from "./checks/network";
+import { Network, type Party, type PortSpec } from "./checks/network";
 import { type AssumptionPolicy, ParameterResolver } from "./parameters";
 import { createEvidence, type Evidence } from "./verdict";
 
@@ -72,16 +72,26 @@ export function checkAvailability(
   // Single points of failure on the paths of intents that pass.
   const access = checkAccess(model, policy, level);
   const dependents = new Map<string, Set<string>>();
+  const shared = new Map<string, { domain: string; components: string[]; intents: Set<string> }>();
   for (const verdict of access.intents) {
     if (verdict.verdict !== "pass") continue;
     const intent = model.getIntent(verdict.intent);
     const from = intent && model.getComponent(intent.from);
     const to = intent && model.getComponent(intent.to);
     if (!intent || !from || !to) continue;
-    for (const id of dependencies(network, model, from, to)) {
+    const found = dependencies(network, model, from, to);
+    for (const id of found.ids) {
       const list = dependents.get(id) ?? new Set<string>();
       list.add(intent.id);
       dependents.set(id, list);
+    }
+    for (const options of found.backups) {
+      for (const item of sharedDomains(options, facts, found.ids)) {
+        const key = `${item.domain}\u0000${item.components.join("\u0000")}`;
+        const entry = shared.get(key) ?? { ...item, intents: new Set<string>() };
+        entry.intents.add(intent.id);
+        shared.set(key, entry);
+      }
     }
   }
   for (const [id, intents] of [...dependents].sort(([a], [b]) => compareStrings(a, b))) {
@@ -96,6 +106,16 @@ export function checkAvailability(
     );
   }
 
+  for (const [, entry] of [...shared].sort(([a], [b]) => compareStrings(a, b))) {
+    findings.push(
+      createFinding("AVAILABILITY_LINKS_SHARE_DOMAIN", entry.components, {
+        components: entry.components.join(", "),
+        domain: entry.domain,
+        intents: [...entry.intents].sort(compareStrings).join(", "),
+      }),
+    );
+  }
+
   findings.push(...crossDomainFindings(network, model));
   return {
     components: [...facts.values()].sort((a, b) => compareStrings(a.component, b.component)),
@@ -103,11 +123,49 @@ export function checkAvailability(
   };
 }
 
-/** Components that run: endpoints, gateways and groups; not zones, routers or filters. */
+/**
+ * Components that run: endpoints, gateways, network links and groups; not zones, routers or
+ * filters.
+ */
 function isRuntime(type: ComponentType): boolean {
   if (type.category === "external") return false;
   const { endpoint, gateway, group } = type.traits;
-  return endpoint !== undefined || gateway !== undefined || group !== undefined;
+  return (
+    endpoint !== undefined ||
+    gateway !== undefined ||
+    group !== undefined ||
+    type.traits["network-link"] !== undefined
+  );
+}
+
+/**
+ * Failure domains that every one of several connections that back each other up depends on,
+ * through components that each run in one failure domain, such as two Direct Connect
+ * connections at one location. Components all of them use are dependencies already.
+ */
+function sharedDomains(
+  options: readonly string[][],
+  facts: ReadonlyMap<string, AvailabilityFact>,
+  common: readonly string[],
+): { domain: string; components: string[] }[] {
+  const singles = options.map((ids) =>
+    ids.filter((id) => {
+      const fact = facts.get(id);
+      return !common.includes(id) && fact?.availability === "single" && fact.domains.length === 1;
+    }),
+  );
+  if (singles.some((ids) => ids.length === 0)) return [];
+  const domainsOf = (ids: string[]) => new Set(ids.map((id) => facts.get(id)?.domains[0] ?? ""));
+  const [first, ...rest] = singles.map(domainsOf);
+  const found: { domain: string; components: string[] }[] = [];
+  for (const domain of [...(first ?? [])].sort(compareStrings)) {
+    if (domain === "" || !rest.every((set) => set.has(domain))) continue;
+    const components = sortedUnique(
+      singles.flat().filter((id) => facts.get(id)?.domains[0] === domain),
+    );
+    found.push({ domain, components });
+  }
+  return found;
 }
 
 type ZoneFact = Omit<AvailabilityFact, "regional">;
@@ -133,7 +191,11 @@ function factOf(network: Network, component: Component, type: ComponentType): Zo
   if (redundancy?.domains !== undefined) {
     const value = network.resolveParameter(component, type, redundancy.domains);
     if (!value.known) return fact("undecidable", [], value.step.evidence);
-    const list = Array.isArray(value.value) ? value.value : [];
+    const list = Array.isArray(value.value)
+      ? value.value
+      : typeof value.value === "string"
+        ? [value.value]
+        : [];
     const domains = sortedUnique(list.filter((item): item is string => typeof item === "string"));
     if (domains.length === 0) {
       return fact("single", [], [...value.evidence, createEvidence("NO_FAILURE_DOMAIN", name)]);
@@ -215,6 +277,11 @@ function locationsOf(
   if (placed.length === 0 && type.traits.gateway?.connects !== undefined) {
     const attached = network.attachedZones(component);
     if (attached.known) placed.push(...attached.value);
+  }
+  // A network link is in the region of the network it belongs to.
+  if (placed.length === 0 && type.traits["network-link"] !== undefined) {
+    const home = network.linkHome(component);
+    if (home !== undefined) placed.push(home);
   }
   for (const position of placed) {
     const region = network.regionOf(position);
@@ -374,18 +441,29 @@ function uniqueEvidence(evidence: readonly Evidence[]): Evidence[] {
   });
 }
 
-/** The components an intent's traffic depends on: its ends and the gateways it passes. */
+/**
+ * The components an intent's traffic depends on: its ends and the gateways it passes. Between
+ * networks that links connect, the connections that work back each other up, and the internet
+ * too when the target's endpoint is public: the intent depends on what all of them use.
+ * `backups` lists the connections of each such choice, by the components each uses.
+ */
 function dependencies(
   network: Network,
   model: SolutionModel,
   from: Component,
   to: Component,
-): string[] {
+): { ids: string[]; backups: string[][][] } {
   const ids = new Set([from.id, to.id]);
+  const backups: string[][][] = [];
   const toType = model.getType(to);
   const sources = network.members(from);
   const targets = network.members(to);
-  if (!sources.known || !targets.known) return [...ids];
+  if (!sources.known || !targets.known) return { ids: [...ids], backups };
+  const visibility =
+    toType?.traits.endpoint === undefined
+      ? undefined
+      : network.resolveParameter(to, toType, toType.traits.endpoint.visibility);
+  const isPublic = visibility?.known === true && visibility.value === "public";
   const provider = toType?.traits.endpoint?.via === "provider";
   const targetParties = provider
     ? targets.value.map((party) => ({ ...party, position: undefined }))
@@ -396,24 +474,49 @@ function dependencies(
         source.position !== undefined &&
         network.root(source.position) === network.root(target.position);
       if (same) continue;
+      const links: string[][] = [];
+      const sourceNetwork = network.root(source.position);
+      const targetNetwork = network.root(target.position);
+      if (
+        source.position !== undefined &&
+        target.position !== undefined &&
+        sourceNetwork !== undefined &&
+        targetNetwork !== undefined
+      ) {
+        const connections = network.linksBetween(sourceNetwork, targetNetwork);
+        const src = { ...source, position: source.position };
+        const dst = { ...target, position: target.position };
+        for (const connection of connections.known ? connections.value : []) {
+          const result = network.overLink(connection, src, dst, { kind: "unknown" }, false);
+          if (result.verdict === "pass") links.push(network.linkComponents(connection));
+        }
+      }
+      const gateways = new Set<string>();
+      let outside = true;
       if (source.position !== undefined) {
-        gatewaysOf(
-          network.internet(source.position, "outbound", target, { kind: "unknown" }, 0, source)
-            .evidence,
-          ids,
-        );
+        const out = network.internet(source.position, "outbound", target, unknown, 0, source);
+        gatewaysOf(out.evidence, gateways);
+        outside &&= out.verdict === "pass";
       }
       if (target.position !== undefined) {
-        gatewaysOf(
-          network.internet(target.position, "inbound", source, { kind: "unknown" }, 0, target)
-            .evidence,
-          ids,
-        );
+        const into = network.internet(target.position, "inbound", source, unknown, 0, target);
+        gatewaysOf(into.evidence, gateways);
+        outside &&= into.verdict === "pass";
       }
+      if (links.length === 0) {
+        for (const id of gateways) ids.add(id);
+        continue;
+      }
+      const options = isPublic && outside ? [...links, [...gateways]] : links;
+      const [first, ...rest] = options;
+      for (const id of first ?? []) if (rest.every((option) => option.includes(id))) ids.add(id);
+      if (options.length > 1 && options === links) backups.push(links);
     }
   }
-  return [...ids];
+  return { ids: [...ids], backups };
 }
+
+const unknown: PortSpec = { kind: "unknown" };
 
 function gatewaysOf(evidence: readonly Evidence[], into: Set<string>): void {
   for (const item of evidence) {

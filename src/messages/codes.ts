@@ -174,9 +174,10 @@ export const FINDING_CODES = {
   LINK_NETWORKS_INVALID: {
     severity: "error",
     source: "model-validity",
-    template: "{link} must connect at least two different networks; it connects {networks}.",
+    template:
+      "{link} names too few networks ({networks}): a link needs two different networks, or one when it attaches to a hub or other links attach to it.",
     description:
-      "A network link connects networks: it needs the ids of zones in at least two different outermost zones.",
+      "A network link connects networks: it needs the ids of zones in at least two different outermost zones, or one in a hub and its attached links.",
   },
   NETWORK_REFERENCE_INVALID: {
     severity: "error",
@@ -400,6 +401,14 @@ export const FINDING_CODES = {
     template:
       "{component} runs in a single failure domain ({domain}), and intents depend on it: {intents}.",
     description: "A component that passing intents depend on would fail with its failure domain.",
+  },
+  AVAILABILITY_LINKS_SHARE_DOMAIN: {
+    severity: "warning",
+    source: "availability",
+    template:
+      "{components} back each other up, but all of them run in {domain}, and intents depend on them: {intents}.",
+    description:
+      "Connections that back each other up fail together with a failure domain they share, such as one Direct Connect location.",
   },
   AVAILABILITY_CROSS_DOMAIN: {
     severity: "warning",
@@ -859,6 +868,27 @@ export const EVIDENCE_CODES = {
     template: "{from} and {to} exchange traffic privately through {link}.",
     description:
       "A network link connects both networks, and the routes it needs, if any, exist on both sides.",
+  },
+  NETWORKS_LINKED_BY_HUB: {
+    template:
+      "{from} and {to} exchange traffic through {hub}: {from} through {fromLink}, {to} through {toLink}.",
+    description:
+      "Links attached to one hub act as one link; each network routes through the link that names it.",
+  },
+  LINK_OVER_INTERNET: {
+    template: "Traffic over {link} crosses the internet in an encrypted tunnel.",
+    description:
+      "The link is a VPN: its traffic is encrypted, but it goes through the internet, so it is not private.",
+  },
+  LINK_ENDS_ON: {
+    template: "{link} ends on {device}, whose rules apply to its traffic.",
+    description:
+      "The traffic over the link passes the device it ends on, such as the firewall that terminates a VPN.",
+  },
+  ROUTE_PROPAGATED: {
+    template: "{router} learns the routes of {link}, so {zone} routes traffic for {network} to it.",
+    description:
+      "The router propagates the link's routes, as an AWS route table with route propagation does.",
   },
   LINK_ROUTE: {
     template: "{zone} routes traffic for {network} through {link}.",

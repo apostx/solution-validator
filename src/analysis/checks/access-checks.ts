@@ -254,7 +254,7 @@ function path(
     );
     route = "private";
   } else {
-    // Two networks a link connects exchange traffic over it, privately.
+    // Two networks a link connects exchange traffic over it, privately unless it is a VPN.
     let linked: Step | undefined;
     if (
       sourceNetwork !== undefined &&
@@ -267,7 +267,7 @@ function path(
       const from = { ...source, position: source.position };
       const into = { ...target, position: target.position };
       if (links.value.length > 0) {
-        linked = anySteps(links.value.map((link) => network.overLink(link, from, into)));
+        linked = anySteps(links.value.map((link) => network.overLink(link, from, into, ports)));
         linked = { ...linked, evidence: [...links.evidence, ...linked.evidence] };
       }
     }
@@ -287,7 +287,7 @@ function path(
         return step("fail", [...notTransitive(), createEvidence("ENDPOINT_PRIVATE", { from, to })]);
       }
       steps.push(linked);
-      route = "private";
+      route = linked.route ?? "private";
     } else {
       const outside: Step[] = [];
       const outbound =

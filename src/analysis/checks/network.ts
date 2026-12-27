@@ -1,6 +1,6 @@
 import type { ComponentType } from "../../core/registry";
 import type { Component } from "../../core/solution-schema";
-import type { BaseRule, Traits } from "../../core/traits";
+import { type BaseRule, isBinding, type Traits } from "../../core/traits";
 import { compareStrings } from "../../util/compare";
 import {
   type AddressFamily,
@@ -14,6 +14,7 @@ import {
   parsePortRange,
 } from "../../util/ip";
 import { isObject } from "../../util/json";
+import { type LinkConnection, LinkGroups, type LinkInput } from "../link-groups";
 import { invalidValue, type MissingProperty } from "../parameters";
 import { combineVerdicts, createEvidence, type Evidence, type Verdict } from "../verdict";
 import type { AccessContext } from "./access-checks";
@@ -118,6 +119,20 @@ interface FilterInfo {
   params: NonNullable<Traits["traffic-filter"]>;
   /** A zone's default filter: its rules, and why it applies. */
   fallback?: { rules: readonly BaseRule[]; reason: Evidence };
+}
+
+interface LinkInfo {
+  component: Component;
+  type: ComponentType;
+  /** Evidence from resolving its networks and hub. */
+  evidence: Evidence[];
+  networks: string[];
+  hub?: string;
+}
+
+interface LinkState {
+  groups: LinkGroups;
+  links: Map<string, LinkInfo>;
 }
 
 export class Network {
@@ -302,9 +317,16 @@ export class Network {
     return links.sort((a, b) => compareStrings(a.component.id, b.component.id));
   }
 
-  /** The networks a link connects: the outermost zones of the zones it names, in order. */
+  /**
+   * The networks a link names: the outermost zones of the zones it names, in order, or the
+   * network of the zone it is placed in.
+   */
   #linkNetworks(component: Component, type: ComponentType): Resolved<string[]> {
-    const zones = this.#references(component, type, type.traits["network-link"]?.networks);
+    const binding = type.traits["network-link"]?.networks;
+    const zones: Resolved<string[]> =
+      binding === undefined
+        ? { known: true, value: this.placements(component), evidence: [] }
+        : this.#referenceList(component, type, binding);
     if (!zones.known) return zones;
     const networks: string[] = [];
     for (const zone of zones.value) {
@@ -314,90 +336,297 @@ export class Network {
     return { known: true, value: networks, evidence: zones.evidence };
   }
 
-  /** The links that connect two networks directly. */
-  linksBetween(
-    from: string,
-    to: string,
-  ): Resolved<{ component: Component; type: ComponentType; implicit: boolean }[]> {
-    const found: { component: Component; type: ComponentType; implicit: boolean }[] = [];
-    const evidence: Evidence[] = [];
-    for (const { component, type } of this.#links()) {
+  #linkCache: Resolved<LinkState> | undefined;
+
+  /** The links, with their parameters resolved, and their groups. */
+  #linkState(): Resolved<LinkState> {
+    if (this.#linkCache) return this.#linkCache;
+    const inputs: LinkInput[] = [];
+    const links = new Map<string, LinkInfo>();
+    const all = this.#links();
+    const ids = new Set(all.map((link) => link.component.id));
+    for (const { component, type } of all) {
+      const params = type.traits["network-link"];
+      if (!params) continue;
       const networks = this.#linkNetworks(component, type);
-      if (!networks.known) return networks;
-      if (!networks.value.includes(from) || !networks.value.includes(to)) continue;
-      evidence.push(...networks.evidence);
-      found.push({ component, type, implicit: type.traits["network-link"]?.implicit === true });
+      if (!networks.known) {
+        this.#linkCache = networks;
+        return networks;
+      }
+      const hub = this.#referenceList(component, type, params.hub);
+      if (!hub.known) {
+        this.#linkCache = hub;
+        return hub;
+      }
+      const transit = this.#flag(component, type, params.transit);
+      if (!transit.known) {
+        this.#linkCache = transit;
+        return transit;
+      }
+      const hubId = hub.value.find((id) => ids.has(id));
+      inputs.push({
+        id: component.id,
+        networks: networks.value,
+        ...(hubId === undefined ? {} : { hub: hubId }),
+        transit: transit.value,
+      });
+      links.set(component.id, {
+        component,
+        type,
+        // Gateway transit shows in the connections it adds, so its value is not evidence here.
+        evidence: [...networks.evidence, ...hub.evidence],
+        networks: networks.value,
+        ...(hubId === undefined ? {} : { hub: hubId }),
+      });
     }
-    return { known: true, value: found, evidence };
+    this.#linkCache = {
+      known: true,
+      value: { groups: new LinkGroups(inputs), links },
+      evidence: [],
+    };
+    return this.#linkCache;
   }
 
-  /** The networks linked to a network directly, sorted by id. */
-  linkedTo(network: string): Resolved<string[]> {
-    const linked = new Set<string>();
-    for (const { component, type } of this.#links()) {
-      const networks = this.#linkNetworks(component, type);
-      if (!networks.known) return networks;
-      if (!networks.value.includes(network)) continue;
-      for (const other of networks.value) if (other !== network) linked.add(other);
+  /** A boolean link parameter; unset means false. */
+  #flag(component: Component, type: ComponentType, parameter: unknown): Resolved<boolean> {
+    if (parameter === undefined) return { known: true, value: false, evidence: [] };
+    const value = this.#resolve(component, type, parameter);
+    if (!value.known) return value;
+    return { known: true, value: value.value === true, evidence: value.evidence };
+  }
+
+  /** The ways links connect two networks: through one link, or through a hub. */
+  linksBetween(from: string, to: string): Resolved<LinkConnection[]> {
+    const state = this.#linkState();
+    if (!state.known) return state;
+    const connections = state.value.groups.connections(from, to);
+    const evidence: Evidence[] = [];
+    const seen = new Set<string>();
+    for (const connection of connections) {
+      for (const id of [connection.from, connection.to]) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        evidence.push(...(state.value.links.get(id)?.evidence ?? []));
+      }
     }
-    return { known: true, value: [...linked].sort(compareStrings), evidence: [] };
+    return { known: true, value: connections, evidence };
+  }
+
+  /** The networks a network reaches over links, sorted by id. */
+  linkedTo(network: string): Resolved<string[]> {
+    const state = this.#linkState();
+    if (!state.known) return state;
+    return { known: true, value: state.value.groups.linkedTo(network), evidence: [] };
   }
 
   /**
-   * Traffic between two networks over a link. Unless the link is implicit, the source's zone
-   * needs a route to the target's network through the link, and the target's zone one back,
-   * for the replies.
+   * Where a link is, for its region: the first network it names, or its hub's first network.
+   * The provider keeps a link in one region, as a VPN connection is in its gateway's.
+   */
+  linkHome(component: Component): string | undefined {
+    const state = this.#linkState();
+    if (!state.known) return undefined;
+    const link = state.value.links.get(component.id);
+    const hub = link?.hub === undefined ? undefined : state.value.links.get(link.hub);
+    return hub?.networks[0] ?? link?.networks[0];
+  }
+
+  /** The components a connection uses: its links, its hub and the devices they end on. */
+  linkComponents(connection: LinkConnection): string[] {
+    const ids = [connection.from, connection.to, connection.group];
+    const state = this.#linkState();
+    if (state.known) {
+      for (const id of [connection.from, connection.to]) {
+        const link = state.value.links.get(id);
+        const ends = link && this.#ends(link);
+        if (ends?.known) ids.push(...ends.value.map((end) => end.component.id));
+      }
+    }
+    return [...new Set(ids)];
+  }
+
+  /** The devices a link ends on, with the networks each is in or attached to. Unset: none. */
+  #ends(link: LinkInfo): Resolved<{ component: Component; networks: string[] }[]> {
+    const parameter = link.type.traits["network-link"]?.ends;
+    const unset =
+      isBinding(parameter) && link.component.properties?.[parameter.property] === undefined;
+    const ids: Resolved<string[]> = unset
+      ? { known: true, value: [], evidence: [] }
+      : this.#referenceList(link.component, link.type, parameter);
+    if (!ids.known) return ids;
+    const ends: { component: Component; networks: string[] }[] = [];
+    const evidence = [...ids.evidence];
+    for (const id of ids.value) {
+      const component = this.#component(id);
+      if (!component) continue;
+      const attached = this.attachedZones(component);
+      if (!attached.known) return attached;
+      evidence.push(...attached.evidence);
+      const networks = new Set<string>();
+      for (const zone of [...this.placements(component), ...attached.value]) {
+        const network = this.isZone(zone) ? this.root(zone) : undefined;
+        if (network !== undefined) networks.add(network);
+      }
+      ends.push({ component, networks: [...networks] });
+    }
+    return { known: true, value: ends, evidence };
+  }
+
+  /**
+   * Traffic between two networks over a connection. Unless a side's link learns its routes, the
+   * source's zone needs a route to the target's network through its link (or the device it ends
+   * on there), and the target's zone one back, for the replies. The traffic filters of the
+   * devices the links end on apply. With `filters: false`, only the routes are checked.
    */
   overLink(
-    link: { component: Component; implicit: boolean },
+    connection: LinkConnection,
     source: Party & { position: string },
     target: Party & { position: string },
+    ports: PortSpec,
+    filters = true,
   ): Step {
-    const id = link.component.id;
+    const state = this.#linkState();
+    if (!state.known) return state.step;
+    const fromLink = state.value.links.get(connection.from);
+    const toLink = state.value.links.get(connection.to);
+    if (!fromLink || !toLink) return step("fail", []);
     const from = this.root(source.position) ?? source.position;
     const to = this.root(target.position) ?? target.position;
-    const linked = createEvidence("NETWORKS_LINKED", { from, to, link: id });
-    if (link.implicit) return { ...step("pass", [linked]), route: "private" };
-    const there = this.#linkRoute(source.position, target.position, id, "LINK_ROUTE_MISSING");
-    const back = this.#linkRoute(target.position, source.position, id, "LINK_RETURN_ROUTE_MISSING");
-    const result = combineSteps([there, back]);
+    const linked =
+      connection.from === connection.to
+        ? createEvidence("NETWORKS_LINKED", { from, to, link: connection.from })
+        : createEvidence("NETWORKS_LINKED_BY_HUB", {
+            from,
+            to,
+            hub: connection.group,
+            fromLink: connection.from,
+            toLink: connection.to,
+          });
+    const steps: Step[] = [];
+    const there = this.#sideRoute(fromLink, source.position, target.position, "LINK_ROUTE_MISSING");
+    if (there) steps.push(there);
+    const back = this.#sideRoute(
+      toLink,
+      target.position,
+      source.position,
+      "LINK_RETURN_ROUTE_MISSING",
+    );
+    if (back) steps.push(back);
+    let route: TrafficRoute = "private";
+    const after: Evidence[] = [];
+    for (const link of fromLink === toLink ? [fromLink] : [fromLink, toLink]) {
+      const params = link.type.traits["network-link"];
+      const over = this.#flag(link.component, link.type, params?.overInternet);
+      if (!over.known) {
+        steps.push(over.step);
+        continue;
+      }
+      if (over.value) {
+        route = "internet";
+        after.push(
+          ...over.evidence,
+          createEvidence("LINK_OVER_INTERNET", { link: link.component.id }),
+        );
+      }
+      if (!filters) continue;
+      const ends = this.#ends(link);
+      if (!ends.known) {
+        steps.push(ends.step);
+        continue;
+      }
+      for (const end of ends.value) {
+        const sides: [string, "inbound" | "outbound", Party][] = [];
+        if (end.networks.includes(from)) sides.push([from, "outbound", target]);
+        if (end.networks.includes(to)) sides.push([to, "inbound", source]);
+        if (sides.length === 0) continue;
+        const self = this.#attached([end.component.id], "self");
+        if (!self.known) {
+          steps.push(self.step);
+          continue;
+        }
+        steps.push(
+          step("pass", [
+            createEvidence("LINK_ENDS_ON", { link: link.component.id, device: end.component.id }),
+          ]),
+        );
+        for (const [network, direction, peer] of sides) {
+          for (const filter of self.value) {
+            steps.push(this.evaluate(filter, direction, peer, ports, network));
+          }
+        }
+      }
+    }
+    const result = combineSteps(steps);
     if (result.verdict !== "pass") return result;
-    return { ...result, evidence: [...result.evidence, linked], route: "private" };
+    return { ...result, evidence: [...result.evidence, linked, ...after], route };
+  }
+
+  /**
+   * The route one side of a connection needs: none when its link learns the routes, otherwise a
+   * route through the link or a device it ends on in that network.
+   */
+  #sideRoute(
+    link: LinkInfo,
+    zone: string,
+    peer: string,
+    missing: "LINK_ROUTE_MISSING" | "LINK_RETURN_ROUTE_MISSING",
+  ): Step | undefined {
+    const implicit = this.#flag(
+      link.component,
+      link.type,
+      link.type.traits["network-link"]?.implicit,
+    );
+    if (!implicit.known) return implicit.step;
+    if (implicit.value) return undefined;
+    const network = this.root(zone);
+    const ends = this.#ends(link);
+    if (!ends.known) return ends.step;
+    const gateways = [
+      link.component.id,
+      ...ends.value
+        .filter((end) => network !== undefined && end.networks.includes(network))
+        .map((end) => end.component.id),
+    ];
+    return this.#linkRoute(zone, peer, link.component.id, gateways, missing);
   }
 
   /**
    * A route from a zone to the network of a position through a link: its destination names that
    * network or a zone of the position's chain, or, at the detailed level, an address range that
-   * contains the position's address space.
+   * contains the position's address space. A router that propagates the link's routes has them.
    */
   #linkRoute(
     zone: string,
     peer: string,
     link: string,
+    gateways: readonly string[],
     missing: "LINK_ROUTE_MISSING" | "LINK_RETURN_ROUTE_MISSING",
   ): Step {
     const network = this.root(peer) ?? peer;
     const params = { zone, network, link };
     const found = this.#routes(zone);
     if (!found.known) return found.step;
-    const routes = (found.value?.routes ?? []).filter((route) => route.gateway === link);
+    const routes = (found.value?.routes ?? []).filter(
+      (route) => typeof route.gateway === "string" && gateways.includes(route.gateway),
+    );
     const names = this.chain(peer);
     let open: Step | undefined;
     for (const route of routes) {
       const destination = route.destination;
       if (typeof destination !== "string") continue;
+      const through = { ...params, link: route.gateway as string };
       if (names.includes(destination)) {
-        return step("pass", [...found.evidence, createEvidence("LINK_ROUTE", params)]);
+        return step("pass", [...found.evidence, createEvidence("LINK_ROUTE", through)]);
       }
       const cidr = parseCidr(destination);
       if (!cidr || cidr.family !== this.family) continue;
       if (cidr.prefix === 0) {
-        return step("pass", [...found.evidence, createEvidence("LINK_ROUTE", params)]);
+        return step("pass", [...found.evidence, createEvidence("LINK_ROUTE", through)]);
       }
       if (this.#context.level !== "detailed") {
         open ??= {
           ...step("undecidable", [
-            createEvidence("LINK_ROUTE_NEEDS_DETAILED", { ...params, cidr: cidr.text }),
+            createEvidence("LINK_ROUTE_NEEDS_DETAILED", { ...through, cidr: cidr.text }),
           ]),
           addressUnknown: true,
         };
@@ -410,16 +639,30 @@ export class Network {
         return step("pass", [
           ...found.evidence,
           ...address.evidence,
-          createEvidence("LINK_ROUTE", params),
+          createEvidence("LINK_ROUTE", through),
         ]);
       }
       if (!space || cidrOverlaps(cidr, space)) {
         open ??= {
           ...step("undecidable", [
-            createEvidence("LINK_ROUTE_PARTLY_COVERS", { ...params, cidr: cidr.text }),
+            createEvidence("LINK_ROUTE_PARTLY_COVERS", { ...through, cidr: cidr.text }),
           ]),
           addressUnknown: true,
         };
+      }
+    }
+    const router = found.value?.router;
+    const routerType = router && this.#type(router);
+    const propagates = routerType?.traits.router?.propagates;
+    if (router && routerType && propagates !== undefined) {
+      const links = this.#references(router, routerType, propagates);
+      if (!links.known) return links.step;
+      if (links.value.includes(link)) {
+        return step("pass", [
+          ...found.evidence,
+          ...links.evidence,
+          createEvidence("ROUTE_PROPAGATED", { zone, network, link, router: router.id }),
+        ]);
       }
     }
     return open ?? step("fail", [...found.evidence, createEvidence(missing, params)]);
@@ -462,6 +705,22 @@ export class Network {
       value: value.value.filter((item): item is string => typeof item === "string"),
       evidence: value.evidence,
     };
+  }
+
+  /** A reference or an array of references; unset means none. */
+  #referenceList(
+    component: Component,
+    type: ComponentType,
+    parameter: unknown,
+  ): Resolved<string[]> {
+    if (parameter === undefined) return { known: true, value: [], evidence: [] };
+    const value = this.#resolve(component, type, parameter);
+    if (!value.known) return value;
+    if (typeof value.value === "string") {
+      return { known: true, value: [value.value], evidence: value.evidence };
+    }
+    if (value.value === undefined) return { known: true, value: [], evidence: value.evidence };
+    return this.#references(component, type, parameter);
   }
 
   // Groups

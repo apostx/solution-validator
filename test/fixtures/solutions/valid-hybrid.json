@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "packs": ["core", "aws", "onprem"],
+  "components": [
+    {
+      "id": "app-vpc",
+      "type": "aws.vpc",
+      "properties": { "cidrBlock": "10.0.0.0/16", "region": "eu-west-1" }
+    },
+    {
+      "id": "app-subnet",
+      "type": "aws.subnet",
+      "placement": ["app-vpc"],
+      "properties": { "cidrBlock": "10.0.1.0/24", "availabilityZone": "eu-west-1a" }
+    },
+    {
+      "id": "app",
+      "type": "aws.ec2",
+      "placement": ["app-subnet"],
+      "properties": { "endpoint": "private" }
+    },
+    {
+      "id": "app-routes",
+      "type": "aws.route-table",
+      "properties": {
+        "routes": [{ "destination": "dc", "gateway": "vgw" }],
+        "associations": ["app-subnet"]
+      }
+    },
+    { "id": "vgw", "type": "aws.vpn-gateway", "properties": { "vpc": "app-vpc" } },
+    {
+      "id": "vpn",
+      "type": "aws.vpn-connection",
+      "properties": {
+        "gateway": "vgw",
+        "site": "dc",
+        "device": "fw",
+        "customerGatewayAddress": "203.0.113.10"
+      }
+    },
+    {
+      "id": "dc",
+      "type": "onprem.network",
+      "properties": { "addressSpace": "192.168.0.0/16", "site": "budapest" }
+    },
+    {
+      "id": "data",
+      "type": "onprem.vlan",
+      "placement": ["dc"],
+      "properties": { "vlanId": 30, "subnet": "192.168.30.0/24" }
+    },
+    {
+      "id": "db",
+      "type": "onprem.database",
+      "placement": ["data"],
+      "properties": { "engine": "postgresql", "locations": ["rack-a", "rack-b"] }
+    },
+    {
+      "id": "fw",
+      "type": "onprem.firewall",
+      "properties": {
+        "networks": ["dc"],
+        "protects": ["data"],
+        "rules": [{ "direction": "inbound", "peer": "app-vpc", "ports": ["postgresql"] }],
+        "locations": ["rack-a"]
+      }
+    }
+  ],
+  "intents": [{ "id": "app-db", "from": "app", "to": "db", "port": "postgresql" }]
+}

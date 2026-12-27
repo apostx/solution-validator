@@ -150,8 +150,11 @@ export function exportTerraform(model: SolutionModel): TerraformExport {
       if (refs.length === 0) return undefined;
       return spec.list ? refs : refs[0];
     }
-    const raw = source()[spec.property] ?? spec.default;
+    let raw = source()[spec.property] ?? spec.default;
     const named = typeof raw === "string" ? model.getComponent(raw) : undefined;
+    if (spec.orProperty && named && spec.orProperty.types.includes(named.type)) {
+      raw = named.properties?.[spec.orProperty.property];
+    }
     if (
       spec.orReference &&
       named &&
