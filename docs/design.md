@@ -503,6 +503,20 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 34)
+
+Approved with the recommended options (Q47). Pack only: the existing traits were enough.
+
+- **Route tables:** `azure.route-table` is a router for the subnets it is associated with. Its routes override the system routes, so a route for the internet through Azure Firewall takes the place of default outbound access and of a NAT gateway, as in Azure. Without a route for a destination, the system routes stay; peering and virtual network gateway routes stay implicit. Routes that drop traffic (next hop `None`) are not modeled.
+- **Azure Firewall:** a gateway in both directions (it has its own public address) and a stateful filter of the traffic through it (`self`), denying what no network rule allows, like the on-premises firewall. It is placed in its own subnet. DNAT rules (publishing inbound) are not modeled: in an Azure network, a component with a public address of its own takes inbound traffic directly. Application (FQDN) rules are not modeled either.
+- **Azure Load Balancer:** a layer 4 forwarder with health probes; its endpoint has no fixed ports. It is placed in a subnet of its backends' network, also with a public frontend, so the access analysis sees it in that network; the subnet's network security group applies to its traffic, and the backends' groups see it as the caller. Backend pools are routes.
+- **AKS:** the counterpart of EKS: a group in subnets, with workload identities' role assignments and node zones. Container Apps is not added: one container platform was proposed, and AKS fits the existing traits without new questions.
+- **Backups:** a Recovery Services vault is a backup plan that protects virtual machines and file shares, with daily recovery points (no point in time) and cross-region restore as a copy region. Virtual machines now have the `backup` trait with no backups of their own, so a vault can cover them; virtual machines have no location in the model, so a copy in another region is undecidable for them.
+- **Microsoft Entra ID:** an authenticator, like a Cognito user pool. Function apps (App Service authentication) and API Management (a validate-jwt policy) can name it. It has no Terraform mapping, because it belongs to another provider (`azuread`), which every Azure export would otherwise declare.
+- **Terraform:** route tables with their associations (the next hop is a note), the firewall with its subnet, the load balancer, the cluster with its default node pool, and the vault with its protected virtual machines and file shares.
+- **Packs:** `azure` 0.11.0.
+- **Demo:** a web tier behind a load balancer whose subnets reach the internet through Azure Firewall, with an AKS cluster, a vault and Entra ID.
+
 ### Implementation notes (Iteration 33)
 
 Approved with the recommended options (Q46). The proposal expected a pack-only iteration; one trait parameter turned out to be needed:
@@ -586,7 +600,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 31, hybrid connectivity (Q44, done):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43. The design is in "Design for Iteration 31".
 - **Iteration 32, private endpoints (Q45, done):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
 - **Iteration 33, Azure data and messaging (Q46, done):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known; in the end it also needed `encryption.keyUsedBy` (see the Iteration 33 notes).
-- **Iteration 34, Azure identity, routing and containers (Q47):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
+- **Iteration 34, Azure identity, routing and containers (Q47, done):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
 - **Iteration 35, Google Cloud pack (Q48):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
 - **Iteration 36, more controls (Q49):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
@@ -849,7 +863,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Decided (Iteration 31, done) | Design for Iteration 31, Implementation notes (Iteration 31) |
 | Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Decided (Iteration 32, done) | Proposals for Iterations 27–37 |
 | Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Decided (Iteration 33, done) | Proposals for Iterations 27–37 |
-| Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Approved (Iteration 34) | Proposals for Iterations 27–37 |
+| Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Decided (Iteration 34, done) | Proposals for Iterations 27–37 |
 | Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Approved (Iteration 35) | Proposals for Iterations 27–37 |
 | Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Approved (Iteration 36) | Proposals for Iterations 27–37 |
 | Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Approved (Iteration 37) | Proposals for Iterations 27–37 |
