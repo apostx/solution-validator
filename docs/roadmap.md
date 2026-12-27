@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34, 36 and 38 are done; Iteration 35 waits for Q55 and Q56; Iterations 37, 39 and 40 are approved)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34, 36, 38 and 40 are done; Iteration 35 waits for Q55 and Q56; Iterations 37 and 39 are approved)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -69,10 +69,10 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Done |
 | 35 | Google Cloud pack | later | Q48, Q55, Q56 | Waits for Q55 and Q56 |
 | 36 | More controls | 0.35.0 | Q49 | Done |
-| 37 | API review before 1.0 | 0.37.0 | Q50 | Approved |
+| 37 | API review before 1.0 | 0.39.0 | Q50 | Approved |
 | 38 | Unconnected components | 0.36.0 | Q52 | Done |
-| 39 | Fuller Terraform export | 0.39.0 | Q53 | Approved |
-| 40 | More on-premises types | 0.40.0 | Q54 | Approved |
+| 39 | Fuller Terraform export | 0.38.0 | Q53 | Approved |
+| 40 | More on-premises types | 0.37.0 | Q54 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -379,11 +379,18 @@ Approved with the recommended options (Q52). Done before Iteration 37, so that t
 - **Library:** `connection-validity` reports components that nothing connects to the rest of the solution (`COMPONENT_UNCONNECTED`, a warning): no intent names them and nothing uses them, or, for zones, filters and other network components, they refer to nothing and nothing refers to them.
 - **Demo:** the existing scenarios show it where a component is not yet used.
 
+### Iteration 40 — More on-premises types (0.37.0)
+
+Approved with the recommended options (Q54). Packs only; the trait vocabulary is unchanged.
+
+- **Packs:** `core` 0.2.8 adds the AMQP, Kafka and LDAP ports. `onprem` 0.5.0 adds a message broker (`onprem.message-broker`: send and receive, failure domains, TLS only and dead-letter queue as controls) and a directory service (`onprem.directory`: an authenticator that servers look users up in over LDAP). Load balancers and servers can name the directory whose users must sign in.
+- **Demo:** "On-premises messaging and sign-in", where the firewall, the sign-in and the broker's rack and TLS need fixing.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Approved:** Iterations 35, 37, 39 and 40 (Q48, Q50, Q53, Q54). Iteration 35 waits for Q55 and Q56, which its trait check raised; Iteration 36 went first and was released as 0.35.0, and Iteration 38 as 0.36.0, before the API review (Iteration 37).
+- **Approved:** Iterations 35, 37 and 39 (Q48, Q50, Q53). Iteration 35 waits for Q55 and Q56, which its trait check raised; Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0 and Iteration 40 as 0.37.0, before the API review (Iteration 37).
 - **Open:** Q55, Q56 and Q57 (#99), described in [design.md](design.md#proposal-after-the-check-for-iteration-35-q55-q56-open)., listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

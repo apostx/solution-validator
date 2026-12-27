@@ -503,6 +503,16 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 40)
+
+Approved with the recommended options (Q54). Packs only: the existing traits express both types, so the trait vocabulary stays at version 18. Done before Iteration 39, which does not touch the `onprem` pack (it has no Terraform mappings).
+
+- **`core` 0.2.8:** ports `amqp` (5672), `amqps` (5671), `kafka` (9092), `ldap` (389) and `ldaps` (636).
+- **`onprem.message-broker`** (category `messaging`; RabbitMQ, ActiveMQ or Kafka on the site's servers): a private endpoint on the AMQP, AMQPS and Kafka ports; it accepts `send`, `receive` and `connect` from compute. A consumer opens the connection and the messages flow to it, as with the cloud queues (`receive`). `locations` are its failure domains, as for the database; `tlsOnly` is the `encryption-in-transit` control and `deadLetterQueue` the `dead-letter-queue` control, both off by default. The broker's own credentials are not modeled, so it has no `access-controlled` trait.
+- **`onprem.directory`** (category `security`; Active Directory or an LDAP server): a private endpoint on the LDAP ports and an `authenticator`. It accepts `read` and `connect` from compute and edge components, which look up users and groups; it accepts no `write`. `locations` are the domain controllers' failure domains; `ldapsOnly` is the `encryption-in-transit` control.
+- **Signing in:** `onprem.load-balancer` and `onprem.server` get an optional `authentication` property (`endpoint.authentication`) that names the directory whose users must sign in, as Cognito or Entra ID do for the cloud packs. A load balancer that refers to the directory uses it, so the directory is not reported as unconnected.
+- **Demo:** "On-premises messaging and sign-in": the firewall does not allow LDAPS to the data VLAN, the load balancer does not ask users to sign in, and the broker runs in one rack without TLS.
+
 ### Implementation notes (Iteration 38)
 
 Approved with the recommended options (Q52). Library only. Done before Iteration 37, the API review, so that the review covers it.
@@ -642,7 +652,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
 - **Iteration 38, unconnected components (Q52, done):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
 - **Iteration 39, a fuller Terraform export (Q53):** nested blocks and resources that are notes today, where the model holds the values.
-- **Iteration 40, more on-premises types (Q54):** a message broker and a directory service for the `onprem` pack.
+- **Iteration 40, more on-premises types (Q54, done):** a message broker and a directory service for the `onprem` pack.
 
 ### Design for Iteration 31 (Q44, Decided)
 
@@ -906,7 +916,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q51 | Path constraints in `reachable`: every chain through `via` (`viaEvery`, #87) and no hop through the internet (`private`, #88). | Decided (Iteration 29) | Proposals for Iterations 27–37 |
 | Q52 | Findings for components that nothing reaches or uses. | Decided (Iteration 38, done) | Proposals for Iterations 27–40 |
 | Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Approved (Iteration 39) | Proposals for Iterations 27–40 |
-| Q54 | More on-premises types: a message broker and a directory service. | Approved (Iteration 40) | Proposals for Iterations 27–40 |
+| Q54 | More on-premises types: a message broker and a directory service. | Decided (Iteration 40, done) | Proposals for Iterations 27–40 |
 | Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Open (recommended: option A) | Proposal after the check for Iteration 35 |
 | Q56 | Private Google Access: a zone whose components reach provider services without a way out. | Open (recommended: option A) | Proposal after the check for Iteration 35 |
 | Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Open | Proposal for #99 |
