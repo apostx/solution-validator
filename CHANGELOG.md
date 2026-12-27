@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.0](https://github.com/apostx/solution-validator/compare/v0.35.0...v0.36.0) (2026-12-27)
+
+
+### Features
+
+* report components that nothing connects to the solution (iteration 38) ([#115](https://github.com/apostx/solution-validator/issues/115)) ([7800437](https://github.com/apostx/solution-validator/commit/780043735ecea07ec31b1a4e1f148255c6aa7af1))
+
 ## [0.35.0](https://github.com/apostx/solution-validator/compare/v0.34.0...v0.35.0) (2026-12-27)
 
 
