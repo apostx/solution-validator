@@ -247,6 +247,25 @@ function path(
   const sourceNetwork = network.root(source.position);
   const targetNetwork = network.root(target.position);
   const steps: Step[] = [];
+  // A service whose name resolves to a private endpoint in the source's network is reached
+  // there, whatever other way out the network has.
+  const endpoints = network.privateEndpoints(source, target);
+  if (endpoints && !endpoints.known) return endpoints.step;
+  if (endpoints && endpoints.value.used.length > 0) {
+    const through = network.throughPrivateEndpoints(source, target, endpoints.value.used, ports);
+    return {
+      ...combineSteps([
+        { ...through, evidence: [...endpoints.evidence, ...through.evidence] },
+        network.filtersOnSide(target, source, "inbound", ports),
+      ]),
+      route: "private",
+    };
+  }
+  // Endpoints whose names do not resolve inside the network are not used.
+  const notes = (endpoints?.value.ignored ?? []).map((endpoint) =>
+    createEvidence("PRIVATE_ENDPOINT_NOT_RESOLVED", { endpoint: endpoint.id, service: to }),
+  );
+  if (notes.length > 0) steps.push(step("pass", notes));
   let route: TrafficRoute;
   if (sourceNetwork !== undefined && sourceNetwork === targetNetwork) {
     steps.push(
@@ -284,7 +303,13 @@ function path(
           );
     if (visibility === "private") {
       if (!linked) {
-        return step("fail", [...notTransitive(), createEvidence("ENDPOINT_PRIVATE", { from, to })]);
+        return step("fail", [
+          ...notes,
+          ...notTransitive(),
+          target.position === undefined
+            ? createEvidence("SERVICE_PRIVATE", { from, to })
+            : createEvidence("ENDPOINT_PRIVATE", { from, to }),
+        ]);
       }
       steps.push(linked);
       route = linked.route ?? "private";
@@ -535,7 +560,8 @@ function encryptionKey(
   const id = component.properties?.[binding.property];
   if (typeof id !== "string") return undefined;
   const key = context.model.getComponent(id);
-  const levels = key ? context.model.getType(key)?.traits["access-controlled"]?.levels : undefined;
+  const keyType = key ? context.model.getType(key) : undefined;
+  const levels = keyType?.traits.key ? keyType.traits["access-controlled"]?.levels : undefined;
   if (!levels || !Object.values(levels).some((actions) => actions.includes(action))) {
     return undefined;
   }

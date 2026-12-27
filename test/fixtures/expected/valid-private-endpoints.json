@@ -1,0 +1,1805 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 17,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.20.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "worker-jobs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-key",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kms-key",
+                        "purpose": "read on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.kms-key accepts read on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 2,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "worker-jobs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "endpoint": "sqs-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches jobs through the private endpoint sqs-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sqs-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with sqs-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "endpoint": "sqs-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches jobs through the private endpoint sqs-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sqs-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with sqs-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "jobs",
+                        "port": "https"
+                      },
+                      "message": "jobs listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "worker has receive access to jobs, which allows receive."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "key": "key",
+                        "access": "decrypt",
+                        "action": "receive"
+                      },
+                      "message": "worker has decrypt access to the key key, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "worker-key",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kms-key",
+                        "purpose": "read on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.kms-key accepts read on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "endpoint": "kms-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches key through the private endpoint kms-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "kms-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with kms-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "endpoint": "kms-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches key through the private endpoint kms-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "kms-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with kms-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "key",
+                        "port": "https"
+                      },
+                      "message": "key listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "access": "decrypt",
+                        "action": "read"
+                      },
+                      "message": "worker has decrypt access to key, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 2,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "jobs",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "jobs"
+                  },
+                  "message": "jobs has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "jobs"
+                  },
+                  "message": "jobs does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "key"
+                  },
+                  "message": "key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "jobs",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "jobs"
+                  },
+                  "message": "The provider runs jobs across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "jobs",
+                      "property": "region"
+                    },
+                    "message": "jobs does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jobs",
+                      "region": "not named"
+                    },
+                    "message": "jobs and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "The provider runs key across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "key",
+                      "property": "region"
+                    },
+                    "message": "key does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "key",
+                      "region": "not named"
+                    },
+                    "message": "key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "kms-endpoint",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "kms-endpoint",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "kms-endpoint runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "kms-endpoint",
+                      "region": "eu-west-1"
+                    },
+                    "message": "kms-endpoint and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "sqs-endpoint",
+              "availability": "redundant",
+              "domains": [
+                "eu-west-1a",
+                "eu-west-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "sqs-endpoint",
+                    "domains": "eu-west-1a, eu-west-1b"
+                  },
+                  "message": "sqs-endpoint runs in: eu-west-1a, eu-west-1b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "sqs-endpoint",
+                      "region": "eu-west-1"
+                    },
+                    "message": "sqs-endpoint and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "eu-west-1"
+                    },
+                    "message": "worker and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "kms-endpoint"
+              ],
+              "params": {
+                "component": "kms-endpoint",
+                "domain": "eu-west-1a",
+                "intents": "worker-key"
+              },
+              "message": "kms-endpoint runs in a single failure domain (eu-west-1a), and intents depend on it: worker-key."
+            }
+          ]
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 17,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.20.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "worker-jobs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-key",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kms-key",
+                        "purpose": "read on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.kms-key accepts read on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 2,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "worker-jobs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "endpoint": "sqs-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches jobs through the private endpoint sqs-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sqs-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with sqs-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "endpoint": "sqs-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches jobs through the private endpoint sqs-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sqs-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with sqs-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "jobs",
+                        "port": "https"
+                      },
+                      "message": "jobs listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "worker has receive access to jobs, which allows receive."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "key": "key",
+                        "access": "decrypt",
+                        "action": "receive"
+                      },
+                      "message": "worker has decrypt access to the key key, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "worker-key",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kms-key",
+                        "purpose": "read on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.kms-key accepts read on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "endpoint": "kms-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches key through the private endpoint kms-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "kms-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with kms-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "endpoint": "kms-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches key through the private endpoint kms-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "kms-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with kms-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "key",
+                        "port": "https"
+                      },
+                      "message": "key listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "access": "decrypt",
+                        "action": "read"
+                      },
+                      "message": "worker has decrypt access to key, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 2,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "jobs",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "jobs"
+                  },
+                  "message": "jobs has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "jobs"
+                  },
+                  "message": "jobs does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "key"
+                  },
+                  "message": "key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "jobs",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "jobs"
+                  },
+                  "message": "The provider runs jobs across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "jobs",
+                      "property": "region"
+                    },
+                    "message": "jobs does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jobs",
+                      "region": "not named"
+                    },
+                    "message": "jobs and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "The provider runs key across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "key",
+                      "property": "region"
+                    },
+                    "message": "key does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "key",
+                      "region": "not named"
+                    },
+                    "message": "key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "kms-endpoint",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "kms-endpoint",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "kms-endpoint runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "kms-endpoint",
+                      "region": "eu-west-1"
+                    },
+                    "message": "kms-endpoint and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "sqs-endpoint",
+              "availability": "redundant",
+              "domains": [
+                "eu-west-1a",
+                "eu-west-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "sqs-endpoint",
+                    "domains": "eu-west-1a, eu-west-1b"
+                  },
+                  "message": "sqs-endpoint runs in: eu-west-1a, eu-west-1b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "sqs-endpoint",
+                      "region": "eu-west-1"
+                    },
+                    "message": "sqs-endpoint and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "eu-west-1"
+                    },
+                    "message": "worker and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "kms-endpoint"
+              ],
+              "params": {
+                "component": "kms-endpoint",
+                "domain": "eu-west-1a",
+                "intents": "worker-key"
+              },
+              "message": "kms-endpoint runs in a single failure domain (eu-west-1a), and intents depend on it: worker-key."
+            }
+          ]
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 17,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.20.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "worker-jobs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "worker-key",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kms-key",
+                        "purpose": "read on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.kms-key accepts read on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 2,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "worker-jobs",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.sqs",
+                        "purpose": "receive on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.sqs accepts receive on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "endpoint": "sqs-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches jobs through the private endpoint sqs-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sqs-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with sqs-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "endpoint": "sqs-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches jobs through the private endpoint sqs-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "sqs-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with sqs-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "jobs",
+                        "port": "https"
+                      },
+                      "message": "jobs listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "jobs",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "worker has receive access to jobs, which allows receive."
+                    },
+                    {
+                      "code": "KEY_GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "key": "key",
+                        "access": "decrypt",
+                        "action": "receive"
+                      },
+                      "message": "worker has decrypt access to the key key, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "worker-key",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.lambda",
+                        "toType": "aws.kms-key",
+                        "purpose": "read on port https",
+                        "rule": 0
+                      },
+                      "message": "aws.kms-key accepts read on port https from aws.lambda (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "endpoint": "kms-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches key through the private endpoint kms-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "kms-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with kms-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PRIVATE_ENDPOINT",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "endpoint": "kms-endpoint",
+                        "zone": "private-a"
+                      },
+                      "message": "worker reaches key through the private endpoint kms-endpoint in private-a."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "worker-sg",
+                        "direction": "outbound",
+                        "peer": "kms-endpoint",
+                        "rule": 0
+                      },
+                      "message": "worker-sg allows outbound traffic with kms-endpoint (rule 0)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "endpoint-sg",
+                        "direction": "inbound",
+                        "peer": "worker",
+                        "rule": 0
+                      },
+                      "message": "endpoint-sg allows inbound traffic with worker (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "key",
+                        "port": "https"
+                      },
+                      "message": "key listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "worker",
+                        "to": "key",
+                        "access": "decrypt",
+                        "action": "read"
+                      },
+                      "message": "worker has decrypt access to key, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 2,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "jobs",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "jobs"
+                  },
+                  "message": "jobs has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "jobs"
+                  },
+                  "message": "jobs does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "key"
+                  },
+                  "message": "key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "worker",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "worker"
+                  },
+                  "message": "worker has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "worker does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": []
+        },
+        {
+          "id": "address-plan",
+          "zones": [
+            {
+              "zone": "private-a",
+              "parent": "vpc",
+              "space": "10.0.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "private-b",
+              "parent": "vpc",
+              "space": "10.0.2.0/24",
+              "size": 256
+            },
+            {
+              "zone": "vpc",
+              "space": "10.0.0.0/16",
+              "size": 65536
+            }
+          ],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "jobs",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "jobs"
+                  },
+                  "message": "The provider runs jobs across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "jobs",
+                      "property": "region"
+                    },
+                    "message": "jobs does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jobs",
+                      "region": "not named"
+                    },
+                    "message": "jobs and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "The provider runs key across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "key",
+                      "property": "region"
+                    },
+                    "message": "key does not set region."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "key",
+                      "region": "not named"
+                    },
+                    "message": "key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "kms-endpoint",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "kms-endpoint",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "kms-endpoint runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "kms-endpoint",
+                      "region": "eu-west-1"
+                    },
+                    "message": "kms-endpoint and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "sqs-endpoint",
+              "availability": "redundant",
+              "domains": [
+                "eu-west-1a",
+                "eu-west-1b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "sqs-endpoint",
+                    "domains": "eu-west-1a, eu-west-1b"
+                  },
+                  "message": "sqs-endpoint runs in: eu-west-1a, eu-west-1b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "sqs-endpoint",
+                      "region": "eu-west-1"
+                    },
+                    "message": "sqs-endpoint and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "worker",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "worker"
+                  },
+                  "message": "The provider runs worker across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "worker",
+                      "region": "eu-west-1"
+                    },
+                    "message": "worker and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "kms-endpoint"
+              ],
+              "params": {
+                "component": "kms-endpoint",
+                "domain": "eu-west-1a",
+                "intents": "worker-key"
+              },
+              "message": "kms-endpoint runs in a single failure domain (eu-west-1a), and intents depend on it: worker-key."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

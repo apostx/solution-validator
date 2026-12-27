@@ -6,8 +6,8 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.19.1",
-      "azure@0.8.0",
+      "aws@0.20.0",
+      "azure@0.9.0",
       "core@0.2.5",
       "onprem@0.4.0",
     ]);
@@ -46,6 +46,7 @@ describe("createRegistry", () => {
       "aws.cognito-user-pool",
       "aws.backup-plan",
       "aws.gateway-endpoint",
+      "aws.interface-endpoint",
       "aws.vpc-peering",
       "aws.transit-gateway",
       "aws.vpn-gateway",
@@ -59,6 +60,7 @@ describe("createRegistry", () => {
       "azure.subnet",
       "azure.nsg",
       "azure.nat-gateway",
+      "azure.private-endpoint",
       "azure.vnet-peering",
       "azure.virtual-network-gateway",
       "azure.vpn-connection",
@@ -144,7 +146,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.19.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.20.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });

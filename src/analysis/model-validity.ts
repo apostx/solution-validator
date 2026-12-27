@@ -208,8 +208,9 @@ const RULE_PEERS: readonly string[] = PEER_KEYWORDS;
  * keywords (`any`, `internet`, `network`, `connected`, `members`), address ranges or existing ids. Network links connect zones of at least two networks. Missing ids are reported by the property schemas.
  */
 /**
- * A component's encryption key must control some of the actions on the data it encrypts, as a
- * KMS key does: whoever uses the data needs a grant on the key for the same action.
+ * A component's encryption key must be a key (the `key` trait) that controls some of the actions
+ * on the data it encrypts, as a KMS key does: whoever uses the data needs a grant on the key for
+ * the same action.
  */
 function checkEncryptionKeys(model: SolutionModel): Finding[] {
   const findings: Finding[] = [];
@@ -223,7 +224,7 @@ function checkEncryptionKeys(model: SolutionModel): Finding[] {
     findings.push(
       createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
         path: `/components/${index}/properties/${binding.property}`,
-        expected: "a key, a component that controls access to the same actions",
+        expected: "a key that controls access to the same actions",
         id,
       }),
     );
@@ -232,12 +233,13 @@ function checkEncryptionKeys(model: SolutionModel): Finding[] {
 }
 
 /**
- * Whether a component can be the customer-managed key of another: it controls access to some of
- * the actions on the data, so that the data's users need a grant on it too.
+ * Whether a component can be the customer-managed key of another: its type has the `key` trait
+ * and it controls access to some of the actions on the data, so that the data's users need a
+ * grant on it too. A store or a function that controls access to the same actions is not a key.
  */
 export function qualifiesAsKey(model: SolutionModel, component: Component, id: string): boolean {
   const key = model.getComponent(id);
-  if (!key) return false;
+  if (!key || !model.getType(key)?.traits.key) return false;
   const actions = (levels: Record<string, string[]> | undefined) =>
     new Set(Object.values(levels ?? {}).flat());
   const dataActions = actions(model.getType(component)?.traits["access-controlled"]?.levels);
@@ -506,6 +508,20 @@ function checkNetworkReferences(model: SolutionModel): Finding[] {
           }),
         );
       }
+    }
+    const privateEndpoint = type.traits["private-endpoint"];
+    if (privateEndpoint) {
+      // A private endpoint stands in for services outside every network.
+      const isService = (id: string) => {
+        const service = model.getComponent(id);
+        return (
+          service !== undefined &&
+          model.getType(service)?.traits.endpoint !== undefined &&
+          !isZone(id)
+        );
+      };
+      check(privateEndpoint.services, "a component with an endpoint", isService);
+      single(privateEndpoint.services, "a component with an endpoint", isService);
     }
     if (filter) {
       const zones = filter.attachTo.includes("zone");

@@ -162,6 +162,7 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `ROUTE_MISSING` | {from} has no route to {to}. | None of the forwarder's routes targets the intent's target. |
 | `ENDPOINT_PUBLIC` | {to} has a public endpoint. | The target can be reached from anywhere. |
 | `ENDPOINT_PRIVATE` | {to} has a private endpoint, and {from} is not inside its network. | A private endpoint can only be reached from inside the same network. |
+| `SERVICE_PRIVATE` | {to} accepts traffic only through private endpoints, and none in {from}'s network reaches it. | The service's public network access is off: only components in a network with a private endpoint for it reach it. |
 | `ENDPOINT_NONE` | {to} has no network endpoint. | The target cannot be called over the network. |
 | `ENDPOINT_FORWARDED` | {to} has no network endpoint of its own, but {from} forwards to it. | A component without an endpoint is reached through a forwarder's integration. |
 | `PORT_OPEN` | {to} listens on port {port}. | The intent's port is one of the endpoint's ports. |
@@ -245,6 +246,8 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `GATEWAY_INVALID` | {gateway} is not a gateway. | A route points to a component without the gateway trait. |
 | `GATEWAY_NOT_ATTACHED` | {gateway} is not attached to the network {network}. | A route points to a gateway of another network. |
 | `GATEWAY_OUTBOUND_ONLY` | {gateway} only allows outbound connections, so {zone} cannot be reached from the internet. | Inbound traffic needs a gateway that allows both directions. |
+| `PRIVATE_ENDPOINT` | {from} reaches {to} through the private endpoint {endpoint} in {zone}. | The service's name resolves to a private endpoint in the source's network, so the traffic stays in the network and the filters on the endpoint apply. |
+| `PRIVATE_ENDPOINT_NOT_RESOLVED` | {endpoint} reaches {service}, but the service's name does not resolve to it, so traffic from its network does not use it. | The private endpoint's private DNS is off: clients still use the service's public address. |
 | `PRIVATE_SERVICE_ROUTE` | {zone} reaches {service} privately through {gateway}. | A route names the service, and its gateway reaches the service without the internet. |
 | `SERVICE_NOT_SERVED` | {gateway} does not reach {service}. | A route sends traffic for a service to a gateway that does not list it. |
 | `NAT_WITHOUT_INTERNET` | {gateway} sits in {zone}, which has no route to the internet through a gateway that allows both directions. | An outbound-only gateway needs a route to the internet itself. |

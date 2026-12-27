@@ -124,8 +124,8 @@ export function checkAvailability(
 }
 
 /**
- * Components that run: endpoints, gateways, network links and groups; not zones, routers or
- * filters.
+ * Components that run: endpoints, gateways, network links, private endpoints and groups; not
+ * zones, routers or filters.
  */
 function isRuntime(type: ComponentType): boolean {
   if (type.category === "external") return false;
@@ -134,7 +134,8 @@ function isRuntime(type: ComponentType): boolean {
     endpoint !== undefined ||
     gateway !== undefined ||
     group !== undefined ||
-    type.traits["network-link"] !== undefined
+    type.traits["network-link"] !== undefined ||
+    type.traits["private-endpoint"] !== undefined
   );
 }
 
@@ -474,6 +475,13 @@ function dependencies(
         source.position !== undefined &&
         network.root(source.position) === network.root(target.position);
       if (same) continue;
+      // A service reached through private endpoints depends on them instead of a way out.
+      const endpoints = network.privateEndpoints(source, target);
+      if (endpoints?.known && endpoints.value.used.length > 0) {
+        const [only, ...others] = endpoints.value.used;
+        if (only && others.length === 0) ids.add(only.id);
+        continue;
+      }
       const links: string[][] = [];
       const sourceNetwork = network.root(source.position);
       const targetNetwork = network.root(target.position);

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "packs": ["core", "aws"],
+  "components": [
+    {
+      "id": "vpc",
+      "type": "aws.vpc",
+      "properties": { "cidrBlock": "10.0.0.0/16", "region": "eu-west-1" }
+    },
+    {
+      "id": "private-a",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": { "cidrBlock": "10.0.1.0/24", "availabilityZone": "eu-west-1a" }
+    },
+    {
+      "id": "private-b",
+      "type": "aws.subnet",
+      "placement": ["vpc"],
+      "properties": { "cidrBlock": "10.0.2.0/24", "availabilityZone": "eu-west-1b" }
+    },
+    {
+      "id": "worker",
+      "type": "aws.lambda",
+      "placement": ["private-a", "private-b"],
+      "properties": {
+        "permissions": [
+          { "resource": "jobs", "access": "receive" },
+          { "resource": "key", "access": "decrypt" }
+        ]
+      }
+    },
+    { "id": "key", "type": "aws.kms-key" },
+    { "id": "jobs", "type": "aws.sqs", "properties": { "kmsKey": "key" } },
+    {
+      "id": "sqs-endpoint",
+      "type": "aws.interface-endpoint",
+      "placement": ["private-a", "private-b"],
+      "properties": { "services": ["jobs"], "privateDns": true }
+    },
+    {
+      "id": "kms-endpoint",
+      "type": "aws.interface-endpoint",
+      "placement": ["private-a"],
+      "properties": { "services": ["key"], "privateDns": true }
+    },
+    {
+      "id": "endpoint-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "attachedTo": ["sqs-endpoint", "kms-endpoint"],
+        "rules": [{ "direction": "inbound", "peer": "network", "ports": ["https"] }]
+      }
+    },
+    {
+      "id": "worker-sg",
+      "type": "aws.security-group",
+      "properties": {
+        "attachedTo": ["worker"],
+        "rules": [{ "direction": "outbound", "peer": "network", "ports": ["https"] }]
+      }
+    }
+  ],
+  "intents": [
+    { "id": "worker-jobs", "from": "worker", "to": "jobs", "action": "receive", "port": "https" },
+    { "id": "worker-key", "from": "worker", "to": "key", "action": "read", "port": "https" }
+  ]
+}

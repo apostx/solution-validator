@@ -684,6 +684,90 @@ export class Network {
     return first.value.filter((network) => second.value.includes(network));
   }
 
+  // Private endpoints
+
+  /**
+   * The private endpoints in the source's network that reach a service outside every zone:
+   * those whose names resolve to them, which the traffic uses, and those that do not resolve,
+   * for evidence. Undefined when the source is outside every network or the target is placed.
+   */
+  privateEndpoints(
+    source: Party,
+    target: Party,
+  ): Resolved<{ used: Component[]; ignored: Component[] }> | undefined {
+    const service = target.component?.id;
+    if (source.position === undefined || target.position !== undefined || !service) {
+      return undefined;
+    }
+    const network = this.root(source.position);
+    if (network === undefined) return undefined;
+    const used: Component[] = [];
+    const ignored: Component[] = [];
+    const evidence: Evidence[] = [];
+    for (const component of this.#context.model.components) {
+      const type = this.#type(component);
+      const params = type?.traits["private-endpoint"];
+      if (!type || !params) continue;
+      const positions = this.positions(component);
+      if (!positions.known) return positions;
+      if (!positions.value.some((position) => this.root(position) === network)) continue;
+      const services = this.#referenceList(component, type, params.services);
+      if (!services.known) return services;
+      if (!services.value.includes(service)) continue;
+      const resolves =
+        params.resolves === undefined
+          ? { known: true as const, value: true, evidence: [] }
+          : this.#resolve(component, type, params.resolves);
+      if (!resolves.known) return resolves;
+      evidence.push(...services.evidence, ...resolves.evidence);
+      (resolves.value === false ? ignored : used).push(component);
+    }
+    if (used.length === 0 && ignored.length === 0) return undefined;
+    return { known: true, value: { used, ignored }, evidence };
+  }
+
+  /**
+   * Traffic from a component in a network to a service through the private endpoints there: to
+   * any of the endpoint's places in that network, through the source's outbound filters and the
+   * endpoint's inbound ones. It stays inside the network.
+   */
+  throughPrivateEndpoints(
+    source: Party,
+    target: Party,
+    endpoints: readonly Component[],
+    ports: PortSpec,
+  ): Step {
+    const network = this.root(source.position);
+    const from = source.component?.id ?? "the internet";
+    const to = target.component?.id ?? "the internet";
+    const options: Step[] = [];
+    for (const endpoint of endpoints) {
+      const parties = this.members(endpoint);
+      if (!parties.known) {
+        options.push(parties.step);
+        continue;
+      }
+      for (const party of parties.value) {
+        if (party.position === undefined || this.root(party.position) !== network) continue;
+        options.push(
+          combineSteps([
+            step("pass", [
+              createEvidence("PRIVATE_ENDPOINT", {
+                from,
+                to,
+                endpoint: endpoint.id,
+                zone: party.position,
+              }),
+            ]),
+            this.filtersOnSide(source, party, "outbound", ports),
+            this.filtersOnSide(party, source, "inbound", ports),
+          ]),
+        );
+      }
+    }
+    return { ...anySteps(options), route: "private" };
+  }
+
   // Parameters
 
   #resolve(component: Component, type: ComponentType, parameter: unknown): Resolved<unknown> {
