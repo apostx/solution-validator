@@ -149,7 +149,7 @@ export function checkConnectivity(
     if (sources.known && targets.known) {
       const targetParties =
         endpoint.via === "provider"
-          ? targets.value.map((party) => ({ ...party, position: undefined }))
+          ? targets.value.map((party) => ({ ...party, position: undefined, viaProvider: true }))
           : targets.value;
       const ports = portSpec(intent.port, endpoint.ports);
       for (const source of dedupe(sources.value)) {

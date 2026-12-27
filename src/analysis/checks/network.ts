@@ -96,6 +96,11 @@ export interface Party {
   /** Ids filters and rules can name it by: the component and the groups it belongs to. */
   ids: string[];
   position: Position;
+  /**
+   * Reached at the provider's service endpoint (`via: provider`): the filters attached to the
+   * component apply to its own outbound traffic only, not to traffic it receives.
+   */
+  viaProvider?: boolean;
 }
 
 /** The ports traffic uses: known ports, any port (return traffic), or unknown. */
@@ -1083,7 +1088,10 @@ export class Network {
       party.position === undefined
         ? []
         : this.chain(party.position).filter((zone) => !otherZones.includes(zone));
-    const own = party.component ? this.#componentFilters(party) : undefined;
+    const own =
+      party.component && !(party.viaProvider && direction === "inbound")
+        ? this.#componentFilters(party)
+        : undefined;
     const zones = this.#attached(crossed, "zone");
     for (const attached of [own, zones]) {
       if (!attached) continue;
