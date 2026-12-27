@@ -32,6 +32,7 @@ describe("exportTerraform", () => {
     ["valid-hybrid", "terraform-hybrid.tf"],
     ["valid-private-endpoints", "terraform-private-endpoints.tf"],
     ["valid-azure-messaging", "terraform-azure-messaging.tf"],
+    ["valid-azure-hub", "terraform-azure-hub.tf"],
     ["valid-backups", "terraform-backups.tf"],
   ])("exports %s", async (name, file) => {
     const result = exportTerraform(model(name));

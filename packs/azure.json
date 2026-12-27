@@ -1,9 +1,9 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "label": "Microsoft Azure",
-  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), messaging (Service Bus, Event Hubs, Event Grid), data (Azure SQL Database, Azure Cache for Redis, Azure Files), security (Key Vault keys and secrets), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups, private endpoints, peering, VPN and ExpressRoute), with backups.",
+  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), messaging (Service Bus, Event Hubs, Event Grid), data (Azure SQL Database, Azure Cache for Redis, Azure Files), security (Key Vault keys and secrets, Microsoft Entra ID), web (Application Gateway, Azure Load Balancer, virtual machines, scale sets), containers (AKS), global routing (Traffic Manager, Front Door, DNS records), networking (virtual networks, subnets, route tables, NAT gateways, Azure Firewall, network security groups, private endpoints, peering, VPN and ExpressRoute) and backups (Recovery Services vaults).",
   "vocabulary": 18,
   "requires": {
     "core": "^0.2.6"
@@ -26,7 +26,10 @@
         "endpoint": {
           "visibility": "public",
           "ports": ["https"],
-          "via": "provider"
+          "via": "provider",
+          "authentication": {
+            "property": "authentication"
+          }
         },
         "principal": {
           "grants": {
@@ -164,6 +167,12 @@
           "title": "Diagnostic logs",
           "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
           "default": false
+        },
+        "authentication": {
+          "type": "string",
+          "title": "Authentication",
+          "description": "The Microsoft Entra ID tenant whose tokens callers must present (App Service authentication). Unset: callers need not sign in.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -199,7 +208,10 @@
           "visibility": {
             "property": "endpoint"
           },
-          "ports": ["https"]
+          "ports": ["https"],
+          "authentication": {
+            "property": "authentication"
+          }
         },
         "forwarder": {
           "routes": {
@@ -274,6 +286,12 @@
           "title": "Diagnostic logs",
           "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
           "default": false
+        },
+        "authentication": {
+          "type": "string",
+          "title": "Authentication",
+          "description": "The Microsoft Entra ID tenant whose tokens callers must present (a validate-jwt policy). Unset: callers need not sign in.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -1487,6 +1505,168 @@
       }
     },
     {
+      "id": "azure.recovery-services-vault",
+      "label": "Recovery Services vault",
+      "category": "management",
+      "description": "Azure Backup: backs up the virtual machines and file shares it protects every day, and keeps the recovery points for a number of days. A geo-redundant vault with cross-region restore can restore in the paired region.",
+      "traits": {
+        "backup": {
+          "enabled": true,
+          "covers": {
+            "property": "protects"
+          },
+          "pointInTime": false,
+          "retentionDays": {
+            "property": "retentionDays"
+          },
+          "copyRegions": {
+            "property": "restoreRegions"
+          }
+        }
+      },
+      "properties": {
+        "protects": {
+          "type": "array",
+          "title": "Protected items",
+          "description": "The virtual machines and file shares it backs up.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        },
+        "retentionDays": {
+          "type": "integer",
+          "title": "Retention (days)",
+          "description": "How long daily recovery points are kept.",
+          "minimum": 1,
+          "maximum": 9999,
+          "default": 30
+        },
+        "restoreRegions": {
+          "type": "array",
+          "title": "Cross-region restore",
+          "description": "The paired region it can restore in (geo-redundant storage with cross-region restore). Empty: only its own region.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_recovery_services_vault",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "sku": {
+            "value": "Standard"
+          }
+        },
+        "extra": [
+          {
+            "resource": "azurerm_backup_protected_vm",
+            "suffix": "vm",
+            "each": "protects",
+            "attributes": {
+              "resource_group_name": {
+                "variable": "resource_group_name"
+              },
+              "recovery_vault_name": {
+                "self": "name"
+              },
+              "source_vm_id": {
+                "reference": "item",
+                "attribute": "id",
+                "types": ["azure.vm"]
+              }
+            },
+            "requireAny": ["source_vm_id"],
+            "notes": [
+              "Set backup_policy_id (an azurerm_backup_policy_vm with the retention); it is not exported."
+            ]
+          },
+          {
+            "resource": "azurerm_backup_protected_file_share",
+            "suffix": "share",
+            "each": "protects",
+            "attributes": {
+              "resource_group_name": {
+                "variable": "resource_group_name"
+              },
+              "recovery_vault_name": {
+                "self": "name"
+              },
+              "source_file_share_name": {
+                "reference": "item",
+                "attribute": "name",
+                "types": ["azure.file-share"]
+              }
+            },
+            "requireAny": ["source_file_share_name"],
+            "notes": [
+              "Set source_storage_account_id and backup_policy_id (an azurerm_backup_policy_file_share); the storage account must be registered with the vault (azurerm_backup_container_storage_account)."
+            ]
+          }
+        ],
+        "notes": [
+          "Cross-region restore is cross_region_restore_enabled with storage_mode_type GeoRedundant; it is not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.entra-id",
+      "label": "Microsoft Entra ID",
+      "category": "security",
+      "description": "The identity provider of the tenant. Endpoints that name it (App Service authentication of a function app, a validate-jwt policy in API Management) only serve callers with a valid token from it.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "authenticator": {},
+        "redundancy": {
+          "managed": true,
+          "global": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "external"
+          },
+          "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "selfSignUp": {
+          "type": "boolean",
+          "title": "Self-service sign-up",
+          "description": "Anyone can create an account (External ID). Informational only.",
+          "default": false
+        },
+        "mfa": {
+          "type": "string",
+          "title": "Multi-factor authentication",
+          "description": "Conditional Access that requires it. Informational only.",
+          "enum": ["off", "on"],
+          "default": "off"
+        }
+      }
+    },
+    {
       "id": "azure.vnet",
       "label": "Virtual network",
       "description": "A private network. Components in its subnets reach each other, subject to network security groups. Components with a public IP address reach the internet and can be reached from it through Azure's system routes; other components need a NAT gateway on their subnet to open connections to the internet. Subnets span every availability zone of the region.",
@@ -1916,6 +2096,242 @@
         ],
         "notes": [
           "Add a public IP address (azurerm_public_ip) and associate it with the NAT gateway."
+        ]
+      }
+    },
+    {
+      "id": "azure.route-table",
+      "label": "Route table",
+      "category": "network",
+      "description": "User-defined routes for the subnets it is associated with. They override the system routes: a route for the internet through Azure Firewall sends the subnets' outbound internet traffic through the firewall instead of their default outbound access or NAT gateway. Without a route for a destination, the system routes stay in effect.",
+      "traits": {
+        "router": {
+          "routes": {
+            "property": "routes"
+          },
+          "zones": {
+            "property": "associations"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "routes": {
+          "type": "array",
+          "title": "Routes",
+          "description": "Routes besides the system routes.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "destination": {
+                "type": "string",
+                "title": "Destination",
+                "description": "internet, an IPv4 range such as 0.0.0.0/0 (the detailed level matches the longest prefix), or the id of a network that a virtual network gateway reaches.",
+                "minLength": 1
+              },
+              "gateway": {
+                "type": "string",
+                "title": "Next hop",
+                "description": "An Azure Firewall (virtual appliance) or a virtual network gateway.",
+                "x-component-ref": true
+              }
+            },
+            "required": ["destination", "gateway"]
+          },
+          "default": []
+        },
+        "associations": {
+          "type": "array",
+          "title": "Subnets",
+          "description": "The subnets that use it.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_route_table",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          }
+        },
+        "blocks": [
+          {
+            "name": "route",
+            "each": "routes",
+            "attributes": {
+              "name": {
+                "index": {
+                  "start": 1,
+                  "step": 1
+                },
+                "prefix": "route-"
+              },
+              "address_prefix": {
+                "property": "destination",
+                "map": {
+                  "internet": "0.0.0.0/0"
+                },
+                "family": 4,
+                "orProperty": {
+                  "property": "addressSpace",
+                  "types": ["onprem.network"]
+                }
+              }
+            },
+            "requireAny": ["address_prefix"]
+          }
+        ],
+        "extra": [
+          {
+            "resource": "azurerm_subnet_route_table_association",
+            "suffix": "association",
+            "each": "associations",
+            "attributes": {
+              "subnet_id": {
+                "reference": "item",
+                "attribute": "id",
+                "types": ["azure.subnet"]
+              },
+              "route_table_id": {
+                "self": "id"
+              }
+            },
+            "requireAny": ["subnet_id"]
+          }
+        ],
+        "notes": [
+          "Set next_hop_type on each route (VirtualAppliance for Azure Firewall, with next_hop_in_ip_address set to the firewall's private IP address; VirtualNetworkGateway for a virtual network gateway); it is not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.firewall",
+      "label": "Azure Firewall",
+      "category": "network",
+      "description": "A managed, stateful firewall in its own subnet (AzureFirewallSubnet). Subnets whose route table sends internet traffic to it reach the internet through it, from its public IP address; its network rules decide what may pass, and it denies everything else. Inbound publishing (DNAT rules) and application (FQDN) rules are not modeled.",
+      "traits": {
+        "gateway": {
+          "direction": "both"
+        },
+        "traffic-filter": {
+          "stateful": true,
+          "attachTo": ["self"],
+          "rules": {
+            "property": "rules"
+          },
+          "default": {
+            "inbound": "deny",
+            "outbound": "deny"
+          }
+        },
+        "redundancy": {
+          "domains": {
+            "property": "zones"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "title": "Rules",
+          "description": "Network rules, checked in order; the first match decides. Without a match, traffic is denied. Stateful: replies are allowed automatically.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "title": "Direction",
+                "enum": ["inbound", "outbound"],
+                "description": "Seen from the subnets whose traffic goes through it: outbound for their connections to the internet."
+              },
+              "peer": {
+                "type": "string",
+                "title": "Peer",
+                "minLength": 1,
+                "description": "any, internet, network (anything in its virtual network), the id of a component or subnet, or an IPv4 range such as 10.1.0.0/16 (matched at the detailed level)."
+              },
+              "ports": {
+                "type": "array",
+                "title": "Ports",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Port ids (https), numbers (443) or ranges (8080-8090). Omitted: all ports."
+              },
+              "effect": {
+                "type": "string",
+                "title": "Effect",
+                "enum": ["allow", "deny"],
+                "default": "allow"
+              }
+            },
+            "required": ["direction", "peer"]
+          },
+          "default": []
+        },
+        "zones": {
+          "type": "array",
+          "title": "Availability zones",
+          "description": "The availability zones it runs in. Empty: no zone is chosen, and it runs in one.",
+          "items": {
+            "type": "string",
+            "enum": ["1", "2", "3"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_firewall",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "sku_name": {
+            "value": "AZFW_VNet"
+          },
+          "sku_tier": {
+            "value": "Standard"
+          },
+          "zones": {
+            "property": "zones"
+          }
+        },
+        "blocks": [
+          {
+            "name": "ip_configuration",
+            "attributes": {
+              "name": {
+                "value": "configuration"
+              },
+              "subnet_id": {
+                "reference": "placement",
+                "attribute": "id",
+                "types": ["azure.subnet"]
+              }
+            },
+            "requireAny": ["subnet_id"]
+          }
+        ],
+        "notes": [
+          "Set public_ip_address_id in ip_configuration (an azurerm_public_ip); the subnet must be named AzureFirewallSubnet.",
+          "The rules are a firewall policy (azurerm_firewall_policy with rule collection groups); they are not exported."
         ]
       }
     },
@@ -2425,6 +2841,9 @@
           "domains": {
             "property": "zones"
           }
+        },
+        "backup": {
+          "enabled": false
         }
       },
       "accepts": [
@@ -2641,6 +3060,158 @@
       }
     },
     {
+      "id": "azure.aks-cluster",
+      "label": "AKS cluster",
+      "category": "compute",
+      "description": "An Azure Kubernetes Service cluster with its node pools, running containerized applications. Place it in subnets; the network security groups of its subnets apply. Its workloads' managed identities decide what they may access (workload identity). The Kubernetes API server is not modeled.",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "endpoint"
+          }
+        },
+        "group": {
+          "size": {
+            "property": "nodes"
+          }
+        },
+        "principal": {
+          "grants": {
+            "property": "roleAssignments"
+          }
+        },
+        "redundancy": {
+          "domains": {
+            "property": "zones"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["connect", "invoke"],
+          "ports": ["http", "https"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "title": "Endpoint",
+          "description": "public: its services are reachable on public addresses (a public load balancer). private: only inside the virtual network.",
+          "enum": ["public", "private"],
+          "default": "private"
+        },
+        "nodes": {
+          "type": "integer",
+          "title": "Nodes",
+          "description": "Number of nodes in the default node pool. Informational only.",
+          "minimum": 0,
+          "default": 2
+        },
+        "zones": {
+          "type": "array",
+          "title": "Availability zones",
+          "description": "The availability zones of its nodes. Empty: no zone is chosen.",
+          "items": {
+            "type": "string",
+            "enum": ["1", "2", "3"]
+          },
+          "default": []
+        },
+        "roleAssignments": {
+          "type": "array",
+          "title": "Role assignments",
+          "description": "What its workloads' managed identities may do. A new identity has no role assignments.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "send-receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_kubernetes_cluster",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "dns_prefix": {
+            "id": true
+          }
+        },
+        "blocks": [
+          {
+            "name": "default_node_pool",
+            "attributes": {
+              "name": {
+                "value": "default"
+              },
+              "vm_size": {
+                "variable": "vm_size"
+              },
+              "node_count": {
+                "property": "nodes",
+                "default": 2
+              },
+              "zones": {
+                "property": "zones"
+              },
+              "vnet_subnet_id": {
+                "reference": "placement",
+                "attribute": "id",
+                "types": ["azure.subnet"],
+                "at": 0
+              }
+            }
+          },
+          {
+            "name": "identity",
+            "attributes": {
+              "type": {
+                "value": "SystemAssigned"
+              }
+            }
+          }
+        ],
+        "notes": [
+          "Workload identities, their federated credentials and role assignments are not exported."
+        ]
+      }
+    },
+    {
       "id": "azure.application-gateway",
       "label": "Application Gateway",
       "description": "Distributes HTTP(S) requests to backends such as scale sets, virtual machines or function apps, and stops sending requests to backends that fail its health probes. Place it in its own subnet; its zones say which availability zones it runs in.",
@@ -2742,6 +3313,94 @@
         "notes": [
           "Set the sku, a gateway_ip_configuration in its subnet, the frontend, backend pools, listeners and routing rules.",
           "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.load-balancer",
+      "label": "Azure Load Balancer",
+      "category": "edge",
+      "description": "A layer 4 load balancer (Standard SKU) that distributes TCP and UDP connections to virtual machines or scale sets in its backend pools, and stops sending connections to backends that fail its health probes. Place it in a subnet of its backends' network; a public frontend has a public IP address. The backends' network security groups see it as the caller.",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "frontend"
+          }
+        },
+        "forwarder": {
+          "routes": {
+            "property": "backends"
+          },
+          "targetField": "backend",
+          "authorizes": true,
+          "healthChecks": true
+        },
+        "redundancy": {
+          "domains": {
+            "property": "zones"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["connect", "invoke"]
+        }
+      ],
+      "properties": {
+        "frontend": {
+          "type": "string",
+          "title": "Frontend",
+          "description": "public: a public frontend IP address. private: a private frontend IP address in its subnet (an internal load balancer).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "backends": {
+          "type": "array",
+          "title": "Backend pools",
+          "description": "Each load-balancing rule forwards connections to a backend pool, with a health probe.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "backend": {
+                "type": "string",
+                "title": "Backend",
+                "x-component-ref": true
+              }
+            },
+            "required": ["backend"]
+          },
+          "default": []
+        },
+        "zones": {
+          "type": "array",
+          "title": "Availability zones",
+          "description": "The availability zones of its frontend: all three for a zone-redundant frontend. Empty: no zone is chosen.",
+          "items": {
+            "type": "string",
+            "enum": ["1", "2", "3"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_lb",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "sku": {
+            "value": "Standard"
+          }
+        },
+        "notes": [
+          "Add a frontend_ip_configuration: a public IP address (azurerm_public_ip) for a public frontend, or its subnet for a private one.",
+          "Backend pools, health probes and rules (azurerm_lb_backend_address_pool, azurerm_lb_probe, azurerm_lb_rule) are not exported."
         ]
       }
     },

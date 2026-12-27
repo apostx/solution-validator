@@ -7,7 +7,7 @@ describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
       "aws@0.20.0",
-      "azure@0.10.0",
+      "azure@0.11.0",
       "core@0.2.6",
       "onprem@0.4.0",
     ]);
@@ -65,10 +65,14 @@ describe("createRegistry", () => {
       "azure.file-share",
       "azure.key-vault-key",
       "azure.key-vault-secret",
+      "azure.recovery-services-vault",
+      "azure.entra-id",
       "azure.vnet",
       "azure.subnet",
       "azure.nsg",
       "azure.nat-gateway",
+      "azure.route-table",
+      "azure.firewall",
       "azure.private-endpoint",
       "azure.vnet-peering",
       "azure.virtual-network-gateway",
@@ -76,7 +80,9 @@ describe("createRegistry", () => {
       "azure.expressroute-circuit",
       "azure.vm",
       "azure.vm-scale-set",
+      "azure.aks-cluster",
       "azure.application-gateway",
+      "azure.load-balancer",
       "azure.traffic-manager-profile",
       "azure.front-door",
       "azure.dns-record",

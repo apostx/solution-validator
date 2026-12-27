@@ -1,0 +1,3479 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 18,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.11.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.6"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "batch-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cluster-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.aks-cluster",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.aks-cluster (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.load-balancer",
+                        "toType": "azure.vm-scale-set",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "azure.vm-scale-set accepts invoke on port http from azure.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.load-balancer",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "azure.load-balancer accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm-scale-set",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm-scale-set (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "api has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "batch-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "app-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "batch",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_BASE_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "app-nsg allows outbound traffic with orders (base rule 2 of its type)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "batch",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "batch has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "cluster-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.aks-cluster",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.aks-cluster (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "aks-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "aks-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "cluster",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "cluster",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "cluster has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.load-balancer",
+                        "toType": "azure.vm-scale-set",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "azure.vm-scale-set accepts invoke on port http from azure.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "lb",
+                        "to": "web"
+                      },
+                      "message": "lb has a route to web."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "lb",
+                        "to": "web",
+                        "network": "vnet"
+                      },
+                      "message": "lb and web are in the same network, vnet."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "api",
+                        "action": "invoke"
+                      },
+                      "message": "api allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.load-balancer",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "azure.load-balancer accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "lb",
+                        "zone": "app-subnet"
+                      },
+                      "message": "lb reaches the internet through its public address in app-subnet."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "app-nsg allows inbound traffic with users (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm-scale-set",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm-scale-set (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "app-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_BASE_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "app-nsg allows outbound traffic with orders (base rule 2 of its type)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "web has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "params": {
+                    "component": "api",
+                    "by": "tenant"
+                  },
+                  "message": "api requires callers to authenticate with tenant."
+                }
+              ]
+            },
+            {
+              "component": "batch",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "batch"
+                  },
+                  "message": "batch has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "cluster",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "cluster"
+                  },
+                  "message": "cluster has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "lb",
+              "exposure": "exposed",
+              "ports": [
+                "http"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "lb"
+                  },
+                  "message": "lb has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "app-subnet"
+                  },
+                  "message": "lb reaches the internet through its public address in app-subnet."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "app-nsg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "app-nsg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "lb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "tenant",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "tenant"
+                  },
+                  "message": "tenant has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "tenant"
+                  },
+                  "message": "tenant does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web"
+                  },
+                  "message": "web has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "lb"
+              ],
+              "params": {
+                "component": "lb"
+              },
+              "message": "lb is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "tenant"
+              ],
+              "params": {
+                "component": "tenant"
+              },
+              "message": "tenant is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "location"
+                    },
+                    "message": "api does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "batch",
+              "availability": "single",
+              "domains": [
+                "1"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "batch",
+                    "domains": "1"
+                  },
+                  "message": "batch runs in: 1."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "cluster",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "cluster",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "cluster runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "cluster",
+                      "region": "not named"
+                    },
+                    "message": "cluster and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "firewall",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "firewall",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "firewall runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "firewall",
+                      "region": "not named"
+                    },
+                    "message": "firewall and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "lb",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "lb",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "lb runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "lb",
+                      "region": "not named"
+                    },
+                    "message": "lb and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "tenant",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "tenant"
+                  },
+                  "message": "The provider runs tenant across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "tenant"
+                    },
+                    "message": "The provider runs tenant in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "web runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "batch"
+              ],
+              "params": {
+                "component": "batch",
+                "domain": "1",
+                "intents": "batch-orders"
+              },
+              "message": "batch runs in a single failure domain (1), and intents depend on it: batch-orders."
+            }
+          ]
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 18,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.11.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.6"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "batch-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cluster-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.aks-cluster",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.aks-cluster (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.load-balancer",
+                        "toType": "azure.vm-scale-set",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "azure.vm-scale-set accepts invoke on port http from azure.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.load-balancer",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "azure.load-balancer accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm-scale-set",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm-scale-set (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "api has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "batch-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "app-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "batch",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_BASE_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "app-nsg allows outbound traffic with orders (base rule 2 of its type)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "batch",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "batch has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "cluster-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.aks-cluster",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.aks-cluster (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "aks-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "aks-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "cluster",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "cluster",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "cluster has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.load-balancer",
+                        "toType": "azure.vm-scale-set",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "azure.vm-scale-set accepts invoke on port http from azure.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "lb",
+                        "to": "web"
+                      },
+                      "message": "lb has a route to web."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "lb",
+                        "to": "web",
+                        "network": "vnet"
+                      },
+                      "message": "lb and web are in the same network, vnet."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "api",
+                        "action": "invoke"
+                      },
+                      "message": "api allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.load-balancer",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "azure.load-balancer accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "lb",
+                        "zone": "app-subnet"
+                      },
+                      "message": "lb reaches the internet through its public address in app-subnet."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "app-nsg allows inbound traffic with users (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm-scale-set",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm-scale-set (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "app-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_BASE_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "app-nsg allows outbound traffic with orders (base rule 2 of its type)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "web has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "params": {
+                    "component": "api",
+                    "by": "tenant"
+                  },
+                  "message": "api requires callers to authenticate with tenant."
+                }
+              ]
+            },
+            {
+              "component": "batch",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "batch"
+                  },
+                  "message": "batch has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "cluster",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "cluster"
+                  },
+                  "message": "cluster has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "lb",
+              "exposure": "exposed",
+              "ports": [
+                "http"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "lb"
+                  },
+                  "message": "lb has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "app-subnet"
+                  },
+                  "message": "lb reaches the internet through its public address in app-subnet."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "app-nsg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "app-nsg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "lb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "tenant",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "tenant"
+                  },
+                  "message": "tenant has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "tenant"
+                  },
+                  "message": "tenant does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web"
+                  },
+                  "message": "web has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "lb"
+              ],
+              "params": {
+                "component": "lb"
+              },
+              "message": "lb is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "tenant"
+              ],
+              "params": {
+                "component": "tenant"
+              },
+              "message": "tenant is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "location"
+                    },
+                    "message": "api does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "batch",
+              "availability": "single",
+              "domains": [
+                "1"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "batch",
+                    "domains": "1"
+                  },
+                  "message": "batch runs in: 1."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "cluster",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "cluster",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "cluster runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "cluster",
+                      "region": "not named"
+                    },
+                    "message": "cluster and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "firewall",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "firewall",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "firewall runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "firewall",
+                      "region": "not named"
+                    },
+                    "message": "firewall and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "lb",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "lb",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "lb runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "lb",
+                      "region": "not named"
+                    },
+                    "message": "lb and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "tenant",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "tenant"
+                  },
+                  "message": "The provider runs tenant across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "tenant"
+                    },
+                    "message": "The provider runs tenant in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "web runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "batch"
+              ],
+              "params": {
+                "component": "batch",
+                "domain": "1",
+                "intents": "batch-orders"
+              },
+              "message": "batch runs in a single failure domain (1), and intents depend on it: batch-orders."
+            }
+          ]
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 18,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.11.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.6"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "batch-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "cluster-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.aks-cluster",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.aks-cluster (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.load-balancer",
+                        "toType": "azure.vm-scale-set",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "azure.vm-scale-set accepts invoke on port http from azure.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.load-balancer",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "azure.load-balancer accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm-scale-set",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm-scale-set (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "api has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "batch-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "app-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "batch",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_BASE_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "app-nsg allows outbound traffic with orders (base rule 2 of its type)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "batch",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "batch has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "cluster-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.aks-cluster",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.aks-cluster (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "aks-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "aks-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "cluster",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "cluster",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "cluster has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.load-balancer",
+                        "toType": "azure.vm-scale-set",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "azure.vm-scale-set accepts invoke on port http from azure.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "lb",
+                        "to": "web"
+                      },
+                      "message": "lb has a route to web."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "lb",
+                        "to": "web",
+                        "network": "vnet"
+                      },
+                      "message": "lb and web are in the same network, vnet."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "api",
+                        "port": "https"
+                      },
+                      "message": "api listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "api",
+                        "action": "invoke"
+                      },
+                      "message": "api allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.load-balancer",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "azure.load-balancer accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "lb",
+                        "zone": "app-subnet"
+                      },
+                      "message": "lb reaches the internet through its public address in app-subnet."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "app-nsg allows inbound traffic with users (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "web-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.vm-scale-set",
+                        "toType": "azure.cosmos-db",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.cosmos-db accepts read from azure.vm-scale-set (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "INTERNET_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "gateway": "firewall"
+                      },
+                      "message": "app-subnet reaches the internet through firewall."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "firewall",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 0
+                      },
+                      "message": "firewall allows outbound traffic with orders (rule 0)."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    },
+                    {
+                      "code": "FILTER_BASE_ALLOWS",
+                      "params": {
+                        "filter": "app-nsg",
+                        "direction": "outbound",
+                        "peer": "orders",
+                        "rule": 2
+                      },
+                      "message": "app-nsg allows outbound traffic with orders (base rule 2 of its type)."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web",
+                        "to": "orders",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "web has read access to orders, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 7,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "AUTHENTICATION_REQUIRED",
+                  "params": {
+                    "component": "api",
+                    "by": "tenant"
+                  },
+                  "message": "api requires callers to authenticate with tenant."
+                }
+              ]
+            },
+            {
+              "component": "batch",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "batch"
+                  },
+                  "message": "batch has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "cluster",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "cluster"
+                  },
+                  "message": "cluster has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "lb",
+              "exposure": "exposed",
+              "ports": [
+                "http"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "lb"
+                  },
+                  "message": "lb has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "app-subnet"
+                  },
+                  "message": "lb reaches the internet through its public address in app-subnet."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "app-nsg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "app-nsg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "lb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "tenant",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "tenant"
+                  },
+                  "message": "tenant has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "tenant"
+                  },
+                  "message": "tenant does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web"
+                  },
+                  "message": "web has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "lb"
+              ],
+              "params": {
+                "component": "lb"
+              },
+              "message": "lb is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "tenant"
+              ],
+              "params": {
+                "component": "tenant"
+              },
+              "message": "tenant is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [
+            {
+              "zone": "aks-subnet",
+              "parent": "vnet",
+              "space": "10.2.2.0/24",
+              "size": 256
+            },
+            {
+              "zone": "app-subnet",
+              "parent": "vnet",
+              "space": "10.2.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "firewall-subnet",
+              "parent": "vnet",
+              "space": "10.2.0.0/26",
+              "size": 64
+            },
+            {
+              "zone": "vnet",
+              "space": "10.2.0.0/16",
+              "size": 65536
+            }
+          ],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "api",
+                      "property": "location"
+                    },
+                    "message": "api does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "not named"
+                    },
+                    "message": "api and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "batch",
+              "availability": "single",
+              "domains": [
+                "1"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "batch",
+                    "domains": "1"
+                  },
+                  "message": "batch runs in: 1."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "not named"
+                    },
+                    "message": "batch and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "cluster",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "cluster",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "cluster runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "cluster",
+                      "region": "not named"
+                    },
+                    "message": "cluster and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "firewall",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "firewall",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "firewall runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "firewall",
+                      "region": "not named"
+                    },
+                    "message": "firewall and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "lb",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "lb",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "lb runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "lb",
+                      "region": "not named"
+                    },
+                    "message": "lb and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "tenant",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "tenant"
+                  },
+                  "message": "The provider runs tenant across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "tenant"
+                    },
+                    "message": "The provider runs tenant in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web",
+              "availability": "redundant",
+              "domains": [
+                "1",
+                "2",
+                "3"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web",
+                    "domains": "1, 2, 3"
+                  },
+                  "message": "web runs in: 1, 2, 3."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "vnet",
+                      "property": "location"
+                    },
+                    "message": "vnet does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web",
+                      "region": "not named"
+                    },
+                    "message": "web and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "batch"
+              ],
+              "params": {
+                "component": "batch",
+                "domain": "1",
+                "intents": "batch-orders"
+              },
+              "message": "batch runs in a single failure domain (1), and intents depend on it: batch-orders."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
