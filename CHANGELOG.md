@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/apostx/solution-validator/compare/v0.34.0...v0.35.0) (2026-12-27)
+
+
+### Features
+
+* add web application firewall, dead-letter queue and rotation controls (iteration 36) ([#113](https://github.com/apostx/solution-validator/issues/113)) ([ddc2262](https://github.com/apostx/solution-validator/commit/ddc2262bf0d88cea77d35e7ad29feb242ef2fd2e))
+
 ## [0.34.0](https://github.com/apostx/solution-validator/compare/v0.33.0...v0.34.0) (2026-12-27)
 
 
