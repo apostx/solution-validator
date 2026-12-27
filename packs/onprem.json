@@ -1,12 +1,12 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "onprem",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "label": "On-premises",
-  "description": "A site's own infrastructure: networks and VLANs, firewalls, routers, WAN links between sites, servers, server clusters, load balancers and database servers.",
+  "description": "A site's own infrastructure: networks and VLANs, firewalls, routers, WAN links between sites, servers, server clusters, load balancers, database servers, message brokers and directory services.",
   "vocabulary": 16,
   "requires": {
-    "core": "^0.2.0"
+    "core": "^0.2.8"
   },
   "types": [
     {
@@ -315,6 +315,9 @@
         "endpoint": {
           "visibility": {
             "property": "endpoint"
+          },
+          "authentication": {
+            "property": "authentication"
           }
         },
         "redundancy": {
@@ -353,6 +356,12 @@
           },
           "default": [],
           "maxItems": 1
+        },
+        "authentication": {
+          "type": "string",
+          "title": "Authentication",
+          "description": "The directory whose users must sign in before it serves them (integrated sign-in, Kerberos or LDAP). Unset: callers need not sign in.",
+          "x-component-ref": true
         }
       }
     },
@@ -427,7 +436,10 @@
           "visibility": {
             "property": "endpoint"
           },
-          "ports": ["http", "https"]
+          "ports": ["http", "https"],
+          "authentication": {
+            "property": "authentication"
+          }
         },
         "forwarder": {
           "routes": {
@@ -485,6 +497,12 @@
             "minLength": 1
           },
           "default": []
+        },
+        "authentication": {
+          "type": "string",
+          "title": "Authentication",
+          "description": "The directory whose users must sign in before it serves them (integrated sign-in, Kerberos or LDAP). Unset: callers need not sign in.",
+          "x-component-ref": true
         }
       }
     },
@@ -529,6 +547,133 @@
             "minLength": 1
           },
           "default": []
+        }
+      }
+    },
+    {
+      "id": "onprem.message-broker",
+      "label": "Message broker",
+      "category": "messaging",
+      "description": "A message broker (for example RabbitMQ, ActiveMQ or Kafka) on servers in a VLAN. Producers send messages and consumers receive them: the consumer opens the connection, and the messages flow to it. Clients authenticate with the broker's own credentials, which are not modeled.",
+      "traits": {
+        "endpoint": {
+          "visibility": "private",
+          "ports": ["amqp", "amqps", "kafka"]
+        },
+        "redundancy": {
+          "domains": {
+            "property": "locations"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "tlsOnly"
+          },
+          "dead-letter-queue": {
+            "property": "deadLetterQueue"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send", "receive", "connect"],
+          "ports": ["amqp", "amqps", "kafka"]
+        }
+      ],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "title": "Engine",
+          "enum": ["rabbitmq", "activemq", "kafka"],
+          "description": "Informational only."
+        },
+        "locations": {
+          "type": "array",
+          "title": "Locations",
+          "description": "Where its nodes run, such as racks, rooms or sites; each one is a failure domain. Nodes in two locations make it redundant.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": []
+        },
+        "tlsOnly": {
+          "type": "boolean",
+          "title": "TLS only",
+          "description": "Clients may connect only over TLS (AMQPS or Kafka with TLS).",
+          "default": false
+        },
+        "deadLetterQueue": {
+          "type": "boolean",
+          "title": "Dead-letter queue",
+          "description": "Messages that are rejected or expire go to a dead-letter queue (a dead-letter exchange or topic).",
+          "default": false
+        }
+      }
+    },
+    {
+      "id": "onprem.directory",
+      "label": "Directory service",
+      "category": "security",
+      "description": "A directory service (for example Active Directory or an LDAP server) on servers in a VLAN. Users sign in with its accounts; endpoints that name it, such as a load balancer or a server with integrated sign-in, only serve signed-in users. Servers look up users and groups over LDAP.",
+      "traits": {
+        "endpoint": {
+          "visibility": "private",
+          "ports": ["ldap", "ldaps"]
+        },
+        "authenticator": {},
+        "redundancy": {
+          "domains": {
+            "property": "locations"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "ldapsOnly"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "connect"],
+          "ports": ["ldap", "ldaps"]
+        },
+        {
+          "from": {
+            "category": "edge"
+          },
+          "actions": ["read", "connect"],
+          "ports": ["ldap", "ldaps"]
+        }
+      ],
+      "properties": {
+        "product": {
+          "type": "string",
+          "title": "Product",
+          "enum": ["active-directory", "ldap"],
+          "description": "Informational only."
+        },
+        "locations": {
+          "type": "array",
+          "title": "Locations",
+          "description": "Where its servers (domain controllers) run; each one is a failure domain. Servers in two locations make it redundant.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": []
+        },
+        "ldapsOnly": {
+          "type": "boolean",
+          "title": "LDAPS only",
+          "description": "Clients may connect only over LDAP with TLS.",
+          "default": false
         }
       }
     }

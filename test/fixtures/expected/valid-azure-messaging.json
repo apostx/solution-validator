@@ -17,7 +17,7 @@
         },
         {
           "id": "core",
-          "version": "0.2.7"
+          "version": "0.2.8"
         }
       ],
       "options": {
@@ -1236,7 +1236,7 @@
         },
         {
           "id": "core",
-          "version": "0.2.7"
+          "version": "0.2.8"
         }
       ],
       "options": {
@@ -2469,7 +2469,7 @@
         },
         {
           "id": "core",
-          "version": "0.2.7"
+          "version": "0.2.8"
         }
       ],
       "options": {

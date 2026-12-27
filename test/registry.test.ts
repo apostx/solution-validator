@@ -8,8 +8,8 @@ describe("createRegistry", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
       "aws@0.21.0",
       "azure@0.12.0",
-      "core@0.2.7",
-      "onprem@0.4.0",
+      "core@0.2.8",
+      "onprem@0.5.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
       "core.internet",
@@ -95,6 +95,8 @@ describe("createRegistry", () => {
       "onprem.server-cluster",
       "onprem.load-balancer",
       "onprem.database",
+      "onprem.message-broker",
+      "onprem.directory",
     ]);
     expect(officialRegistry.getType("aws.lambda")?.category).toBe("compute");
     expect(officialRegistry.getAction("invoke")?.pack).toBe("core");
