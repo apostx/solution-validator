@@ -38,8 +38,10 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  * - 16: links that attach to a hub, end on devices, learn their routes or cross the internet
  *   (`network-link.hub`, `ends`, a bindable `implicit`, `overInternet` and `transit`), and
  *   `router.propagates`: site-to-site VPNs and private lines to on-premises networks.
+ * - 17: the `private-endpoint` trait, for private addresses of provider services inside a
+ *   network, and the `key` trait, which marks the components that can be encryption keys.
  */
-export const TRAIT_VOCABULARY_VERSION = 16;
+export const TRAIT_VOCABULARY_VERSION = 17;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -102,6 +104,11 @@ export const TraitParameters = {
   ),
   /** Can authenticate the callers of other components' endpoints. */
   authenticator: Type.Object({}, closed),
+  /**
+   * Can be the customer-managed key of another component's `encryption`, as a KMS key is. Its
+   * `access-controlled` levels say what a grant on it allows.
+   */
+  key: Type.Object({}, closed),
   /** Receives requests and forwards them to targets. */
   forwarder: Type.Object(
     {
@@ -329,6 +336,24 @@ export const TraitParameters = {
     closed,
   ),
   /**
+   * A private address of provider services inside a network, as an AWS interface endpoint or
+   * an Azure private endpoint is. Placed in a zone, it serves the components of that zone's
+   * network: their traffic to the services goes to it, and the filters on it and on its zone
+   * apply, instead of the way out of the network.
+   */
+  "private-endpoint": Type.Object(
+    {
+      /** Property with the id, or the ids, of the services it reaches. */
+      services: Binding,
+      /**
+       * Whether the services' names resolve to the endpoint inside the network (private DNS).
+       * `false`: clients still use the services' public addresses. Default: `true`.
+       */
+      resolves: Type.Optional(bindable(Type.Boolean())),
+    },
+    closed,
+  ),
+  /**
    * How a component survives the loss of a failure domain. Without it, a component runs in
    * every zone it is placed in.
    */
@@ -369,7 +394,7 @@ export const TraitParameters = {
   ),
   /**
    * How the component's data is encrypted at rest. A customer-managed key is a component with
-   * the `access-controlled` trait; whoever uses the data needs a grant on the key as well.
+   * the `key` trait; whoever uses the data needs a grant on the key as well.
    */
   encryption: Type.Object(
     {
@@ -442,6 +467,7 @@ export const Traits = Type.Object(
     gateway: Type.Optional(TraitParameters.gateway),
     router: Type.Optional(TraitParameters.router),
     "network-link": Type.Optional(TraitParameters["network-link"]),
+    "private-endpoint": Type.Optional(TraitParameters["private-endpoint"]),
     "traffic-filter": Type.Optional(TraitParameters["traffic-filter"]),
     group: Type.Optional(TraitParameters.group),
     redundancy: Type.Optional(TraitParameters.redundancy),
@@ -449,6 +475,7 @@ export const Traits = Type.Object(
     backup: Type.Optional(TraitParameters.backup),
     controls: Type.Optional(TraitParameters.controls),
     authenticator: Type.Optional(TraitParameters.authenticator),
+    key: Type.Optional(TraitParameters.key),
   },
   closed,
 );
@@ -568,6 +595,13 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("network-link", "implicit", link.implicit, { kind: "boolean" });
     add("network-link", "overInternet", link.overInternet, { kind: "boolean" });
     add("network-link", "transit", link.transit, { kind: "boolean" });
+  }
+  const privateEndpoint = t["private-endpoint"];
+  if (privateEndpoint) {
+    add("private-endpoint", "services", privateEndpoint.services, {
+      kind: "reference-or-references",
+    });
+    add("private-endpoint", "resolves", privateEndpoint.resolves, { kind: "boolean" });
   }
   if (t.router) {
     add("router", "routes", t.router.routes, {

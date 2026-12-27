@@ -802,6 +802,48 @@
                 },
                 "additionalProperties": false
               },
+              "private-endpoint": {
+                "type": "object",
+                "required": [
+                  "services"
+                ],
+                "properties": {
+                  "services": {
+                    "type": "object",
+                    "required": [
+                      "property"
+                    ],
+                    "properties": {
+                      "property": {
+                        "type": "string",
+                        "pattern": "^[a-z][A-Za-z0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "resolves": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
               "traffic-filter": {
                 "type": "object",
                 "required": [
@@ -1255,6 +1297,11 @@
                 "minProperties": 1
               },
               "authenticator": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "key": {
                 "type": "object",
                 "properties": {},
                 "additionalProperties": false

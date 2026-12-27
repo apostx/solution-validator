@@ -61,6 +61,7 @@
         "id": "orders-db",
         "type": "azure.cosmos-db",
         "properties": {
+          "networkAccess": "public",
           "zoneRedundant": true
         },
         "meta": {
@@ -74,6 +75,7 @@
         "id": "uploads",
         "type": "azure.blob-storage",
         "properties": {
+          "networkAccess": "public",
           "anonymousRead": false,
           "zoneRedundant": false
         },

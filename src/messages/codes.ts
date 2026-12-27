@@ -612,6 +612,12 @@ export const EVIDENCE_CODES = {
     template: "{to} has a private endpoint, and {from} is not inside its network.",
     description: "A private endpoint can only be reached from inside the same network.",
   },
+  SERVICE_PRIVATE: {
+    template:
+      "{to} accepts traffic only through private endpoints, and none in {from}'s network reaches it.",
+    description:
+      "The service's public network access is off: only components in a network with a private endpoint for it reach it.",
+  },
   ENDPOINT_NONE: {
     template: "{to} has no network endpoint.",
     description: "The target cannot be called over the network.",
@@ -982,6 +988,17 @@ export const EVIDENCE_CODES = {
     template:
       "{gateway} only allows outbound connections, so {zone} cannot be reached from the internet.",
     description: "Inbound traffic needs a gateway that allows both directions.",
+  },
+  PRIVATE_ENDPOINT: {
+    template: "{from} reaches {to} through the private endpoint {endpoint} in {zone}.",
+    description:
+      "The service's name resolves to a private endpoint in the source's network, so the traffic stays in the network and the filters on the endpoint apply.",
+  },
+  PRIVATE_ENDPOINT_NOT_RESOLVED: {
+    template:
+      "{endpoint} reaches {service}, but the service's name does not resolve to it, so traffic from its network does not use it.",
+    description:
+      "The private endpoint's private DNS is off: clients still use the service's public address.",
   },
   PRIVATE_SERVICE_ROUTE: {
     template: "{zone} reaches {service} privately through {gateway}.",

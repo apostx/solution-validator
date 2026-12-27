@@ -96,10 +96,11 @@ resource "azurerm_linux_virtual_machine" "batch" {
 }
 
 resource "azurerm_cosmosdb_account" "orders" {
-  name                = "orders"
-  location            = var.location
-  resource_group_name = var.resource_group_name
-  offer_type          = "Standard"
+  name                          = "orders"
+  location                      = var.location
+  resource_group_name           = var.resource_group_name
+  offer_type                    = "Standard"
+  public_network_access_enabled = true
 
   geo_location {
     location          = var.location

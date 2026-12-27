@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "label": "Microsoft Azure",
-  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups, peering, VPN and ExpressRoute), with backups.",
-  "vocabulary": 16,
+  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups, private endpoints, peering, VPN and ExpressRoute), with backups.",
+  "vocabulary": 17,
   "requires": {
     "core": "^0.2.5"
   },
@@ -279,7 +279,9 @@
       "category": "data-store",
       "traits": {
         "endpoint": {
-          "visibility": "public",
+          "visibility": {
+            "property": "networkAccess"
+          },
           "ports": ["https"]
         },
         "access-controlled": {
@@ -344,6 +346,13 @@
           "title": "Continuous backup",
           "description": "Continuous backups for restores to any point in time (7 or 30 days); otherwise periodic backups, kept 8 hours by default. The retention is not modeled.",
           "default": false
+        },
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
         }
       },
       "terraform": {
@@ -361,6 +370,13 @@
           },
           "offer_type": {
             "value": "Standard"
+          },
+          "public_network_access_enabled": {
+            "property": "networkAccess",
+            "map": {
+              "public": true,
+              "private": false
+            }
           }
         },
         "blocks": [
@@ -405,7 +421,9 @@
       "category": "data-store",
       "traits": {
         "endpoint": {
-          "visibility": "public",
+          "visibility": {
+            "property": "networkAccess"
+          },
           "ports": ["https"]
         },
         "access-controlled": {
@@ -487,6 +505,13 @@
           "title": "Diagnostic logs",
           "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
           "default": false
+        },
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
         }
       },
       "terraform": {
@@ -505,6 +530,7 @@
         },
         "notes": [
           "Set storage_account_id of a storage account (azurerm_storage_account); zone redundancy is its account_replication_type, ZRS.",
+          "Network access (public_network_access_enabled) is a setting of the storage account; it is not exported.",
           "Secure transfer (https_traffic_only_enabled) and versioning (blob_properties versioning_enabled) are settings of the storage account; they are not exported.",
           "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
         ]
@@ -940,6 +966,79 @@
         ],
         "notes": [
           "Add a public IP address (azurerm_public_ip) and associate it with the NAT gateway."
+        ]
+      }
+    },
+    {
+      "id": "azure.private-endpoint",
+      "label": "Private endpoint",
+      "description": "A private address of one Azure resource, such as a blob container's storage account or a Cosmos DB account, in a subnet (Azure Private Link). With a private DNS zone linked to the virtual network, the resource's name resolves to the endpoint inside it, so the network's components reach the resource privately, also when its public network access is off. Network security groups on its subnet apply.",
+      "category": "network",
+      "traits": {
+        "private-endpoint": {
+          "services": {
+            "property": "resource"
+          },
+          "resolves": {
+            "property": "privateDns"
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "resource": {
+          "type": "string",
+          "title": "Resource",
+          "description": "The resource the endpoint connects to.",
+          "x-component-ref": true
+        },
+        "privateDns": {
+          "type": "boolean",
+          "title": "Private DNS",
+          "description": "A private DNS zone (for example privatelink.blob.core.windows.net) linked to the virtual network resolves the resource's name to the endpoint. Off: clients still use the public address.",
+          "default": true
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_private_endpoint",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "subnet_id": {
+            "reference": "placement",
+            "attribute": "id",
+            "types": ["azure.subnet"]
+          }
+        },
+        "blocks": [
+          {
+            "name": "private_service_connection",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "private_connection_resource_id": {
+                "reference": "resource",
+                "attribute": "id"
+              },
+              "is_manual_connection": {
+                "value": false
+              }
+            }
+          }
+        ],
+        "notes": [
+          "Set the private_service_connection's subresource_names for the resource, for example blob or Sql, and add a private_dns_zone_group with the private DNS zone linked to the virtual network."
         ]
       }
     },

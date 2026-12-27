@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–31 are done; Iterations 32–40 are approved)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–32 are done; Iterations 33–40 are approved)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -64,7 +64,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 29 | Path constraints | 0.29.0 | Q51 | Done |
 | 30 | Network peering and transit | 0.30.0 | Q43 | Done |
 | 31 | Hybrid connectivity | 0.31.0 (0.31.1) | Q44 | Done |
-| 32 | Private endpoints | 0.32.0 | Q45 | Approved |
+| 32 | Private endpoints | 0.32.0 | Q45 | Done |
 | 33 | Azure data and messaging | 0.33.0 | Q46 | Approved |
 | 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Approved |
 | 35 | Google Cloud pack | 0.35.0 | Q48 | Approved |
@@ -340,10 +340,19 @@ The owner approved the detailed design with the recommended decisions (Q44).
 - **Packs:** `aws` 0.19.0 adds virtual private gateways, Site-to-Site VPN connections and Direct Connect connections; `azure` 0.8.0 adds virtual network gateways, site-to-site VPN connections, ExpressRoute circuits and gateway transit; `onprem` 0.4.0 adds WAN links between sites.
 - **Demo:** a VPC that reaches a database in the data center, first through a VPN, then through Direct Connect with the VPN as backup.
 - **Follow-up (0.31.1):** a function's security groups no longer filter its invocations (#98), and DAX clusters have their ports (#101).
+
+### Iteration 32 — Private endpoints (0.32.0)
+
+Approved with Iterations 33 to 40, with the recommended options (Q45).
+
+- **Library:** trait vocabulary 17 adds the `private-endpoint` trait: a service's name resolves to a private address in a network, so its components reach the service without a way out, through the filters on the endpoint; services without public network access are reached only that way. Private endpoints count in the availability analysis. The `key` trait marks the components that can be encryption keys (#97).
+- **Packs:** `aws` 0.20.0 adds interface VPC endpoints and marks KMS keys; `azure` 0.9.0 adds private endpoints and the network access of Blob Storage and Cosmos DB.
+- **Docs:** why an API Gateway route covers the target's key (#104).
+- **Demo:** a function in a private subnet that processes an SQS queue through an interface endpoint.
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Approved:** Iterations 32–40 (Q45–Q50, Q52–Q54), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
+- **Approved:** Iterations 33–40 (Q46–Q50, Q52–Q54), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

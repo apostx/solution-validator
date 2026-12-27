@@ -122,7 +122,7 @@ describe("customer-managed keys in the access analysis (#36)", () => {
       (f) => f.code === "NETWORK_REFERENCE_INVALID",
     );
     expect(findings.map((f) => f.message)).toEqual([
-      "/components/3/properties/kmsKey must refer to a key, a component that controls access to the same actions; api does not qualify.",
+      "/components/3/properties/kmsKey must refer to a key that controls access to the same actions; api does not qualify.",
     ]);
   });
 });

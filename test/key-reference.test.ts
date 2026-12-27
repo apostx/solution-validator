@@ -11,6 +11,8 @@ function check(kmsKey: string, customerManagedKey: boolean) {
       components: [
         { id: "fn", type: "aws.lambda" },
         { id: "key", type: "aws.kms-key" },
+        { id: "bucket", type: "aws.s3" },
+        { id: "other", type: "aws.secret" },
         { id: "orders", type: "aws.dynamodb", properties: { kmsKey } },
       ],
       intents: [],
@@ -53,6 +55,15 @@ describe("key references that are not keys (#86)", () => {
     expect(check("fn", false)).toMatchObject({
       verdict: "pass",
       codes: ["KEY_NOT_A_KEY", "ENCRYPTED_PROVIDER_KEY"],
+    });
+  });
+
+  // #97: a store controls access to the same actions as a key, but it is not one.
+  it.each(["bucket", "other"])("does not count the store %s as a key", (store) => {
+    expect(check(store, true)).toEqual({
+      verdict: "fail",
+      codes: ["KEY_NOT_A_KEY", "CUSTOMER_KEY_MISSING"],
+      valid: false,
     });
   });
 
