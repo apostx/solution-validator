@@ -142,6 +142,80 @@ describe("configuration controls (#36)", () => {
     expect(task.findings.map((finding) => finding.code)).toEqual(["TASK_REFERENCE_UNKNOWN"]);
   });
 
+  describe("web application firewalls, dead-letter queues and rotation (Q49)", () => {
+    function more(overrides: Record<string, Properties> = {}) {
+      const components = [
+        {
+          id: "api",
+          type: "aws.api-gateway",
+          properties: { endpoint: "public", routes: [], webAcl: true },
+        },
+        { id: "alb", type: "aws.alb", properties: { scheme: "public", targets: [] } },
+        { id: "jobs", type: "aws.sqs", properties: { deadLetterQueue: true } },
+        { id: "fn", type: "aws.lambda", properties: { permissions: [] } },
+        { id: "key", type: "aws.kms-key", properties: { rotation: true } },
+        { id: "password", type: "aws.secret", properties: { rotation: false } },
+        { id: "appgw", type: "azure.application-gateway", properties: { waf: true } },
+        { id: "bus", type: "azure.service-bus-queue", properties: {} },
+        { id: "vault-key", type: "azure.key-vault-key", properties: {} },
+      ].map((component) => ({
+        ...component,
+        properties: { ...component.properties, ...overrides[component.id] },
+      }));
+      return { schemaVersion: 1, packs: ["core", "aws", "azure"], components, intents: [] };
+    }
+
+    it("checks web application firewalls on entry points", () => {
+      expect(configured({ type: "aws.api-gateway" }, ["web-application-firewall"], more())).toEqual(
+        {
+          verdict: "pass",
+          messages: ["api has web-application-firewall on."],
+        },
+      );
+      expect(
+        configured({ type: "aws.alb" }, ["web-application-firewall"], more()).messages,
+      ).toEqual(["alb does not set webAcl."]);
+      expect(
+        configured({ type: "aws.alb" }, ["web-application-firewall"], more(), "pack-defaults")
+          .verdict,
+      ).toBe("fail");
+      expect(
+        configured({ type: "azure.application-gateway" }, ["web-application-firewall"], more())
+          .verdict,
+      ).toBe("pass");
+    });
+
+    it("checks dead-letter queues", () => {
+      expect(configured({ type: "aws.sqs" }, ["dead-letter-queue"], more()).verdict).toBe("pass");
+      expect(
+        configured({ type: "aws.lambda" }, ["dead-letter-queue"], more(), "pack-defaults").verdict,
+      ).toBe("fail");
+      // A Service Bus queue always has a dead-letter subqueue.
+      expect(
+        configured({ type: "azure.service-bus-queue" }, ["dead-letter-queue"], more()),
+      ).toEqual({
+        verdict: "pass",
+        messages: ["bus has dead-letter-queue on."],
+      });
+    });
+
+    it("checks the rotation of keys and secrets (#100)", () => {
+      expect(configured({ category: "security" }, ["rotation"], more(), "pack-defaults")).toEqual({
+        verdict: "fail",
+        messages: [
+          "key has rotation on.",
+          "password has rotation off.",
+          "vault-key does not set rotation; the pack default false is assumed.",
+          "vault-key has rotation off.",
+        ],
+      });
+      expect(
+        configured({ type: "aws.secret" }, ["rotation"], more({ password: { rotation: true } }))
+          .verdict,
+      ).toBe("pass");
+    });
+  });
+
   it("exports deletion protection to Terraform", () => {
     const parsed = parseSolution(
       solution({ orders: { deletionProtection: true } }),

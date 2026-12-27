@@ -1,12 +1,12 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, gateway and interface VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
   "vocabulary": 17,
   "requires": {
-    "core": "^0.2.5"
+    "core": "^0.2.7"
   },
   "ports": [
     {
@@ -54,6 +54,9 @@
           "encryption-in-transit": true,
           "access-logging": {
             "property": "accessLogging"
+          },
+          "web-application-firewall": {
+            "property": "webAcl"
           }
         }
       },
@@ -109,6 +112,12 @@
           "title": "Access logging",
           "description": "The stage writes access logs to CloudWatch Logs.",
           "default": false
+        },
+        "webAcl": {
+          "type": "boolean",
+          "title": "Web ACL",
+          "description": "An AWS WAF web ACL is associated with it.",
+          "default": false
         }
       },
       "terraform": {
@@ -126,7 +135,8 @@
         },
         "notes": [
           "Routes, integrations, the authorizer and a stage (aws_apigatewayv2_route, aws_apigatewayv2_integration, aws_apigatewayv2_authorizer, aws_apigatewayv2_stage) are not exported. A private endpoint needs a REST API instead.",
-          "Access logging is the stage's access_log_settings with a log group; it is not exported."
+          "Access logging is the stage's access_log_settings with a log group; it is not exported.",
+          "The AWS WAF web ACL (aws_wafv2_web_acl) and its association are not exported."
         ]
       }
     },
@@ -158,7 +168,10 @@
         },
         "authenticator": {},
         "controls": {
-          "encryption-in-transit": true
+          "encryption-in-transit": true,
+          "dead-letter-queue": {
+            "property": "deadLetterQueue"
+          }
         }
       },
       "accepts": [
@@ -234,6 +247,12 @@
           "type": "string",
           "title": "Region",
           "description": "The AWS region it runs in when it is not attached to subnets; attached, the VPC's region applies, such as eu-central-1. A region is the failure domain above the availability zones."
+        },
+        "deadLetterQueue": {
+          "type": "boolean",
+          "title": "Dead-letter queue",
+          "description": "Failed asynchronous invocations go to a dead-letter queue or an on-failure destination instead of being dropped.",
+          "default": false
         }
       },
       "terraform": {
@@ -270,7 +289,8 @@
           }
         ],
         "notes": [
-          "Set role (an IAM role whose policies grant its permissions), handler and the code (filename or image_uri)."
+          "Set role (an IAM role whose policies grant its permissions), handler and the code (filename or image_uri).",
+          "The dead-letter queue (dead_letter_config) or on-failure destination is not exported."
         ]
       }
     },
@@ -659,6 +679,9 @@
         "controls": {
           "encryption-in-transit": {
             "property": "requireTls"
+          },
+          "dead-letter-queue": {
+            "property": "deadLetterQueue"
           }
         }
       },
@@ -717,6 +740,12 @@
           "title": "TLS only",
           "description": "A resource policy denies requests that do not use TLS (aws:SecureTransport).",
           "default": false
+        },
+        "deadLetterQueue": {
+          "type": "boolean",
+          "title": "Dead-letter queue",
+          "description": "A redrive policy moves messages that receivers fail to process repeatedly to a dead-letter queue.",
+          "default": false
         }
       },
       "terraform": {
@@ -738,7 +767,8 @@
         },
         "notes": [
           "Queue policies for SNS or EventBridge deliveries and Lambda event source mappings (aws_lambda_event_source_mapping) are not exported.",
-          "TLS only is a resource policy that denies requests without TLS (aws:SecureTransport is false); it is not exported."
+          "TLS only is a resource policy that denies requests without TLS (aws:SecureTransport is false); it is not exported.",
+          "The redrive policy (redrive_policy) and its dead-letter queue are not exported."
         ]
       }
     },
@@ -2063,6 +2093,9 @@
           },
           "access-logging": {
             "property": "accessLogging"
+          },
+          "web-application-firewall": {
+            "property": "webAcl"
           }
         }
       },
@@ -2105,6 +2138,12 @@
           "title": "Standard logging",
           "description": "Logs viewer requests to a log bucket.",
           "default": false
+        },
+        "webAcl": {
+          "type": "boolean",
+          "title": "Web ACL",
+          "description": "An AWS WAF web ACL is associated with it.",
+          "default": false
         }
       }
     },
@@ -2136,6 +2175,9 @@
           },
           "deletion-protection": {
             "property": "deletionProtection"
+          },
+          "web-application-firewall": {
+            "property": "webAcl"
           }
         }
       },
@@ -2191,6 +2233,12 @@
           "title": "Deletion protection",
           "description": "The load balancer cannot be deleted while it is on.",
           "default": false
+        },
+        "webAcl": {
+          "type": "boolean",
+          "title": "Web ACL",
+          "description": "An AWS WAF web ACL is associated with it.",
+          "default": false
         }
       },
       "terraform": {
@@ -2227,7 +2275,8 @@
         },
         "notes": [
           "Targets become target groups and listeners (aws_lb_target_group, aws_lb_listener), which are not exported, nor is the listener's authenticate-cognito action.",
-          "Access logs are an access_logs block with a bucket; it is not exported."
+          "Access logs are an access_logs block with a bucket; it is not exported.",
+          "The AWS WAF web ACL (aws_wafv2_web_acl) and its association are not exported."
         ]
       }
     },
@@ -3084,7 +3133,12 @@
             "property": "region"
           }
         },
-        "key": {}
+        "key": {},
+        "controls": {
+          "rotation": {
+            "property": "rotation"
+          }
+        }
       },
       "accepts": [
         {
@@ -3098,7 +3152,7 @@
         "rotation": {
           "type": "boolean",
           "title": "Automatic rotation",
-          "description": "Yearly rotation of the key material. Informational only.",
+          "description": "Automatic rotation of the key material every year (or the rotation period set).",
           "default": false
         },
         "region": {
@@ -3153,6 +3207,11 @@
           "region": {
             "property": "region"
           }
+        },
+        "controls": {
+          "rotation": {
+            "property": "rotation"
+          }
         }
       },
       "accepts": [
@@ -3173,7 +3232,7 @@
         "rotation": {
           "type": "boolean",
           "title": "Automatic rotation",
-          "description": "Rotation of the secret's value by a function. Informational only.",
+          "description": "Automatic rotation of the secret's value by a rotation function on a schedule.",
           "default": false
         },
         "region": {

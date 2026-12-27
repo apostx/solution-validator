@@ -6,9 +6,9 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.20.0",
-      "azure@0.11.0",
-      "core@0.2.6",
+      "aws@0.21.0",
+      "azure@0.12.0",
+      "core@0.2.7",
       "onprem@0.4.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -161,7 +161,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.20.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.21.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });
@@ -188,6 +188,9 @@ describe("createRegistry", () => {
       "core:versioning",
       "core:access-logging",
       "core:deletion-protection",
+      "core:web-application-firewall",
+      "core:dead-letter-queue",
+      "core:rotation",
       "acme:acme.shiny",
     ]);
     expect(registry.getControl("versioning")?.label).toBe("Versioning");

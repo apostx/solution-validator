@@ -1,12 +1,12 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), messaging (Service Bus, Event Hubs, Event Grid), data (Azure SQL Database, Azure Cache for Redis, Azure Files), security (Key Vault keys and secrets, Microsoft Entra ID), web (Application Gateway, Azure Load Balancer, virtual machines, scale sets), containers (AKS), global routing (Traffic Manager, Front Door, DNS records), networking (virtual networks, subnets, route tables, NAT gateways, Azure Firewall, network security groups, private endpoints, peering, VPN and ExpressRoute) and backups (Recovery Services vaults).",
   "vocabulary": 18,
   "requires": {
-    "core": "^0.2.6"
+    "core": "^0.2.7"
   },
   "ports": [
     {
@@ -612,7 +612,7 @@
     {
       "id": "azure.service-bus-queue",
       "label": "Service Bus queue",
-      "description": "A managed message queue in a Service Bus namespace. Senders send messages and receivers receive them: the receiver opens the connection (a function through its Service Bus trigger, with its own identity's role assignment), and the messages flow to it. Each message goes to one receiver.",
+      "description": "A managed message queue in a Service Bus namespace. Senders send messages and receivers receive them: the receiver opens the connection (a function through its Service Bus trigger, with its own identity's role assignment), and the messages flow to it. Each message goes to one receiver. Messages that cannot be delivered or processed go to its dead-letter subqueue.",
       "category": "messaging",
       "traits": {
         "endpoint": {
@@ -644,7 +644,8 @@
           "keyUsedBy": "service"
         },
         "controls": {
-          "encryption-in-transit": true
+          "encryption-in-transit": true,
+          "dead-letter-queue": true
         }
       },
       "accepts": [
@@ -714,7 +715,7 @@
     {
       "id": "azure.service-bus-topic",
       "label": "Service Bus topic",
-      "description": "A managed publish and subscribe topic in a Service Bus namespace. Senders send messages; every subscription gets a copy. Receivers receive from a subscription (receive access to the topic), and a subscription can forward its messages to a queue or another topic (auto-forwarding).",
+      "description": "A managed publish and subscribe topic in a Service Bus namespace. Senders send messages; every subscription gets a copy. Receivers receive from a subscription (receive access to the topic), and a subscription can forward its messages to a queue or another topic (auto-forwarding). Every subscription has a dead-letter subqueue.",
       "category": "messaging",
       "traits": {
         "endpoint": {
@@ -752,7 +753,8 @@
           "keyUsedBy": "service"
         },
         "controls": {
-          "encryption-in-transit": true
+          "encryption-in-transit": true,
+          "dead-letter-queue": true
         }
       },
       "accepts": [
@@ -976,7 +978,10 @@
           }
         },
         "controls": {
-          "encryption-in-transit": true
+          "encryption-in-transit": true,
+          "dead-letter-queue": {
+            "property": "deadLetter"
+          }
         }
       },
       "accepts": [
@@ -1027,6 +1032,12 @@
           "type": "string",
           "title": "Location",
           "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "deadLetter": {
+          "type": "boolean",
+          "title": "Dead-lettering",
+          "description": "Events that cannot be delivered after the retries are written to a storage container.",
+          "default": false
         }
       },
       "terraform": {
@@ -1050,7 +1061,10 @@
             }
           }
         },
-        "notes": ["Event subscriptions (azurerm_eventgrid_event_subscription) are not exported."]
+        "notes": [
+          "Event subscriptions (azurerm_eventgrid_event_subscription) are not exported.",
+          "Dead-lettering is a storage_blob_dead_letter_destination on each event subscription; it is not exported."
+        ]
       }
     },
     {
@@ -1386,7 +1400,12 @@
             "property": "location"
           }
         },
-        "key": {}
+        "key": {},
+        "controls": {
+          "rotation": {
+            "property": "rotation"
+          }
+        }
       },
       "accepts": [
         {
@@ -1412,7 +1431,7 @@
         "rotation": {
           "type": "boolean",
           "title": "Rotation",
-          "description": "A rotation policy rotates the key automatically. Informational only.",
+          "description": "A rotation policy rotates the key automatically.",
           "default": false
         }
       },
@@ -1434,7 +1453,8 @@
         },
         "notes": [
           "Set key_vault_id of an azurerm_key_vault; network access (public_network_access_enabled) is a setting of the vault.",
-          "The services that use the key need a role assignment for their managed identity (Key Vault Crypto Service Encryption User); it is not exported."
+          "The services that use the key need a role assignment for their managed identity (Key Vault Crypto Service Encryption User); it is not exported.",
+          "Rotation is a rotation_policy block with automatic rotation; it is not exported."
         ]
       }
     },
@@ -3239,6 +3259,9 @@
         "controls": {
           "access-logging": {
             "property": "diagnosticLogs"
+          },
+          "web-application-firewall": {
+            "property": "waf"
           }
         }
       },
@@ -3292,6 +3315,12 @@
           "title": "Diagnostic logs",
           "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
           "default": false
+        },
+        "waf": {
+          "type": "boolean",
+          "title": "Web application firewall",
+          "description": "The WAF_v2 tier with a WAF policy in prevention mode.",
+          "default": false
         }
       },
       "terraform": {
@@ -3312,7 +3341,8 @@
         },
         "notes": [
           "Set the sku, a gateway_ip_configuration in its subnet, the frontend, backend pools, listeners and routing rules.",
-          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
+          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported.",
+          "A web application firewall needs the WAF_v2 sku and an azurerm_web_application_firewall_policy (firewall_policy_id); they are not exported."
         ]
       }
     },
@@ -3513,6 +3543,9 @@
           },
           "access-logging": {
             "property": "diagnosticLogs"
+          },
+          "web-application-firewall": {
+            "property": "waf"
           }
         }
       },
@@ -3566,6 +3599,12 @@
           "title": "Diagnostic logs",
           "description": "A diagnostic setting sends its request logs to a Log Analytics workspace or storage account.",
           "default": false
+        },
+        "waf": {
+          "type": "boolean",
+          "title": "Web application firewall",
+          "description": "A security policy applies a WAF policy in prevention mode to its endpoints.",
+          "default": false
         }
       },
       "terraform": {
@@ -3597,7 +3636,8 @@
         ],
         "notes": [
           "The origin group (azurerm_cdn_frontdoor_origin_group with load_balancing and health_probe), its origins (azurerm_cdn_frontdoor_origin with priorities) and routes (azurerm_cdn_frontdoor_route with path patterns) are not exported.",
-          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
+          "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported.",
+          "A web application firewall is an azurerm_cdn_frontdoor_security_policy with an azurerm_cdn_frontdoor_firewall_policy; it is not exported."
         ]
       }
     },
