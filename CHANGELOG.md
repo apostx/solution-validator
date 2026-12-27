@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/apostx/solution-validator/compare/v0.31.1...v0.32.0) (2026-12-27)
+
+
+### Features
+
+* reach provider services through private endpoints (iteration 32) ([#107](https://github.com/apostx/solution-validator/issues/107)) ([e51ce67](https://github.com/apostx/solution-validator/commit/e51ce67ef21c5e226e0a5c224ceea3773f62f7fd))
+
 ## [0.31.1](https://github.com/apostx/solution-validator/compare/v0.31.0...v0.31.1) (2026-12-27)
 
 
