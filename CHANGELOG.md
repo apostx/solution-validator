@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.0](https://github.com/apostx/solution-validator/compare/v0.32.0...v0.33.0) (2026-12-27)
+
+
+### Features
+
+* add Azure data and messaging types (iteration 33) ([#109](https://github.com/apostx/solution-validator/issues/109)) ([c824a2d](https://github.com/apostx/solution-validator/commit/c824a2df1c8a96f44d0edd9434349efbf2da21cb))
+
 ## [0.32.0](https://github.com/apostx/solution-validator/compare/v0.31.1...v0.32.0) (2026-12-27)
 
 
