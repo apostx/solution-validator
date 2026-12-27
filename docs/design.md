@@ -503,6 +503,21 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 32)
+
+The owner approved Iteration 32 together with Iterations 33 to 40, with the recommended options. These decisions were taken on that basis:
+
+- **A new trait, not a gateway (vocabulary 17):** an interface endpoint is placed in subnets and is found through DNS, not through routes, so it is a trait of its own, `private-endpoint`, with `services` (a reference or references) and a bindable `resolves` for private DNS (default `true`). A `gateway` with `services` (Iteration 3) stays for route-based gateway endpoints.
+- **DNS decides:** when a service's name resolves to an endpoint in the source's network, the traffic goes to the endpoint, even when a NAT gateway also leads out. Filters are checked with the endpoint as the peer: the source's outbound filters and the endpoint's inbound ones (its security groups, otherwise its network's default security group, and its zone's filters). One of the endpoint's placements that allows the traffic is enough. An endpoint with private DNS off is not used and says so (`PRIVATE_ENDPOINT_NOT_RESOLVED`): the model cannot know whether a client uses the endpoint's own names.
+- **Only its own network:** components in other networks, linked or not, do not use an endpoint; sharing private DNS with spokes or a data center is not modeled.
+- **Public network access off:** a service outside every zone with a `private` endpoint is reached only through private endpoints (`SERVICE_PRIVATE`). Azure Blob Storage and Cosmos DB get a `networkAccess` property (`public` by default) bound to their endpoint's visibility; under `strict` an unset value is undecidable, so the Azure demo scenarios and fixtures now set it. AWS services have no such switch; a private API Gateway API (`endpoint: private`) is reached through an interface endpoint.
+- **Availability:** private endpoints are running components; an intent through one depends on it, so an interface endpoint in one subnet is a single point of failure. Azure private endpoints are zone-redundant (`redundancy.managed`).
+- **Keys (#97):** a new `key` trait marks the components that can be customer-managed keys. A store or function whose access levels overlap the data's actions no longer counts as one (`NETWORK_REFERENCE_INVALID`, `KEY_NOT_A_KEY`). The `aws` pack sets it on KMS keys.
+- **Routes and keys (#104):** the rule that a forwarder's route also covers the target's key (`KEY_COVERED_BY_ROUTE`) stays; `formats.md` and the `aws` pack now say why: the route stands for the integration's execution role, which has no grants of its own in the model, while a function behind the route uses its own role.
+- **Terraform:** `aws_vpc_endpoint` of type `Interface` with its subnets, security groups and private DNS (`service_name` is a note), `azurerm_private_endpoint` with a `private_service_connection` (`subresource_names` and the DNS zone group are notes), and `public_network_access_enabled` for Cosmos DB.
+- **Packs:** `aws` 0.20.0 (interface VPC endpoints; the `key` trait on KMS keys) and `azure` 0.9.0 (private endpoints; network access of Blob Storage and Cosmos DB). Both need vocabulary 17.
+- **Demo:** a function in a private subnet that processes an SQS queue: with no way out, a NAT gateway (internet) or an interface endpoint (private).
+
 ### Implementation notes (Iteration 31)
 
 The design is in "Design for Iteration 31" below; these notes record what the implementation decided on top of it.
@@ -555,7 +570,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 29, path constraints (Q51, done):** added after ArchitectMate's #87 and #88, and moved before the network iterations because two of its challenges wait for it. `reachable` gets two options: `viaEvery: true` fails when a chain that reaches the target bypasses the `via` components (#87), and `private: true` fails when a hop of the chain goes through the internet (#88). Library only.
 - **Iteration 30, peering and transit (Q43, done):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, links that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs. The design is in "Design for Iteration 30".
 - **Iteration 31, hybrid connectivity (Q44, done):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43. The design is in "Design for Iteration 31".
-- **Iteration 32, private endpoints (Q45):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
+- **Iteration 32, private endpoints (Q45, done):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
 - **Iteration 33, Azure data and messaging (Q46):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known.
 - **Iteration 34, Azure identity, routing and containers (Q47):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
 - **Iteration 35, Google Cloud pack (Q48):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
@@ -818,7 +833,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q42 | Alternatives in tasks: the `any-of` requirement, which passes when any alternative passes, fails when all fail and is undecidable otherwise; no nesting. | Decided | Iteration 28 notes |
 | Q43 | Network peering and transit gateways: a `network-link` trait, routes to other networks on both sides, non-transitive links, a `connected` filter peer, overlapping linked networks. | Decided (Iteration 30, done) | Design for Iteration 30, Implementation notes (Iteration 30) |
 | Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Decided (Iteration 31, done) | Design for Iteration 31, Implementation notes (Iteration 31) |
-| Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Approved (Iteration 32) | Proposals for Iterations 27–37 |
+| Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Decided (Iteration 32, done) | Proposals for Iterations 27–37 |
 | Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Approved (Iteration 33) | Proposals for Iterations 27–37 |
 | Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Approved (Iteration 34) | Proposals for Iterations 27–37 |
 | Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Approved (Iteration 35) | Proposals for Iterations 27–37 |
