@@ -46,7 +46,7 @@ The library follows [Semantic Versioning](https://semver.org). The public API is
 
 ## Trait vocabulary
 
-The trait vocabulary version is an integer that grows by one whenever traits or their parameters are added. A pack declares the version it needs (`vocabulary`), and the library loads packs up to its own version. A pack written for an older vocabulary keeps loading as long as the traits it uses still exist; the library never changes what an existing trait parameter means within a major version. Removing a trait or a parameter, or changing its meaning, is a major change of the library. The history of the vocabulary is in [formats.md](formats.md#trait-parameters-vocabulary-18).
+The trait vocabulary version is an integer that grows by one whenever traits or their parameters are added. A pack declares the version it needs (`vocabulary`), and the library loads packs up to its own version. A pack written for an older vocabulary keeps loading as long as the traits it uses still exist; the library never changes what an existing trait parameter means within a major version. Removing a trait or a parameter, or changing its meaning, is a major change of the library. The history of the vocabulary is in [formats.md](formats.md#trait-parameters-vocabulary-19).
 
 ## Pack versions
 
@@ -63,5 +63,5 @@ The official packs (`core`, `aws`, `azure`, `onprem`) ship with the library. A r
 ## Before 1.0
 
 - **Library:** below 1.0, a breaking change raises the minor version (for example 0.38.0 to 0.39.0), and other changes raise the patch version. In practice, every iteration has been a minor release, and verdicts may change between them. Pin an exact version, and read the changelog and the implementation notes when you upgrade (see [migration.md](migration.md)).
-- **Official packs** are 0.x versions. A caret range on a 0.x version accepts only patch releases (`^0.21.0` accepts 0.21.5, not 0.22.0), as in npm. A custom pack that requires an official pack therefore has to raise its `requires` with every minor release of that pack. Q59 proposes releasing the official packs as 1.0.0 together with the library, so that caret ranges keep working from then on.
+- **Official packs** are 0.x versions. A caret range on a 0.x version accepts only patch releases (`^0.21.0` accepts 0.21.5, not 0.22.0), as in npm. A custom pack that requires an official pack therefore has to raise its `requires` with every minor release of that pack. The official packs will be released as 1.0.0 together with the library's 1.0 (Q59), so that caret ranges keep working from then on.
 - **Formats:** the solution and task formats are still at version 1. Fields have only been added so far; no field has been removed or renamed.
