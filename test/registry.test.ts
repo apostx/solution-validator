@@ -6,7 +6,7 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.19.0",
+      "aws@0.19.1",
       "azure@0.8.0",
       "core@0.2.5",
       "onprem@0.4.0",

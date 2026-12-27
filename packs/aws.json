@@ -1,13 +1,27 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
   "vocabulary": 16,
   "requires": {
     "core": "^0.2.5"
   },
+  "ports": [
+    {
+      "id": "aws.dax",
+      "label": "DAX",
+      "protocol": "tcp",
+      "port": 8111
+    },
+    {
+      "id": "aws.dax-tls",
+      "label": "DAX with encryption in transit",
+      "protocol": "tcp",
+      "port": 9111
+    }
+  ],
   "types": [
     {
       "id": "aws.api-gateway",
@@ -2576,11 +2590,12 @@
     {
       "id": "aws.dax",
       "label": "DAX cluster",
-      "description": "DynamoDB Accelerator: a read-through and write-through cache in front of DynamoDB tables, in a VPC. Clients need permission on the cluster; the cluster's own role needs permission on the tables. Place it in subnets and attach security groups to it.",
+      "description": "DynamoDB Accelerator: a read-through and write-through cache in front of DynamoDB tables, in a VPC. Clients need permission on the cluster; the cluster's own role needs permission on the tables. Place it in subnets and attach security groups to it; clients connect on port 8111 (`aws.dax`), or 9111 (`aws.dax-tls`) with encryption in transit.",
       "category": "data-store",
       "traits": {
         "endpoint": {
-          "visibility": "private"
+          "visibility": "private",
+          "ports": ["aws.dax", "aws.dax-tls"]
         },
         "principal": {
           "grants": {
@@ -2672,7 +2687,7 @@
           }
         },
         "notes": [
-          "Set node_type, iam_role_arn (a role whose policies grant its permissions) and a subnet group with the subnets it is placed in. Clients connect on port 8111, or 9111 with encryption in transit."
+          "Set node_type, iam_role_arn (a role whose policies grant its permissions) and a subnet group with the subnets it is placed in."
         ],
         "blocks": [
           {
