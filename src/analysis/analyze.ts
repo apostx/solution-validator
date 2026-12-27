@@ -31,7 +31,8 @@ export interface AnalyzeOptions {
   readonly level?: AnalysisLevel;
   /**
    * Default: every analysis that supports the level. Analyses another one needs are added:
-   * `access` adds `connection-validity`, which reports compatibility failures.
+   * `access` adds `connection-validity`, which reports compatibility failures and unconnected
+   * components.
    */
   readonly analyses?: readonly AnalysisId[];
   /** How unset properties are treated. Default: `strict`. */

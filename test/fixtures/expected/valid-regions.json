@@ -199,7 +199,52 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "batch-a"
+              ],
+              "params": {
+                "component": "batch-a"
+              },
+              "message": "batch-a is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "batch-b"
+              ],
+              "params": {
+                "component": "batch-b"
+              },
+              "message": "batch-b is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "orders"
+              ],
+              "params": {
+                "component": "orders"
+              },
+              "message": "orders is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "sessions"
+              ],
+              "params": {
+                "component": "sessions"
+              },
+              "message": "sessions is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",
@@ -2136,7 +2181,52 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "batch-a"
+              ],
+              "params": {
+                "component": "batch-a"
+              },
+              "message": "batch-a is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "batch-b"
+              ],
+              "params": {
+                "component": "batch-b"
+              },
+              "message": "batch-b is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "orders"
+              ],
+              "params": {
+                "component": "orders"
+              },
+              "message": "orders is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "sessions"
+              ],
+              "params": {
+                "component": "sessions"
+              },
+              "message": "sessions is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",
@@ -4074,7 +4164,52 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "batch-a"
+              ],
+              "params": {
+                "component": "batch-a"
+              },
+              "message": "batch-a is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "batch-b"
+              ],
+              "params": {
+                "component": "batch-b"
+              },
+              "message": "batch-b is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "orders"
+              ],
+              "params": {
+                "component": "orders"
+              },
+              "message": "orders is not connected to the rest of the solution."
+            },
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "sessions"
+              ],
+              "params": {
+                "component": "sessions"
+              },
+              "message": "sessions is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",

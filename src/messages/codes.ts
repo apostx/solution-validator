@@ -238,6 +238,14 @@ export const FINDING_CODES = {
     description:
       "No accepts rule of the target's type allows the intent's action and port from the source's type.",
   },
+  COMPONENT_UNCONNECTED: {
+    severity: "warning",
+    source: "connection-validity",
+    template: "{component} is not connected to the rest of the solution.",
+    description:
+      "No intent names the component and no other component refers to it; a component that intents cannot name, such as a zone or a filter, also refers to nothing and is not placed in a zone or holding one. It may have been forgotten.",
+  },
+
   CONNECTION_RULES_MISSING: {
     severity: "warning",
     source: "connection-validity",

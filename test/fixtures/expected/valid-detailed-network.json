@@ -111,7 +111,19 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "other-vpc"
+              ],
+              "params": {
+                "component": "other-vpc"
+              },
+              "message": "other-vpc is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",
@@ -642,7 +654,19 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "other-vpc"
+              ],
+              "params": {
+                "component": "other-vpc"
+              },
+              "message": "other-vpc is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",
@@ -1174,7 +1198,19 @@
             "fail": 0,
             "undecidable": 0
           },
-          "findings": []
+          "findings": [
+            {
+              "code": "COMPONENT_UNCONNECTED",
+              "severity": "warning",
+              "subjects": [
+                "other-vpc"
+              ],
+              "params": {
+                "component": "other-vpc"
+              },
+              "message": "other-vpc is not connected to the rest of the solution."
+            }
+          ]
         },
         {
           "id": "access",

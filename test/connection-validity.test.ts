@@ -22,6 +22,11 @@ function connectionReport(
   return report;
 }
 
+/** The findings about intents, without those about unconnected components. */
+function intentFindings(report: ConnectionValidityReport) {
+  return report.findings.filter((finding) => finding.code !== "COMPONENT_UNCONNECTED");
+}
+
 const serverless = [
   { id: "users", type: "core.internet" },
   { id: "api", type: "aws.api-gateway" },
@@ -34,6 +39,79 @@ function verdictOf(intent: Omit<Intent, "id">): string | undefined {
   return connectionReport(serverless, [{ id: "x", ...intent }]).intents[0]?.verdict;
 }
 
+describe("unconnected components (Q52)", () => {
+  function unconnected(solution: Record<string, unknown>) {
+    const parsed = parseSolution({ schemaVersion: 1, intents: [], ...solution }, officialRegistry);
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.findings));
+    const report = analyze(parsed.model).analyses.find((r) => r.id === "connection-validity");
+    if (report?.id !== "connection-validity") throw new Error("missing report");
+    return report.findings
+      .filter((finding) => finding.code === "COMPONENT_UNCONNECTED")
+      .map((finding) => finding.subjects[0]);
+  }
+
+  it("reports components that no intent names and nothing refers to", () => {
+    expect(
+      unconnected({
+        packs: ["core", "aws"],
+        components: [
+          { id: "users", type: "core.internet" },
+          {
+            id: "api",
+            type: "aws.api-gateway",
+            properties: { routes: [{ path: "/", target: "fn" }] },
+          },
+          { id: "fn", type: "aws.lambda" },
+          {
+            id: "forgotten",
+            type: "aws.lambda",
+            properties: { permissions: [{ resource: "table", access: "read" }] },
+          },
+          { id: "table", type: "aws.dynamodb" },
+          { id: "key", type: "aws.kms-key" },
+          { id: "jobs", type: "aws.sqs", properties: { kmsKey: "key" } },
+        ],
+        intents: [{ id: "i", from: "users", to: "api", action: "invoke" }],
+      }),
+    ).toEqual(["forgotten", "jobs"]);
+  });
+
+  it("counts references and placement for components that intents cannot name", () => {
+    expect(
+      unconnected({
+        packs: ["core", "aws"],
+        components: [
+          { id: "vpc", type: "aws.vpc", properties: { cidrBlock: "10.0.0.0/16" } },
+          {
+            id: "subnet",
+            type: "aws.subnet",
+            placement: ["vpc"],
+            properties: { cidrBlock: "10.0.1.0/24" },
+          },
+          { id: "lonely-vpc", type: "aws.vpc", properties: { cidrBlock: "10.1.0.0/16" } },
+          { id: "web", type: "aws.ec2", placement: ["subnet"] },
+          { id: "sg", type: "aws.security-group", properties: { attachedTo: ["web"] } },
+          { id: "unused-sg", type: "aws.security-group", properties: { attachedTo: [] } },
+          { id: "routes", type: "aws.route-table", properties: { associations: ["subnet"] } },
+        ],
+      }),
+    ).toEqual(["lonely-vpc", "unused-sg", "web"]);
+  });
+
+  it("reports nothing for a fully connected solution", () => {
+    expect(
+      unconnected({
+        packs: ["core", "aws"],
+        components: [
+          { id: "users", type: "core.internet" },
+          { id: "api", type: "aws.api-gateway" },
+        ],
+        intents: [{ id: "i", from: "users", to: "api", action: "invoke" }],
+      }),
+    ).toEqual([]);
+  });
+});
+
 describe("connection-validity", () => {
   it("accepts API Gateway invoking Lambda", () => {
     expect(verdictOf({ from: "api", to: "fn", action: "invoke" })).toBe("pass");
@@ -44,7 +122,7 @@ describe("connection-validity", () => {
       { id: "x", from: "bucket", to: "table", action: "write" },
     ]);
     expect(report.intents[0]?.verdict).toBe("fail");
-    expect(report.findings.map((finding) => finding.message)).toEqual([
+    expect(intentFindings(report).map((finding) => finding.message)).toEqual([
       "Intent x: aws.dynamodb does not accept write from aws.s3.",
     ]);
   });
@@ -127,7 +205,7 @@ describe("connection-validity", () => {
       "PURPOSE_MISSING",
       "ACTION_UNDEFINED",
     ]);
-    expect(report.findings).toEqual([]);
+    expect(intentFindings(report)).toEqual([]);
   });
 
   it("explains a pass with the matching rule", () => {
