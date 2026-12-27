@@ -17,6 +17,7 @@ import defaultSecurityGroup from "./scenarios/default-security-group.json";
 import dnsFailover from "./scenarios/dns-failover.json";
 import dualStack from "./scenarios/dual-stack.json";
 import encryptedOrders from "./scenarios/encrypted-orders.json";
+import fanOutOrders from "./scenarios/fan-out-orders.json";
 import hardenedSettings from "./scenarios/hardened-settings.json";
 import highAvailability from "./scenarios/high-availability.json";
 import hybridConnectivity from "./scenarios/hybrid-connectivity.json";
@@ -63,6 +64,7 @@ export const SCENARIOS: Scenario[] = [
   defaultSecurityGroup as Scenario,
   containersAndCaches as Scenario,
   decoupledOrders as Scenario,
+  fanOutOrders as Scenario,
   encryptedOrders as Scenario,
   signedInOrders as Scenario,
   multiRegion as Scenario,

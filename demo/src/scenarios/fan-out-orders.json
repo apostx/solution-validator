@@ -1,0 +1,262 @@
+{
+  "id": "fan-out-orders",
+  "title": "Every order to every consumer (SNS fan-out)",
+  "description": "Every order must reach both the fulfilment function and the analytics function. Both receive from the same SQS queue, so each order goes to only one of them (competing consumers), and the task's requirements fail although a chain exists to each store. Give the analytics function a queue of its own, subscribed to the topic, and watch the requirements pass. A topic or a stream gives every receiver every message; a queue gives each message to one.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "customers",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "accept"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 220,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "accept",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "topic",
+              "access": "send"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "topic",
+        "type": "aws.sns",
+        "properties": {
+          "subscriptions": [
+            {
+              "target": "orders-queue"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 660,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "orders-queue",
+        "type": "aws.sqs",
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "fulfil",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-queue",
+              "access": "receive"
+            },
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1100,
+            "y": 90
+          }
+        }
+      },
+      {
+        "id": "analytics",
+        "type": "aws.lambda",
+        "properties": {
+          "permissions": [
+            {
+              "resource": "orders-queue",
+              "access": "receive"
+            },
+            {
+              "resource": "events",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1100,
+            "y": 330
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "meta": {
+          "position": {
+            "x": 1320,
+            "y": 90
+          }
+        }
+      },
+      {
+        "id": "events",
+        "type": "aws.s3",
+        "meta": {
+          "position": {
+            "x": 1320,
+            "y": 330
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "customers-api",
+        "from": "customers",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "api-accept",
+        "from": "api",
+        "to": "accept",
+        "action": "invoke"
+      },
+      {
+        "id": "accept-topic",
+        "from": "accept",
+        "to": "topic",
+        "action": "send"
+      },
+      {
+        "id": "topic-queue",
+        "from": "topic",
+        "to": "orders-queue",
+        "action": "send"
+      },
+      {
+        "id": "fulfil-queue",
+        "from": "fulfil",
+        "to": "orders-queue",
+        "action": "receive"
+      },
+      {
+        "id": "analytics-queue",
+        "from": "analytics",
+        "to": "orders-queue",
+        "action": "receive"
+      },
+      {
+        "id": "fulfil-orders",
+        "from": "fulfil",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "analytics-events",
+        "from": "analytics",
+        "to": "events",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "fan-out-orders",
+    "title": "Every order to every consumer",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "customers",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Every order reaches the orders table through the topic.",
+        "from": {
+          "id": "customers"
+        },
+        "to": {
+          "type": "aws.dynamodb"
+        },
+        "action": "write",
+        "via": [
+          {
+            "type": "aws.sns"
+          }
+        ],
+        "everyMessage": true
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "Every order reaches the analytics bucket through the topic.",
+        "from": {
+          "id": "customers"
+        },
+        "to": {
+          "type": "aws.s3"
+        },
+        "action": "write",
+        "via": [
+          {
+            "type": "aws.sns"
+          }
+        ],
+        "everyMessage": true
+      },
+      {
+        "id": "r3",
+        "type": "not-reachable",
+        "description": "No data store is directly accessible from the internet.",
+        "from": {
+          "id": "customers"
+        },
+        "to": {
+          "category": "data-store"
+        }
+      }
+    ]
+  }
+}

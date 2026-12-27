@@ -436,6 +436,17 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
   // With `private`, an intent counts only when its traffic avoids the internet.
   const privately = requirement.private === true;
   const every = requirement.viaEvery === true && via.length > 0;
+  // With `everyMessage`, an intent out of a component that splits its messages among several
+  // receivers does not count: surely when it may split them, possibly when it surely does.
+  const splits =
+    requirement.everyMessage === true ? messageSplits(context, intentVerdicts) : undefined;
+  const splitting = (sure: boolean) => (intent: Intent) => {
+    const split = splits?.get(flow(intent).from);
+    if (!split) return false;
+    return sure
+      ? split.delivery !== "every-receiver" && split.possible.length > 1
+      : split.delivery === "one-receiver" && split.sure.length > 1;
+  };
   const privateHop = (intent: Intent): "yes" | "no" | "unknown" => {
     const network = context.intentNetworks.get(intent.id);
     return network === "private" ? "yes" : network === "internet" ? "no" : "unknown";
@@ -449,8 +460,12 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     sure: boolean,
     mode: "via" | "any" | "bypass",
     checkPrivate: boolean,
+    checkMessages = splits !== undefined && mode === "via",
   ): Intent[] | undefined => {
     const need = mode === "any" ? 0 : via.length;
+    const skipPrivate = (intent: Intent) =>
+      sure ? privateHop(intent) !== "yes" : privateHop(intent) === "no";
+    const skipSplit = splitting(sure);
     return findChain({
       model,
       intents,
@@ -463,14 +478,31 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       advance: (intent, passed) =>
         passed < need && via[passed]?.has(flow(intent).to) ? passed + 1 : passed,
       bypass: mode === "bypass",
-      ...(checkPrivate
+      ...(checkPrivate || checkMessages
         ? {
             skip: (intent: Intent) =>
-              sure ? privateHop(intent) !== "yes" : privateHop(intent) === "no",
+              (checkPrivate && skipPrivate(intent)) || (checkMessages && skipSplit(intent)),
           }
         : {}),
     });
   };
+  // The components on a chain that may split, or surely split, its messages.
+  const splitsOn = (found: readonly Intent[], sure: boolean): Evidence[] =>
+    found.flatMap((intent) => {
+      const from = flow(intent).from;
+      const split = splits?.get(from);
+      if (!split || !(sure ? splitting(false)(intent) : splitting(true)(intent))) return [];
+      const receivers = (sure ? split.sure : split.possible).join(", ");
+      return sure
+        ? [
+            createEvidence("MESSAGES_SPLIT", {
+              component: from,
+              receivers,
+              path: describeChain(model, found),
+            }),
+          ]
+        : [...split.evidence, createEvidence("MESSAGES_MAY_SPLIT", { component: from, receivers })];
+    });
   const viaText = (requirement.via ?? []).map(describeSelector).join(", then ");
 
   const steps = (found: readonly Intent[]) => chainSteps(model, intentVerdicts, found);
@@ -527,6 +559,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
         createEvidence("PATH_FOUND", { path }),
         ...(privately ? [createEvidence("PATH_PRIVATE", { path })] : []),
         ...(every ? [createEvidence("PATH_ONLY_VIA", { via: viaText })] : []),
+        ...(splits ? [createEvidence("PATH_EVERY_MESSAGE", { path })] : []),
         ...portEvidence(passing),
       ],
       chain: steps(passing),
@@ -543,6 +576,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       verdict: "undecidable",
       evidence: [
         ...undecidableEvidence(possible),
+        ...splitsOn(possible, false),
         ...(unknownNetwork.length > 0
           ? [
               createEvidence("NETWORK_PATH_UNKNOWN", {
@@ -554,6 +588,11 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       ],
       chain: steps(possible),
     };
+  }
+  if (splits) {
+    const split = search(true, "via", privately, false);
+    const evidence = split ? splitsOn(split, true) : [];
+    if (split && evidence.length > 0) return { verdict: "fail", evidence, chain: steps(split) };
   }
   if (privately) {
     const open = search(true, "via", false);
@@ -710,6 +749,55 @@ function chainEnd(
     if (used === undefined) return "unknown";
     return samePurposePort(model, port, used) ? "yes" : "no";
   };
+}
+
+interface MessageSplit {
+  /** Whether each message goes to one receiver; `unknown` when the delivery is not known. */
+  delivery: "one-receiver" | "every-receiver" | "unknown";
+  /** Why the delivery is not known. */
+  evidence: Evidence[];
+  /** The components that receive from it through passing intents, sorted. */
+  sure: string[];
+  /** The components that receive from it through passing or undecidable intents, sorted. */
+  possible: string[];
+}
+
+/** The components with the `messaging` trait, with their delivery and receivers. */
+function messageSplits(
+  context: RequirementContext,
+  verdicts: Map<string, Verdict>,
+): Map<string, MessageSplit> {
+  const { model } = context;
+  const splits = new Map<string, MessageSplit>();
+  for (const component of model.components) {
+    const type = model.getType(component);
+    const params = type?.traits.messaging;
+    if (!type || !params || splits.has(component.id)) continue;
+    const value = context.access.resolver.resolve(component, type, params.delivery);
+    const delivery =
+      value.known && (value.value === "one-receiver" || value.value === "every-receiver")
+        ? value.value
+        : "unknown";
+    const evidence = !value.known
+      ? value.evidence
+      : delivery === "unknown"
+        ? invalidValue(component, params.delivery).evidence
+        : value.evidence;
+    splits.set(component.id, { delivery, evidence, sure: [], possible: [] });
+  }
+  for (const intent of model.intents) {
+    const { from, to } = dataFlow(model, intent);
+    const split = splits.get(from);
+    const verdict = verdicts.get(intent.id);
+    if (!split || verdict === undefined || verdict === "fail") continue;
+    if (verdict === "pass" && !split.sure.includes(to)) split.sure.push(to);
+    if (!split.possible.includes(to)) split.possible.push(to);
+  }
+  for (const split of splits.values()) {
+    split.sure.sort(compareStrings);
+    split.possible.sort(compareStrings);
+  }
+  return splits;
 }
 
 interface ChainSearch {

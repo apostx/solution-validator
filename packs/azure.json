@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), messaging (Service Bus, Event Hubs, Event Grid), data (Azure SQL Database, Azure Cache for Redis, Azure Files), security (Key Vault keys and secrets, Microsoft Entra ID), web (Application Gateway, Azure Load Balancer, virtual machines, scale sets), containers (AKS), global routing (Traffic Manager, Front Door, DNS records), networking (virtual networks, subnets, route tables, NAT gateways, Azure Firewall, network security groups, private endpoints, peering, VPN and ExpressRoute) and backups (Recovery Services vaults).",
-  "vocabulary": 18,
+  "vocabulary": 20,
   "requires": {
     "core": "^0.2.7"
   },
@@ -659,6 +659,9 @@
         "controls": {
           "encryption-in-transit": true,
           "dead-letter-queue": true
+        },
+        "messaging": {
+          "delivery": "one-receiver"
         }
       },
       "accepts": [
@@ -768,6 +771,9 @@
         "controls": {
           "encryption-in-transit": true,
           "dead-letter-queue": true
+        },
+        "messaging": {
+          "delivery": "every-receiver"
         }
       },
       "accepts": [
@@ -915,6 +921,9 @@
         },
         "controls": {
           "encryption-in-transit": true
+        },
+        "messaging": {
+          "delivery": "every-receiver"
         }
       },
       "accepts": [
@@ -1023,6 +1032,9 @@
           "dead-letter-queue": {
             "property": "deadLetter"
           }
+        },
+        "messaging": {
+          "delivery": "every-receiver"
         }
       },
       "accepts": [

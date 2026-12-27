@@ -73,6 +73,12 @@ export const ReachableRequirement = Type.Object(
      * it to. Uses the access analysis's `network` of each intent.
      */
     private: Type.Optional(Type.Boolean()),
+    /**
+     * Every message the chain carries reaches a target: the chain may not pass a component that
+     * gives each message to one of several receivers, as a queue that more than one component
+     * receives from does (competing consumers). Uses the `messaging` trait's `delivery`.
+     */
+    everyMessage: Type.Optional(Type.Boolean()),
   },
   closed,
 );

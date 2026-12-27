@@ -503,6 +503,30 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 42)
+
+The owner approved the recommendation for ArchitectMate's #99 (Q57).
+
+- **The `messaging` trait (vocabulary 20)** has one parameter, `delivery`, which is bindable:
+  - `one-receiver`: each message goes to one of the components that receive from it, as with a queue's competing consumers;
+  - `every-receiver`: every receiver gets every message, as with a topic's subscriptions or a stream's readers.
+
+  The proposal named this "a messaging trait", and no existing trait fitted, so the trait is new. `access-controlled` is about who may use a component, not how it delivers messages.
+- **Receivers** of a component are the components that its intents carry data to: the targets of its forward intents, and the sources of `receive` intents, whose data flows in reverse. Receivers whose intents fail do not count, because they cannot take messages. A receiver with several intents counts once.
+- **`everyMessage` on `reachable`.** While the chain is searched, the step out of a component is left out when the component splits its messages:
+  - for a passing chain, when its delivery is not `every-receiver` and two or more components may receive from it (through passing or undecidable intents);
+  - for a possible chain, when its delivery is `one-receiver` and two or more components surely receive from it (through passing intents).
+
+  If no possible chain is left but a passing chain exists without the option, the requirement fails with `MESSAGES_SPLIT`, naming the first component on that chain that splits. Otherwise the result is the same as without the option. A pass says `PATH_EVERY_MESSAGE`, and an undecidable result names the components that may split (`MESSAGES_MAY_SPLIT`), with the reason when their delivery is not known. `viaEvery`'s bypass searches are not affected.
+- **Packs:**
+  - `aws` 0.23.0: SQS is `one-receiver`; SNS, Kinesis and EventBridge are `every-receiver`.
+  - `azure` 0.14.0: the Service Bus queue is `one-receiver`; the Service Bus topic, Event Hubs and the Event Grid topic are `every-receiver`.
+  - `onprem` 0.6.0: the message broker binds `delivery` to a new property without a default. A broker can work both ways (a RabbitMQ queue, or Kafka consumers in their own consumer groups), so an unset delivery with several consumers is undecidable.
+
+  All three packs now need vocabulary 20.
+- **Results:** no existing result changes, because only the new option reads the trait.
+- **Demo:** the #99 fan-out, with one queue shared by two functions, whose task fails until each function gets a queue of its own.
+
 ### Implementation notes (Iteration 41)
 
 The owner approved the recommended options of Q55 to Q59 together. Iteration 41 does the engine work that Iteration 35 (Google Cloud) waited for and the 0.x part of Q58. Iteration 42 does Q57, and Iteration 35 follows. Q59 applies when 1.0 is released.
@@ -979,6 +1003,6 @@ Today traffic between two networks only goes through the internet: a private end
 | Q54 | More on-premises types: a message broker and a directory service. | Decided (Iteration 40, done) | Proposals for Iterations 27–40 |
 | Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Decided: option A (Iteration 41, done) | Proposal after the check for Iteration 35 |
 | Q56 | Private Google Access: a zone whose components reach provider services without a way out. | Decided: option A (Iteration 41, done) | Proposal after the check for Iteration 35 |
-| Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Decided: the recommendation (Iteration 42) | Proposal for #99 |
+| Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Decided: the recommendation (Iteration 42, done) | Proposal for #99 |
 | Q58 | Three public names that do not follow the pattern (`ParseResult`, `ComponentType`, `TerraformBlock`). | Decided: option A (Iteration 41, done) | Proposal for names before 1.0 |
 | Q59 | Official packs as 1.0.0 with the library's 1.0, so that caret ranges of custom packs keep working. | Decided: option A | Proposal for official pack versions at 1.0 |
