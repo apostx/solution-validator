@@ -194,6 +194,10 @@ resource "aws_backup_plan" "nightly" {
     rule_name                = "nightly"
     target_vault_name        = var.backup_vault_name
     enable_continuous_backup = false
+
+    lifecycle {
+      delete_after = 90
+    }
   }
 }
 

@@ -265,12 +265,26 @@ function checkTerraform(
     findings.push(
       createFinding("PACK_REFERENCE_UNKNOWN", [packId, type.id], { path, pack: packId, kind, id }),
     );
-  const properties = type.properties ?? {};
-  const itemFields = (property: string | undefined): Record<string, unknown> | undefined => {
-    const schema = property === undefined ? undefined : properties[property];
-    return schema?.type === "array" && schema.items.type === "object"
-      ? schema.items.properties
-      : undefined;
+  const properties: Record<string, unknown> = type.properties ?? {};
+  /**
+   * The fields that values read inside `each` of an array property: the item schema's fields
+   * for arrays of objects, the outer fields for arrays of plain values; undefined when the
+   * property is not an array.
+   */
+  const itemFields = (
+    names: Record<string, unknown>,
+    property: string,
+  ): Record<string, unknown> | undefined => {
+    const schema = names[property] as
+      | { type?: string; items?: { type?: string; properties?: Record<string, unknown> } }
+      | undefined;
+    if (schema?.type !== "array") return undefined;
+    return schema.items?.type === "object" ? (schema.items.properties ?? {}) : names;
+  };
+  const checkWhere = (where: Record<string, unknown> | undefined, path: string, names: object) => {
+    for (const field of Object.keys(where ?? {})) {
+      if (!(field in names)) unknown(`${path}/where/${field}`, "property", field);
+    }
   };
   const checkValues = (
     values: Record<string, TerraformValue> | undefined,
@@ -281,6 +295,10 @@ function checkTerraform(
       const at = `${path}/${argument}`;
       const names = fields ?? properties;
       if ("property" in spec && !(spec.property in names)) unknown(at, "property", spec.property);
+      if ("typeOf" in spec) {
+        if (!(spec.typeOf in names)) unknown(at, "property", spec.typeOf);
+        for (const id of Object.keys(spec.map)) if (!isVisible("type", id)) unknown(at, "type", id);
+      }
       if (
         "reference" in spec &&
         spec.reference !== "placement" &&
@@ -307,25 +325,43 @@ function checkTerraform(
       }
     }
   };
-  const checkResource = (
-    resource: Pick<TerraformMapping, "attributes" | "blocks">,
+  interface Block {
+    readonly each?: string;
+    readonly where?: Record<string, unknown>;
+    readonly attributes: Record<string, TerraformValue>;
+    readonly blocks?: readonly Block[];
+  }
+  const checkBlocks = (
+    blocks: readonly Block[] | undefined,
     path: string,
+    outer: Record<string, unknown>,
   ) => {
-    checkValues(resource.attributes, `${path}/attributes`, undefined);
-    (resource.blocks ?? []).forEach((block, index) => {
+    (blocks ?? []).forEach((block, index) => {
       const at = `${path}/blocks/${index}`;
-      const fields = itemFields(block.each);
-      if (block.each !== undefined && !fields) unknown(`${at}/each`, "property", block.each);
+      let fields = outer;
+      if (block.each !== undefined) {
+        const items = itemFields(outer, block.each);
+        if (!items) unknown(`${at}/each`, "property", block.each);
+        fields = items ?? outer;
+      }
+      checkWhere(block.where, at, fields);
       checkValues(block.attributes, `${at}/attributes`, fields);
+      checkBlocks(block.blocks, at, fields);
     });
   };
-  checkResource(mapping, `${base}/terraform`);
+  checkValues(mapping.attributes, `${base}/terraform/attributes`, undefined);
+  checkBlocks(mapping.blocks, `${base}/terraform`, properties);
   (mapping.extra ?? []).forEach((extra, index) => {
     const at = `${base}/terraform/extra/${index}`;
-    if (extra.each !== undefined && !(extra.each in properties)) {
-      unknown(`${at}/each`, "property", extra.each);
+    let fields = properties;
+    if (extra.each !== undefined) {
+      const items = itemFields(properties, extra.each);
+      if (!items) unknown(`${at}/each`, "property", extra.each);
+      fields = items ?? properties;
     }
-    checkResource(extra, at);
+    checkWhere(extra.where, at, properties);
+    checkValues(extra.attributes, `${at}/attributes`, fields);
+    checkBlocks(extra.blocks, at, fields);
   });
   return findings;
 }

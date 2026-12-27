@@ -21,6 +21,18 @@ resource "aws_sns_topic" "orders-topic" {
   name = "orders-topic"
 }
 
+resource "aws_sns_topic_subscription" "orders-topic_subscription_0" {
+  topic_arn = aws_sns_topic.orders-topic.arn
+  protocol  = "sqs"
+  endpoint  = aws_sqs_queue.orders-queue.arn
+}
+
+resource "aws_sns_topic_subscription" "orders-topic_subscription_1" {
+  topic_arn = aws_sns_topic.orders-topic.arn
+  protocol  = "lambda"
+  endpoint  = aws_lambda_function.audit.arn
+}
+
 resource "aws_sqs_queue" "orders-queue" {
   name = "orders-queue"
 }

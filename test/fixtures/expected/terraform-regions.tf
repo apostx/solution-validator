@@ -47,6 +47,10 @@ resource "aws_s3_bucket_public_access_block" "assets-us_public_access" {
 resource "aws_dynamodb_table" "orders" {
   name   = "orders"
   region = "eu-central-1"
+
+  replica {
+    region_name = "us-east-1"
+  }
 }
 
 resource "aws_dynamodb_table" "sessions" {
