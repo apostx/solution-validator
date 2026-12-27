@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.0](https://github.com/apostx/solution-validator/compare/v0.38.0...v0.39.0) (2026-12-27)
+
+
+### Features
+
+* review the public API before 1.0 (Iteration 37) ([#121](https://github.com/apostx/solution-validator/issues/121)) ([0f26ac1](https://github.com/apostx/solution-validator/commit/0f26ac10154770f907b224829c5c9102c922e6c0))
+
 ## [0.38.0](https://github.com/apostx/solution-validator/compare/v0.37.0...v0.38.0) (2026-12-27)
 
 
