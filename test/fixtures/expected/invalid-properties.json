@@ -9,7 +9,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 20,
+      "vocabulary": 21,
       "packs": [
         {
           "id": "aws",
@@ -483,7 +483,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 20,
+      "vocabulary": 21,
       "packs": [
         {
           "id": "aws",
@@ -957,7 +957,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 20,
+      "vocabulary": 21,
       "packs": [
         {
           "id": "aws",

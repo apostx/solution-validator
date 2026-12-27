@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "gcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "label": "Google Cloud",
   "description": "Serverless (Cloud Run, Cloud Functions, Firestore, Cloud Storage), messaging (Pub/Sub topics and subscriptions), data (Cloud SQL), web (Compute Engine, Cloud Load Balancing, Cloud DNS) and networking (VPC networks, subnets with Private Google Access, firewall rules with priorities, Cloud NAT).",
-  "vocabulary": 20,
+  "vocabulary": 21,
   "requires": {
     "core": "^0.2.8"
   },
@@ -111,7 +111,7 @@
       "id": "gcp.firewall-rule",
       "label": "Firewall rule",
       "category": "network",
-      "description": "A VPC firewall rule for the components it targets (instances with a target tag or service account; list them). All the rules that target a component are evaluated together, by priority (lower first, deny before allow at equal priority); then the implied rules deny incoming and allow outgoing traffic. A rule for every instance of the network lists all of them. Stateful: replies are allowed.",
+      "description": "A VPC firewall rule for the components it targets: the instances with a target tag or service account (list them), or every instance in a subnet (target the subnet). For a rule without target tags, which applies to every instance of the network, target all its subnets: a load balancer or Cloud SQL instance placed in the network itself is not subject to firewall rules. All the rules that target a component are evaluated together, by priority (lower first, deny before allow at equal priority); then the implied rules deny incoming and allow outgoing traffic. Stateful: replies are allowed.",
       "traits": {
         "traffic-filter": {
           "stateful": true,
@@ -122,6 +122,7 @@
           "targets": {
             "property": "targets"
           },
+          "zoneMembers": true,
           "priority": {
             "property": "priority"
           },
@@ -171,7 +172,7 @@
         "targets": {
           "type": "array",
           "title": "Targets",
-          "description": "The components it applies to: the instances its target tags or service accounts select.",
+          "description": "The components it applies to: the instances its target tags or service accounts select, or subnets, for every instance placed in them.",
           "items": {
             "type": "string",
             "x-component-ref": true
@@ -1140,13 +1141,14 @@
       "id": "gcp.cloud-sql",
       "label": "Cloud SQL instance",
       "category": "data-store",
-      "description": "A managed PostgreSQL, MySQL or SQL Server instance. With a private IP address, place it in its VPC network (not in a subnet): it gets an address from the network's private services access range, and the network's firewall rules do not apply to it. With only a public IP address, leave it outside every network; callers in a network then need an external IP address or Cloud NAT. Private Google Access does not reach a public IP address, but the analysis cannot tell it apart from Google APIs yet and lets subnets with Private Google Access reach it.",
+      "description": "A managed PostgreSQL, MySQL or SQL Server instance. With a private IP address, place it in its VPC network (not in a subnet): it gets an address from the network's private services access range, and the network's firewall rules do not apply to it. With only a public IP address, leave it outside every network; callers in a network then need an external IP address or Cloud NAT, because Private Google Access does not reach it.",
       "traits": {
         "endpoint": {
           "visibility": {
             "property": "endpoint"
           },
-          "ports": ["postgresql", "mysql", "mssql"]
+          "ports": ["postgresql", "mysql", "mssql"],
+          "privateServiceAccess": false
         },
         "redundancy": {
           "managed": {
@@ -1356,13 +1358,14 @@
       "id": "gcp.load-balancer",
       "label": "Cloud Load Balancing",
       "category": "edge",
-      "description": "An Application Load Balancer that distributes HTTP(S) requests to its backends and only to healthy ones: instances, Cloud Run services and Cloud Functions (serverless NEGs) and buckets. Place it in the VPC network of its instance backends (not in a subnet), so it reaches their internal addresses; the firewall rules for its traffic name it as the peer (in Google Cloud, the ranges 130.211.0.0/22 and 35.191.0.0/16). Serverless and bucket backends need no placement; they still need their own public access or IAM roles. Without a placement, the analysis lets subnets with Private Google Access reach it, which Google Cloud does not.",
+      "description": "An Application Load Balancer that distributes HTTP(S) requests to its backends and only to healthy ones: instances, Cloud Run services and Cloud Functions (serverless NEGs) and buckets. Place it in the VPC network of its instance backends (not in a subnet), so it reaches their internal addresses; the firewall rules for its traffic name it as the peer (in Google Cloud, the ranges 130.211.0.0/22 and 35.191.0.0/16). Serverless and bucket backends need no placement; they still need their own public access or IAM roles. Private Google Access does not reach a load balancer.",
       "traits": {
         "endpoint": {
           "visibility": {
             "property": "scheme"
           },
-          "ports": ["http", "https"]
+          "ports": ["http", "https"],
+          "privateServiceAccess": false
         },
         "forwarder": {
           "routes": {
@@ -1480,11 +1483,12 @@
       "id": "gcp.dns-record",
       "label": "Cloud DNS record",
       "category": "edge",
-      "description": "A record set in a Cloud DNS managed zone, such as a custom domain for a load balancer. With a routing policy (weighted round robin or geolocation) it points to several targets. Health-checked routing policies are not modeled.",
+      "description": "A record set in a Cloud DNS managed zone, such as a custom domain for a load balancer. With a routing policy (weighted round robin or geolocation) it points to several targets. Health-checked routing policies are not modeled. Private Google Access does not reach the addresses it points to.",
       "traits": {
         "endpoint": {
           "visibility": "public",
-          "ports": ["http", "https"]
+          "ports": ["http", "https"],
+          "privateServiceAccess": false
         },
         "forwarder": {
           "routes": {

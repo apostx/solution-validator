@@ -9,7 +9,7 @@ describe("createRegistry", () => {
       "aws@0.23.0",
       "azure@0.14.0",
       "core@0.2.8",
-      "gcp@0.1.0",
+      "gcp@0.2.0",
       "onprem@0.6.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -145,6 +145,20 @@ describe("createRegistry", () => {
       "gateway.translates": 12,
       "forwarder.healthChecks": 13,
       controls: 14,
+      "network-link": 15,
+      "network-link.hub": 16,
+      "network-link.ends": 16,
+      "network-link.overInternet": 16,
+      "network-link.transit": 16,
+      "router.propagates": 16,
+      "private-endpoint": 17,
+      key: 17,
+      "encryption.keyUsedBy": 18,
+      "traffic-filter.priority": 19,
+      "zone.privateServiceAccess": 19,
+      messaging: 20,
+      "endpoint.privateServiceAccess": 21,
+      "traffic-filter.zoneMembers": 21,
     };
     for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
       let needed = 1;

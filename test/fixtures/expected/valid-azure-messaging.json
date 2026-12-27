@@ -9,7 +9,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 20,
+      "vocabulary": 21,
       "packs": [
         {
           "id": "azure",
@@ -1228,7 +1228,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 20,
+      "vocabulary": 21,
       "packs": [
         {
           "id": "azure",
@@ -2461,7 +2461,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 20,
+      "vocabulary": 21,
       "packs": [
         {
           "id": "azure",
