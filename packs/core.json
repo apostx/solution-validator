@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "label": "Core",
   "description": "Provider-neutral basics: common categories, actions, ports, configuration controls and the internet.",
   "vocabulary": 14,
@@ -128,6 +128,18 @@
       "label": "NFS",
       "protocol": "tcp",
       "port": 2049
+    },
+    {
+      "id": "mssql",
+      "label": "Microsoft SQL Server",
+      "protocol": "tcp",
+      "port": 1433
+    },
+    {
+      "id": "smb",
+      "label": "SMB",
+      "protocol": "tcp",
+      "port": 445
     }
   ],
   "controls": [
