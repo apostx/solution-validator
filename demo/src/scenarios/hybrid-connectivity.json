@@ -1,0 +1,213 @@
+{
+  "id": "hybrid-connectivity",
+  "title": "Hybrid connectivity (VPN, Direct Connect)",
+  "description": "A VPC reaches a database in the data center through a Site-to-Site VPN that ends on the data center's firewall. r1 fails: app-routes has no route to the data center, and the firewall has no rule for the VPC. Add the route { destination: dc, gateway: vgw } to app-routes (or vgw to its route propagation) and an inbound rule for app-vpc on postgresql to fw, and r1 passes. r2 still fails, because a VPN crosses the internet. Replace the VPN with a Direct Connect connection (gateway vgw, site dc, device fw, location EqDC2): r2 passes, and the availability analysis warns that one location is a single point of failure. Keeping the VPN as a backup removes that warning, but traffic may cross the internet again.",
+  "packs": ["core", "aws", "onprem"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws", "onprem"],
+    "components": [
+      {
+        "id": "app-vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16",
+          "region": "eu-west-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "app-subnet",
+        "type": "aws.subnet",
+        "placement": ["app-vpc"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24",
+          "availabilityZone": "eu-west-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "app",
+        "type": "aws.ec2",
+        "placement": ["app-subnet"],
+        "properties": {
+          "endpoint": "private"
+        },
+        "roles": ["app-server"],
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 150
+          }
+        }
+      },
+      {
+        "id": "app-routes",
+        "type": "aws.route-table",
+        "properties": {
+          "routes": [],
+          "associations": ["app-subnet"]
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 380
+          }
+        }
+      },
+      {
+        "id": "vgw",
+        "type": "aws.vpn-gateway",
+        "properties": {
+          "vpc": "app-vpc"
+        },
+        "meta": {
+          "position": {
+            "x": 200,
+            "y": 380
+          }
+        }
+      },
+      {
+        "id": "vpn",
+        "type": "aws.vpn-connection",
+        "properties": {
+          "gateway": "vgw",
+          "site": "dc",
+          "device": "fw",
+          "customerGatewayAddress": "203.0.113.10",
+          "dynamicRouting": true,
+          "bgpAsn": 65000
+        },
+        "meta": {
+          "position": {
+            "x": 380,
+            "y": 380
+          }
+        }
+      },
+      {
+        "id": "dc",
+        "type": "onprem.network",
+        "properties": {
+          "addressSpace": "192.168.0.0/16",
+          "site": "budapest"
+        },
+        "meta": {
+          "position": {
+            "x": 520,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "data",
+        "type": "onprem.vlan",
+        "placement": ["dc"],
+        "properties": {
+          "vlanId": 30,
+          "subnet": "192.168.30.0/24"
+        },
+        "meta": {
+          "position": {
+            "x": 550,
+            "y": 60
+          }
+        }
+      },
+      {
+        "id": "db",
+        "type": "onprem.database",
+        "placement": ["data"],
+        "properties": {
+          "engine": "postgresql",
+          "locations": ["rack-a", "rack-b"]
+        },
+        "roles": ["database"],
+        "meta": {
+          "position": {
+            "x": 600,
+            "y": 150
+          }
+        }
+      },
+      {
+        "id": "fw",
+        "type": "onprem.firewall",
+        "properties": {
+          "networks": ["dc"],
+          "protects": ["data"],
+          "rules": [],
+          "locations": ["rack-a"]
+        },
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": 380
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "app-db",
+        "from": "app",
+        "to": "db",
+        "port": "postgresql"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "hybrid-connectivity",
+    "title": "Reach the data center from AWS",
+    "packs": ["core", "aws", "onprem"],
+    "roles": [
+      {
+        "id": "app-server",
+        "label": "App server"
+      },
+      {
+        "id": "database",
+        "label": "Database"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "The app reaches the database in the data center.",
+        "from": {
+          "role": "app-server"
+        },
+        "to": {
+          "role": "database"
+        },
+        "port": "postgresql"
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "The app reaches the database without the internet.",
+        "from": {
+          "role": "app-server"
+        },
+        "to": {
+          "role": "database"
+        },
+        "port": "postgresql",
+        "private": true
+      }
+    ]
+  }
+}
