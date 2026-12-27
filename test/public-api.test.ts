@@ -1,4 +1,5 @@
-import { expect, it } from "vitest";
+import { expect, expectTypeOf, it } from "vitest";
+import type { ParseResult, ParseSolutionResult } from "../src/index";
 import * as api from "../src/index";
 
 // The runtime exports of the package. Removing or renaming one is a breaking change (see
@@ -60,4 +61,9 @@ it("keeps the public runtime exports", () => {
     "parseTask",
     "renderMessage",
   ]);
+});
+
+it("keeps the deprecated ParseResult as an alias of ParseSolutionResult (Q58)", () => {
+  expectTypeOf<ParseResult>().toEqualTypeOf<ParseSolutionResult>();
+  expectTypeOf(api.parseSolution).returns.toEqualTypeOf<ParseSolutionResult>();
 });
