@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "packs": ["core", "azure"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "tenant",
+      "type": "azure.entra-id"
+    },
+    {
+      "id": "api",
+      "type": "azure.function-app",
+      "properties": {
+        "anonymous": true,
+        "zoneRedundant": true,
+        "authentication": "tenant",
+        "roleAssignments": [
+          {
+            "resource": "orders",
+            "access": "read"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vnet",
+      "type": "azure.vnet",
+      "properties": {
+        "addressSpace": "10.2.0.0/16"
+      }
+    },
+    {
+      "id": "firewall-subnet",
+      "type": "azure.subnet",
+      "placement": ["vnet"],
+      "properties": {
+        "addressPrefix": "10.2.0.0/26"
+      }
+    },
+    {
+      "id": "app-subnet",
+      "type": "azure.subnet",
+      "placement": ["vnet"],
+      "properties": {
+        "addressPrefix": "10.2.1.0/24"
+      }
+    },
+    {
+      "id": "aks-subnet",
+      "type": "azure.subnet",
+      "placement": ["vnet"],
+      "properties": {
+        "addressPrefix": "10.2.2.0/24"
+      }
+    },
+    {
+      "id": "firewall",
+      "type": "azure.firewall",
+      "placement": ["firewall-subnet"],
+      "properties": {
+        "zones": ["1", "2", "3"],
+        "rules": [
+          {
+            "direction": "outbound",
+            "peer": "internet",
+            "ports": ["https"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "egress",
+      "type": "azure.route-table",
+      "properties": {
+        "associations": ["app-subnet", "aks-subnet"],
+        "routes": [
+          {
+            "destination": "internet",
+            "gateway": "firewall"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lb",
+      "type": "azure.load-balancer",
+      "placement": ["app-subnet"],
+      "properties": {
+        "frontend": "public",
+        "zones": ["1", "2", "3"],
+        "backends": [
+          {
+            "backend": "web"
+          }
+        ]
+      }
+    },
+    {
+      "id": "web",
+      "type": "azure.vm-scale-set",
+      "placement": ["app-subnet"],
+      "properties": {
+        "endpoint": "private",
+        "zones": ["1", "2", "3"],
+        "roleAssignments": [
+          {
+            "resource": "orders",
+            "access": "read"
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch",
+      "type": "azure.vm",
+      "placement": ["app-subnet"],
+      "properties": {
+        "endpoint": "private",
+        "zones": ["1"],
+        "roleAssignments": [
+          {
+            "resource": "orders",
+            "access": "read"
+          }
+        ]
+      }
+    },
+    {
+      "id": "app-nsg",
+      "type": "azure.nsg",
+      "properties": {
+        "associations": ["app-subnet"],
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "internet",
+            "ports": ["http"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cluster",
+      "type": "azure.aks-cluster",
+      "placement": ["aks-subnet"],
+      "properties": {
+        "endpoint": "private",
+        "nodes": 3,
+        "zones": ["1", "2", "3"],
+        "roleAssignments": [
+          {
+            "resource": "orders",
+            "access": "read"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "type": "azure.cosmos-db",
+      "properties": {
+        "networkAccess": "public",
+        "zoneRedundant": true
+      }
+    },
+    {
+      "id": "vault",
+      "type": "azure.recovery-services-vault",
+      "properties": {
+        "protects": ["batch"],
+        "retentionDays": 30,
+        "restoreRegions": ["northeurope"]
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "users-api",
+      "from": "users",
+      "to": "api",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "api-orders",
+      "from": "api",
+      "to": "orders",
+      "action": "read"
+    },
+    {
+      "id": "users-lb",
+      "from": "users",
+      "to": "lb",
+      "port": "http"
+    },
+    {
+      "id": "lb-web",
+      "from": "lb",
+      "to": "web",
+      "action": "invoke",
+      "port": "http"
+    },
+    {
+      "id": "web-orders",
+      "from": "web",
+      "to": "orders",
+      "action": "read"
+    },
+    {
+      "id": "batch-orders",
+      "from": "batch",
+      "to": "orders",
+      "action": "read"
+    },
+    {
+      "id": "cluster-orders",
+      "from": "cluster",
+      "to": "orders",
+      "action": "read"
+    }
+  ]
+}
