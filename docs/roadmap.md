@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34 and 36–41 are done; Iterations 42 and 35 are approved; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34 and 36–42 are done; Iteration 35 is approved; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -74,7 +74,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 39 | Fuller Terraform export | 0.38.0 | Q53 | Done |
 | 40 | More on-premises types | 0.37.0 | Q54 | Done |
 | 41 | Filters of one type together and private service access | 0.40.0 | Q55, Q56, Q58 | Done |
-| 42 | Messages for every receiver | 0.41.0 | Q57 | Approved |
+| 42 | Messages for every receiver | 0.41.0 | Q57 | Done |
 
 ### Iteration 0 — Foundations
 
@@ -415,18 +415,19 @@ The owner approved the recommended options of Q55, Q56 and Q58. This iteration d
 - **Packs:** no changes. The official packs keep vocabulary 18; the Google Cloud pack will use vocabulary 19.
 - **Tests:** security groups on one component, priorities, filters on zones, and private service access, with a test pack.
 
-### Iteration 42 — Messages for every receiver (0.41.0, approved)
+### Iteration 42 — Messages for every receiver (0.41.0)
 
 The owner approved the recommendation for ArchitectMate's #99 (Q57). A queue gives each message to one receiver, while a topic or a stream gives every receiver all of them.
 
-- **Library:** a messaging trait parameter marks types whose messages each go to one receiver. A `reachable` option fails when a chain passes such a component and more than one component receives from it.
-- **Packs:** the queues of the official packs declare it.
+- **Library:** trait vocabulary 20 adds the `messaging` trait, whose `delivery` is `one-receiver` or `every-receiver`. The new `everyMessage` option of `reachable` fails when every working chain passes a component that gives each message to one of several receivers (`MESSAGES_SPLIT`).
+- **Packs:** `aws` 0.23.0 and `azure` 0.14.0 mark their queues `one-receiver` and their topics and streams `every-receiver`. `onprem` 0.6.0 adds a `delivery` property to the message broker.
+- **Demo:** an SNS fan-out whose two functions share one queue.
 
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Done out of order:** Iteration 35 (Q48) waited for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0, the API review (Iteration 37) as 0.39.0 and Iteration 41 as 0.40.0.
-- **Approved:** Iteration 42 (Q57, #99) and then Iteration 35 (Google Cloud, Q48), after the owner decided Q55 to Q59 with the recommended options; Iteration 41 did the engine work for Q55, Q56 and Q58. Q59 applies when 1.0 is released.
+- **Done out of order:** Iteration 35 (Q48) waited for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0, the API review (Iteration 37) as 0.39.0, Iteration 41 as 0.40.0 and Iteration 42 as 0.41.0.
+- **Approved:** Iteration 35 (Google Cloud, Q48), after the owner decided Q55 to Q59 with the recommended options. Iteration 41 did the engine work for Q55, Q56 and Q58, and Iteration 42 did Q57 (#99). Q59 applies when 1.0 is released.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

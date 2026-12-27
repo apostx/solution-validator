@@ -40,7 +40,7 @@ These patch releases and fixes change verdicts that were wrong before. Results s
 
 ## Your own packs
 
-- **Trait vocabulary.** A pack declares the vocabulary version it needs, and loads with any library that provides at least that version. Vocabulary 2 (0.5.0) removed `group.zones`; placement says where a group runs. Every later vocabulary only added traits and parameters. The history is in [formats.md](formats.md#trait-parameters-vocabulary-19).
+- **Trait vocabulary.** A pack declares the vocabulary version it needs, and loads with any library that provides at least that version. Vocabulary 2 (0.5.0) removed `group.zones`; placement says where a group runs. Every later vocabulary only added traits and parameters. The history is in [formats.md](formats.md#trait-parameters-vocabulary-20).
 - **Requiring official packs.** The official packs are 0.x versions, and a caret range on a 0.x version accepts only patch releases: `"requires": { "aws": "^0.21.0" }` does not load with `aws` 0.22.0. Raise the range when you upgrade the library. The version of each official pack is in the result's `packs` and in the pack's `version`.
 - **New core ports and controls.** When `core` adds ports (for example `mssql` and `smb` in 0.33.0, AMQP, Kafka and LDAP in 0.37.0) or controls (in 0.35.0), filters that allow every port expose the new ports too. The exposure facts list the new ports, and the verdicts stay the same.
 - **Terraform mappings.** Since the export arrived in 0.12.0, mappings have only gained features, most recently nested blocks, `item`, `typeOf`, extra resources over objects and `where` on extra resources (0.38.0). Existing mappings keep their output.
