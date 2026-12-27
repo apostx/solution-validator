@@ -40,8 +40,10 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  *   `router.propagates`: site-to-site VPNs and private lines to on-premises networks.
  * - 17: the `private-endpoint` trait, for private addresses of provider services inside a
  *   network, and the `key` trait, which marks the components that can be encryption keys.
+ * - 18: `encryption.keyUsedBy`: services that use their customer-managed key with their own
+ *   identity, so that their callers need no grant on it, as Azure services do.
  */
-export const TRAIT_VOCABULARY_VERSION = 17;
+export const TRAIT_VOCABULARY_VERSION = 18;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -405,6 +407,12 @@ export const TraitParameters = {
        * needs no permission of its own.
        */
       key: Type.Optional(Binding),
+      /**
+       * Who uses the customer-managed key: `callers`, whoever reads or writes the data, who need
+       * a grant on the key too (as with S3 and KMS); `service`, the service itself with its own
+       * identity (as Azure services do), so its callers need none. Default: `callers`.
+       */
+      keyUsedBy: Type.Optional(Type.Enum(["callers", "service"])),
     },
     closed,
   ),

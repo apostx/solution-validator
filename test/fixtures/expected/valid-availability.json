@@ -9,7 +9,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 17,
+      "vocabulary": 18,
       "packs": [
         {
           "id": "aws",
@@ -17,7 +17,7 @@
         },
         {
           "id": "core",
-          "version": "0.2.5"
+          "version": "0.2.6"
         }
       ],
       "options": {
@@ -835,7 +835,9 @@
                 "postgresql",
                 "redis",
                 "memcached",
-                "nfs"
+                "nfs",
+                "mssql",
+                "smb"
               ],
               "evidence": [
                 {
@@ -845,6 +847,42 @@
                     "to": "bastion"
                   },
                   "message": "bastion has a public endpoint."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "sg allows inbound traffic with the internet (rule 0)."
                 },
                 {
                   "code": "INTERNET_ROUTE",
@@ -1446,7 +1484,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 17,
+      "vocabulary": 18,
       "packs": [
         {
           "id": "aws",
@@ -1454,7 +1492,7 @@
         },
         {
           "id": "core",
-          "version": "0.2.5"
+          "version": "0.2.6"
         }
       ],
       "options": {
@@ -2272,7 +2310,9 @@
                 "postgresql",
                 "redis",
                 "memcached",
-                "nfs"
+                "nfs",
+                "mssql",
+                "smb"
               ],
               "evidence": [
                 {
@@ -2282,6 +2322,42 @@
                     "to": "bastion"
                   },
                   "message": "bastion has a public endpoint."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "sg allows inbound traffic with the internet (rule 0)."
                 },
                 {
                   "code": "INTERNET_ROUTE",
@@ -2883,7 +2959,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 17,
+      "vocabulary": 18,
       "packs": [
         {
           "id": "aws",
@@ -2891,7 +2967,7 @@
         },
         {
           "id": "core",
-          "version": "0.2.5"
+          "version": "0.2.6"
         }
       ],
       "options": {
@@ -3710,7 +3786,9 @@
                 "postgresql",
                 "redis",
                 "memcached",
-                "nfs"
+                "nfs",
+                "mssql",
+                "smb"
               ],
               "evidence": [
                 {
@@ -3720,6 +3798,42 @@
                     "to": "bastion"
                   },
                   "message": "bastion has a public endpoint."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "sg allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "INTERNET_ROUTE",
+                  "params": {
+                    "zone": "public-a",
+                    "gateway": "igw"
+                  },
+                  "message": "public-a reaches the internet through igw."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "sg",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "sg allows inbound traffic with the internet (rule 0)."
                 },
                 {
                   "code": "INTERNET_ROUTE",

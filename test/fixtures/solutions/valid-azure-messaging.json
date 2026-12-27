@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "packs": ["core", "azure"],
+  "components": [
+    { "id": "users", "type": "core.internet" },
+    {
+      "id": "accept",
+      "type": "azure.function-app",
+      "properties": {
+        "anonymous": true,
+        "zoneRedundant": true,
+        "roleAssignments": [
+          { "resource": "orders", "access": "send" },
+          { "resource": "events", "access": "send" }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "type": "azure.service-bus-queue",
+      "properties": { "networkAccess": "public", "zoneRedundant": true, "keyVaultKey": "key" }
+    },
+    { "id": "key", "type": "azure.key-vault-key", "properties": { "networkAccess": "public" } },
+    {
+      "id": "process",
+      "type": "azure.function-app",
+      "properties": {
+        "zoneRedundant": true,
+        "roleAssignments": [
+          { "resource": "orders", "access": "receive" },
+          { "resource": "connection", "access": "read" }
+        ]
+      }
+    },
+    {
+      "id": "connection",
+      "type": "azure.key-vault-secret",
+      "properties": { "networkAccess": "public" }
+    },
+    {
+      "id": "db",
+      "type": "azure.sql-database",
+      "properties": { "networkAccess": "public", "zoneRedundant": true, "backupRetentionDays": 14 }
+    },
+    {
+      "id": "cache",
+      "type": "azure.redis-cache",
+      "properties": { "networkAccess": "public", "zoneRedundant": true, "tlsOnly": true }
+    },
+    {
+      "id": "events",
+      "type": "azure.event-grid-topic",
+      "properties": { "networkAccess": "public", "subscriptions": [{ "target": "audit" }] }
+    },
+    {
+      "id": "audit",
+      "type": "azure.event-hub",
+      "properties": { "networkAccess": "public", "zoneRedundant": true }
+    }
+  ],
+  "intents": [
+    { "id": "users-accept", "from": "users", "to": "accept", "action": "invoke", "port": "https" },
+    { "id": "accept-orders", "from": "accept", "to": "orders", "action": "send" },
+    { "id": "accept-events", "from": "accept", "to": "events", "action": "send" },
+    { "id": "events-audit", "from": "events", "to": "audit", "action": "send" },
+    { "id": "process-orders", "from": "process", "to": "orders", "action": "receive" },
+    { "id": "process-connection", "from": "process", "to": "connection", "action": "read" },
+    { "id": "process-db", "from": "process", "to": "db", "action": "write", "port": "mssql" },
+    {
+      "id": "process-cache",
+      "from": "process",
+      "to": "cache",
+      "action": "read",
+      "port": "azure.redis-tls"
+    }
+  ]
+}

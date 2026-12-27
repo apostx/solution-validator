@@ -7,8 +7,8 @@ describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
       "aws@0.20.0",
-      "azure@0.9.0",
-      "core@0.2.5",
+      "azure@0.10.0",
+      "core@0.2.6",
       "onprem@0.4.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -56,6 +56,15 @@ describe("createRegistry", () => {
       "azure.api-management",
       "azure.cosmos-db",
       "azure.blob-storage",
+      "azure.service-bus-queue",
+      "azure.service-bus-topic",
+      "azure.event-hub",
+      "azure.event-grid-topic",
+      "azure.sql-database",
+      "azure.redis-cache",
+      "azure.file-share",
+      "azure.key-vault-key",
+      "azure.key-vault-secret",
       "azure.vnet",
       "azure.subnet",
       "azure.nsg",
