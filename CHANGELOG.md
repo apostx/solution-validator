@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.0](https://github.com/apostx/solution-validator/compare/v0.30.0...v0.31.0) (2026-12-27)
+
+
+### Features
+
+* connect on-premises networks through VPN, Direct Connect and ExpressRoute (iteration 31) ([#102](https://github.com/apostx/solution-validator/issues/102)) ([1d23c57](https://github.com/apostx/solution-validator/commit/1d23c57be54e5ab637711b2cc0ac9deccd6a696b))
+
 ## [0.30.0](https://github.com/apostx/solution-validator/compare/v0.29.0...v0.30.0) (2026-12-26)
 
 
