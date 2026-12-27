@@ -1,0 +1,193 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "onprem"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "lan",
+      "type": "onprem.network",
+      "properties": {
+        "addressSpace": "192.168.0.0/16"
+      }
+    },
+    {
+      "id": "dmz",
+      "type": "onprem.vlan",
+      "placement": ["lan"],
+      "properties": {
+        "vlanId": 10,
+        "subnet": "192.168.10.0/24"
+      }
+    },
+    {
+      "id": "app",
+      "type": "onprem.vlan",
+      "placement": ["lan"],
+      "properties": {
+        "vlanId": 20,
+        "subnet": "192.168.20.0/24"
+      }
+    },
+    {
+      "id": "data",
+      "type": "onprem.vlan",
+      "placement": ["lan"],
+      "properties": {
+        "vlanId": 30,
+        "subnet": "192.168.30.0/24"
+      }
+    },
+    {
+      "id": "fw",
+      "type": "onprem.firewall",
+      "properties": {
+        "networks": ["lan"],
+        "protects": ["dmz", "app", "data"],
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "internet",
+            "ports": ["https"]
+          },
+          {
+            "direction": "inbound",
+            "peer": "dmz",
+            "ports": ["http"]
+          },
+          {
+            "direction": "inbound",
+            "peer": "app",
+            "ports": ["postgresql"]
+          },
+          {
+            "direction": "inbound",
+            "peer": "app",
+            "ports": ["amqps", "ldaps"]
+          }
+        ],
+        "locations": ["rack-a", "rack-b"]
+      }
+    },
+    {
+      "id": "lb",
+      "type": "onprem.load-balancer",
+      "placement": ["dmz"],
+      "properties": {
+        "endpoint": "public",
+        "pools": [
+          {
+            "path": "/",
+            "target": "web"
+          }
+        ],
+        "locations": ["rack-a", "rack-b"],
+        "authentication": "directory"
+      }
+    },
+    {
+      "id": "web",
+      "type": "onprem.server-cluster",
+      "placement": ["app"],
+      "properties": {
+        "endpoint": "private",
+        "servers": 4,
+        "locations": ["rack-a", "rack-b"]
+      }
+    },
+    {
+      "id": "db",
+      "type": "onprem.database",
+      "placement": ["data"],
+      "properties": {
+        "engine": "postgresql",
+        "locations": ["rack-a", "rack-b"]
+      }
+    },
+    {
+      "id": "broker",
+      "type": "onprem.message-broker",
+      "placement": ["data"],
+      "properties": {
+        "engine": "rabbitmq",
+        "locations": ["rack-a", "rack-b"],
+        "tlsOnly": true,
+        "deadLetterQueue": true
+      }
+    },
+    {
+      "id": "worker",
+      "type": "onprem.server-cluster",
+      "placement": ["app"],
+      "properties": {
+        "endpoint": "private",
+        "servers": 2,
+        "locations": ["rack-a", "rack-b"]
+      }
+    },
+    {
+      "id": "directory",
+      "type": "onprem.directory",
+      "placement": ["data"],
+      "properties": {
+        "product": "active-directory",
+        "locations": ["rack-a", "rack-b"],
+        "ldapsOnly": true
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "users-lb",
+      "from": "users",
+      "to": "lb",
+      "action": "invoke",
+      "port": "https"
+    },
+    {
+      "id": "lb-web",
+      "from": "lb",
+      "to": "web",
+      "action": "invoke",
+      "port": "http"
+    },
+    {
+      "id": "web-db",
+      "from": "web",
+      "to": "db",
+      "action": "write",
+      "port": "postgresql"
+    },
+    {
+      "id": "web-directory",
+      "from": "web",
+      "to": "directory",
+      "action": "read",
+      "port": "ldaps"
+    },
+    {
+      "id": "web-broker",
+      "from": "web",
+      "to": "broker",
+      "action": "send",
+      "port": "amqps"
+    },
+    {
+      "id": "worker-broker",
+      "from": "worker",
+      "to": "broker",
+      "action": "receive",
+      "port": "amqps"
+    },
+    {
+      "id": "worker-db",
+      "from": "worker",
+      "to": "db",
+      "action": "write",
+      "port": "postgresql"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "label": "Core",
   "description": "Provider-neutral basics: common categories, actions, ports, configuration controls and the internet.",
   "vocabulary": 14,
@@ -140,6 +140,36 @@
       "label": "SMB",
       "protocol": "tcp",
       "port": 445
+    },
+    {
+      "id": "amqp",
+      "label": "AMQP",
+      "protocol": "tcp",
+      "port": 5672
+    },
+    {
+      "id": "amqps",
+      "label": "AMQP over TLS",
+      "protocol": "tcp",
+      "port": 5671
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "protocol": "tcp",
+      "port": 9092
+    },
+    {
+      "id": "ldap",
+      "label": "LDAP",
+      "protocol": "tcp",
+      "port": 389
+    },
+    {
+      "id": "ldaps",
+      "label": "LDAP over TLS",
+      "protocol": "tcp",
+      "port": 636
     }
   ],
   "controls": [

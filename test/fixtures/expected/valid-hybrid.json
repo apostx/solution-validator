@@ -17,11 +17,11 @@
         },
         {
           "id": "core",
-          "version": "0.2.7"
+          "version": "0.2.8"
         },
         {
           "id": "onprem",
-          "version": "0.4.0"
+          "version": "0.5.0"
         }
       ],
       "options": {
@@ -416,11 +416,11 @@
         },
         {
           "id": "core",
-          "version": "0.2.7"
+          "version": "0.2.8"
         },
         {
           "id": "onprem",
-          "version": "0.4.0"
+          "version": "0.5.0"
         }
       ],
       "options": {
@@ -844,11 +844,11 @@
         },
         {
           "id": "core",
-          "version": "0.2.7"
+          "version": "0.2.8"
         },
         {
           "id": "onprem",
-          "version": "0.4.0"
+          "version": "0.5.0"
         }
       ],
       "options": {
