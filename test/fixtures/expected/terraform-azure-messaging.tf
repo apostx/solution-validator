@@ -79,6 +79,12 @@ resource "azurerm_eventgrid_topic" "events" {
   public_network_access_enabled = true
 }
 
+resource "azurerm_eventgrid_event_subscription" "events_subscription_0" {
+  name                 = "subscription-1"
+  scope                = azurerm_eventgrid_topic.events.id
+  eventhub_endpoint_id = azurerm_eventhub.audit.id
+}
+
 resource "azurerm_eventhub" "audit" {
   name              = "audit"
   partition_count   = 2

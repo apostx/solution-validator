@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), messaging (Service Bus, Event Hubs, Event Grid), data (Azure SQL Database, Azure Cache for Redis, Azure Files), security (Key Vault keys and secrets, Microsoft Entra ID), web (Application Gateway, Azure Load Balancer, virtual machines, scale sets), containers (AKS), global routing (Traffic Manager, Front Door, DNS records), networking (virtual networks, subnets, route tables, NAT gateways, Azure Firewall, network security groups, private endpoints, peering, VPN and ExpressRoute) and backups (Recovery Services vaults).",
   "vocabulary": 18,
@@ -443,13 +443,29 @@
             "name": "geo_location",
             "attributes": {
               "location": {
-                "variable": "location"
+                "property": "location",
+                "orVariable": "location"
               },
               "failover_priority": {
                 "value": 0
               },
               "zone_redundant": {
                 "property": "zoneRedundant"
+              }
+            }
+          },
+          {
+            "name": "geo_location",
+            "each": "additionalLocations",
+            "attributes": {
+              "location": {
+                "item": true
+              },
+              "failover_priority": {
+                "index": {
+                  "start": 1,
+                  "step": 1
+                }
               }
             }
           },
@@ -467,10 +483,7 @@
             "requireAny": ["type"]
           }
         ],
-        "notes": [
-          "Set a consistency_policy block.",
-          "Every location needs a geo_location block (location, failover_priority), which is not exported."
-        ]
+        "notes": ["Set a consistency_policy block."]
       }
     },
     {
@@ -834,7 +847,35 @@
         },
         "notes": [
           "Set namespace_id of an azurerm_servicebus_namespace; network access, zone redundancy, the customer-managed key and the location are settings of the namespace.",
-          "Subscriptions (azurerm_servicebus_subscription, forward_to for forwarding) are not exported."
+          "Subscriptions that receivers receive from (azurerm_servicebus_subscription without forward_to) are not exported."
+        ],
+        "extra": [
+          {
+            "resource": "azurerm_servicebus_subscription",
+            "suffix": "forwarding",
+            "each": "forwarding",
+            "attributes": {
+              "name": {
+                "index": {
+                  "start": 1,
+                  "step": 1
+                },
+                "prefix": "forward-"
+              },
+              "topic_id": {
+                "self": "id"
+              },
+              "max_delivery_count": {
+                "variable": "servicebus_max_delivery_count"
+              },
+              "forward_to": {
+                "reference": "target",
+                "attribute": "name",
+                "types": ["azure.service-bus-queue", "azure.service-bus-topic"]
+              }
+            },
+            "requireAny": ["forward_to"]
+          }
         ]
       }
     },
@@ -1062,8 +1103,47 @@
           }
         },
         "notes": [
-          "Event subscriptions (azurerm_eventgrid_event_subscription) are not exported.",
+          "Subscriptions to Service Bus and Event Hubs are exported; a subscription to a function app needs an azure_function_endpoint block with the function's id, so it is left out.",
           "Dead-lettering is a storage_blob_dead_letter_destination on each event subscription; it is not exported."
+        ],
+        "extra": [
+          {
+            "resource": "azurerm_eventgrid_event_subscription",
+            "suffix": "subscription",
+            "each": "subscriptions",
+            "attributes": {
+              "name": {
+                "index": {
+                  "start": 1,
+                  "step": 1
+                },
+                "prefix": "subscription-"
+              },
+              "scope": {
+                "self": "id"
+              },
+              "service_bus_queue_endpoint_id": {
+                "reference": "target",
+                "attribute": "id",
+                "types": ["azure.service-bus-queue"]
+              },
+              "service_bus_topic_endpoint_id": {
+                "reference": "target",
+                "attribute": "id",
+                "types": ["azure.service-bus-topic"]
+              },
+              "eventhub_endpoint_id": {
+                "reference": "target",
+                "attribute": "id",
+                "types": ["azure.event-hub"]
+              }
+            },
+            "requireAny": [
+              "service_bus_queue_endpoint_id",
+              "service_bus_topic_endpoint_id",
+              "eventhub_endpoint_id"
+            ]
+          }
         ]
       }
     },
@@ -3508,7 +3588,41 @@
         },
         "notes": [
           "Set dns_config (relative_name, ttl) and monitor_config (protocol, port, path).",
-          "Each endpoint becomes an azurerm_traffic_manager_azure_endpoint (or external or nested endpoint) with its priority or weight; they are not exported. Without priority routing, Weighted with equal weights spreads traffic as the model says; Performance or MultiValue spread it too."
+          "Endpoints are exported in their order with equal weights. An endpoint that is not a function app becomes an external or nested endpoint (azurerm_traffic_manager_external_endpoint, azurerm_traffic_manager_nested_endpoint), which is left out. Without priority routing, Weighted with equal weights spreads traffic as the model says; Performance or MultiValue spread it too."
+        ],
+        "extra": [
+          {
+            "resource": "azurerm_traffic_manager_azure_endpoint",
+            "suffix": "endpoint",
+            "each": "endpoints",
+            "attributes": {
+              "name": {
+                "index": {
+                  "start": 1,
+                  "step": 1
+                },
+                "prefix": "endpoint-"
+              },
+              "profile_id": {
+                "self": "id"
+              },
+              "target_resource_id": {
+                "reference": "target",
+                "attribute": "id",
+                "types": ["azure.function-app"]
+              },
+              "priority": {
+                "index": {
+                  "start": 1,
+                  "step": 1
+                }
+              },
+              "weight": {
+                "value": 1
+              }
+            },
+            "requireAny": ["target_resource_id"]
+          }
         ]
       }
     },
@@ -3746,6 +3860,10 @@
       "key_vault_secret_value": {
         "description": "The value of Key Vault secrets.",
         "type": "string"
+      },
+      "servicebus_max_delivery_count": {
+        "description": "How many times Service Bus delivers a message before it moves it to the dead-letter queue, for example 10.",
+        "type": "number"
       }
     }
   }
