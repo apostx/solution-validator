@@ -42,8 +42,14 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  *   network, and the `key` trait, which marks the components that can be encryption keys.
  * - 18: `encryption.keyUsedBy`: services that use their customer-managed key with their own
  *   identity, so that their callers need no grant on it, as Azure services do.
+ * - 19: `traffic-filter.priority`, which also evaluates the filters of one type on one
+ *   component or zone together, and `zone.privateServiceAccess`, as with Private Google Access.
+ * - 20: the `messaging` trait: whether each message goes to one receiver or to every receiver.
+ * - 21: `endpoint.privateServiceAccess`, for endpoints that private service access does not
+ *   reach, and `traffic-filter.zoneMembers`, for filters that apply to every component of the
+ *   zones they target.
  */
-export const TRAIT_VOCABULARY_VERSION = 20;
+export const TRAIT_VOCABULARY_VERSION = 21;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -97,6 +103,12 @@ export const TraitParameters = {
        * traffic (for example a function attached to a private network).
        */
       via: Type.Optional(Type.Enum([...ENDPOINT_LOCATIONS])),
+      /**
+       * `false`: a zone's private service access (`zone.privateServiceAccess`) does not reach
+       * the component, because its public endpoint is not one of the provider's APIs, as a
+       * database's public IP address. Default: `true`.
+       */
+      privateServiceAccess: Type.Optional(Type.Boolean()),
       /**
        * Property with the id of the `authenticator` that callers must sign in with, such as a
        * user pool or an authorizer function. Unset: callers need not authenticate.
@@ -334,6 +346,13 @@ export const TraitParameters = {
       baseRules: Type.Optional(Type.Array(BaseRule)),
       /** Array property with the ids of the components or zones the filter is attached to. */
       targets: Type.Optional(Binding),
+      /**
+       * Zones in `targets` stand for every component placed in them, at any depth, instead of
+       * the zones themselves: the filter is one of each such component's own filters and is
+       * evaluated with them, as a Google Cloud firewall rule without target tags applies to
+       * every instance of its network. For filters that attach to components. Default: `false`.
+       */
+      zoneMembers: Type.Optional(Type.Boolean()),
       /**
        * Integer property with the filter's priority, lower first. Filters of one type attached
        * to the same component, or to the same zone, are evaluated as one: their rules together,
