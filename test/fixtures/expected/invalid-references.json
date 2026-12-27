@@ -49,9 +49,9 @@
               "severity": "error",
               "subjects": [],
               "params": {
-                "pack": "gcp"
+                "pack": "example"
               },
-              "message": "The solution needs pack gcp, which is not loaded."
+              "message": "The solution needs pack example, which is not loaded."
             },
             {
               "code": "ID_DUPLICATE",
@@ -507,9 +507,9 @@
               "severity": "error",
               "subjects": [],
               "params": {
-                "pack": "gcp"
+                "pack": "example"
               },
-              "message": "The solution needs pack gcp, which is not loaded."
+              "message": "The solution needs pack example, which is not loaded."
             },
             {
               "code": "ID_DUPLICATE",
@@ -966,9 +966,9 @@
               "severity": "error",
               "subjects": [],
               "params": {
-                "pack": "gcp"
+                "pack": "example"
               },
-              "message": "The solution needs pack gcp, which is not loaded."
+              "message": "The solution needs pack example, which is not loaded."
             },
             {
               "code": "ID_DUPLICATE",

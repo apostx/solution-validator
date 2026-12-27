@@ -31,8 +31,9 @@ const { default: corePack } = await import(`${packageJson.name}/packs/core`);
 const { default: awsPack } = await import(`${packageJson.name}/packs/aws`);
 const { default: azurePack } = await import(`${packageJson.name}/packs/azure`);
 const { default: onpremPack } = await import(`${packageJson.name}/packs/onprem`);
+const { default: gcpPack } = await import(`${packageJson.name}/packs/gcp`);
 try {
-  const registry = library.createRegistry([corePack, awsPack, azurePack, onpremPack]);
+  const registry = library.createRegistry([corePack, awsPack, azurePack, onpremPack, gcpPack]);
   const parsed = library.parseSolution(
     { schemaVersion: 1, packs: ["aws"], components: [{ id: "fn", type: "aws.lambda" }] },
     registry,

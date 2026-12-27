@@ -42,6 +42,10 @@
       "types": "./dist/packs/onprem.d.ts",
       "default": "./dist/packs/onprem.js"
     },
+    "./packs/gcp": {
+      "types": "./dist/packs/gcp.d.ts",
+      "default": "./dist/packs/gcp.js"
+    },
     "./packs/*.json": "./packs/*.json",
     "./schemas/*.json": "./schemas/*.json",
     "./package.json": "./package.json"

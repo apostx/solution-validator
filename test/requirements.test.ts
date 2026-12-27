@@ -127,7 +127,7 @@ describe("parseTask", () => {
       {
         schemaVersion: 1,
         id: "t",
-        packs: ["core", "gcp"],
+        packs: ["core", "example"],
         provided: [{ id: "users", type: "aws.lambda" }],
         requirements: [
           {

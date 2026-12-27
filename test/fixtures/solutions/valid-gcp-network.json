@@ -1,0 +1,236 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "gcp"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "vpc",
+      "type": "gcp.vpc-network"
+    },
+    {
+      "id": "app-subnet",
+      "type": "gcp.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "ipCidrRange": "10.10.1.0/24",
+        "region": "europe-west1",
+        "privateGoogleAccess": true
+      }
+    },
+    {
+      "id": "ops-subnet",
+      "type": "gcp.subnet",
+      "placement": ["vpc"],
+      "properties": {
+        "ipCidrRange": "10.10.2.0/24",
+        "region": "europe-west1",
+        "privateGoogleAccess": false
+      }
+    },
+    {
+      "id": "lb",
+      "type": "gcp.load-balancer",
+      "placement": ["vpc"],
+      "properties": {
+        "backends": [
+          {
+            "target": "web-b"
+          },
+          {
+            "target": "web-c"
+          }
+        ],
+        "cloudArmor": true,
+        "scheme": "public"
+      }
+    },
+    {
+      "id": "web-b",
+      "type": "gcp.compute-instance",
+      "placement": ["app-subnet"],
+      "properties": {
+        "zone": "europe-west1-b",
+        "iamRoles": [
+          {
+            "resource": "assets",
+            "access": "read"
+          }
+        ],
+        "endpoint": "private"
+      }
+    },
+    {
+      "id": "web-c",
+      "type": "gcp.compute-instance",
+      "placement": ["app-subnet"],
+      "properties": {
+        "zone": "europe-west1-c",
+        "iamRoles": [
+          {
+            "resource": "assets",
+            "access": "read"
+          }
+        ],
+        "endpoint": "private"
+      }
+    },
+    {
+      "id": "db",
+      "type": "gcp.cloud-sql",
+      "placement": ["vpc"],
+      "properties": {
+        "engine": "postgresql",
+        "highAvailability": true,
+        "region": "europe-west1",
+        "pointInTimeRecovery": true,
+        "requireSsl": true,
+        "deletionProtection": true,
+        "endpoint": "private"
+      }
+    },
+    {
+      "id": "assets",
+      "type": "gcp.storage-bucket",
+      "properties": {
+        "location": "europe-west1",
+        "publicRead": false
+      }
+    },
+    {
+      "id": "jump",
+      "type": "gcp.compute-instance",
+      "placement": ["ops-subnet"],
+      "properties": {
+        "endpoint": "public",
+        "zone": "europe-west1-b"
+      }
+    },
+    {
+      "id": "batch",
+      "type": "gcp.compute-instance",
+      "placement": ["ops-subnet"],
+      "properties": {
+        "zone": "europe-west1-b",
+        "iamRoles": [
+          {
+            "resource": "assets",
+            "access": "write"
+          }
+        ],
+        "endpoint": "private"
+      }
+    },
+    {
+      "id": "nat",
+      "type": "gcp.cloud-nat",
+      "properties": {
+        "subnets": ["ops-subnet"],
+        "region": "europe-west1",
+        "network": "vpc"
+      }
+    },
+    {
+      "id": "allow-lb",
+      "type": "gcp.firewall-rule",
+      "properties": {
+        "network": "vpc",
+        "priority": 1000,
+        "targets": ["web-b", "web-c"],
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "lb",
+            "ports": ["http"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "deny-internal",
+      "type": "gcp.firewall-rule",
+      "properties": {
+        "network": "vpc",
+        "priority": 2000,
+        "targets": ["web-b", "web-c"],
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "network",
+            "effect": "deny"
+          }
+        ]
+      }
+    },
+    {
+      "id": "allow-ssh",
+      "type": "gcp.firewall-rule",
+      "properties": {
+        "network": "vpc",
+        "targets": ["jump"],
+        "rules": [
+          {
+            "direction": "inbound",
+            "peer": "internet",
+            "ports": ["ssh"]
+          }
+        ]
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "users-lb",
+      "from": "users",
+      "to": "lb",
+      "port": "https"
+    },
+    {
+      "id": "lb-web",
+      "from": "lb",
+      "to": "web-b",
+      "action": "invoke",
+      "port": "http"
+    },
+    {
+      "id": "web-db",
+      "from": "web-b",
+      "to": "db",
+      "action": "write",
+      "port": "postgresql"
+    },
+    {
+      "id": "web-assets",
+      "from": "web-b",
+      "to": "assets",
+      "action": "read"
+    },
+    {
+      "id": "batch-assets",
+      "from": "batch",
+      "to": "assets",
+      "action": "write"
+    },
+    {
+      "id": "users-web",
+      "from": "users",
+      "to": "web-b",
+      "port": "http"
+    },
+    {
+      "id": "users-jump",
+      "from": "users",
+      "to": "jump",
+      "port": "ssh"
+    },
+    {
+      "id": "jump-web",
+      "from": "jump",
+      "to": "web-b",
+      "port": "ssh"
+    }
+  ]
+}

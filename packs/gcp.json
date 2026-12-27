@@ -1,0 +1,1580 @@
+{
+  "$schema": "../schemas/pack.schema.json",
+  "id": "gcp",
+  "version": "0.1.0",
+  "label": "Google Cloud",
+  "description": "Serverless (Cloud Run, Cloud Functions, Firestore, Cloud Storage), messaging (Pub/Sub topics and subscriptions), data (Cloud SQL), web (Compute Engine, Cloud Load Balancing, Cloud DNS) and networking (VPC networks, subnets with Private Google Access, firewall rules with priorities, Cloud NAT).",
+  "vocabulary": 20,
+  "requires": {
+    "core": "^0.2.8"
+  },
+  "types": [
+    {
+      "id": "gcp.vpc-network",
+      "label": "VPC network",
+      "category": "network",
+      "description": "A global private network. Its subnets are regional. Components with an external IP address reach the internet and can be reached from it through the default internet gateway; other components need Cloud NAT to open connections to the internet. Place a load balancer, and a Cloud SQL instance with a private IP address, in the network itself rather than in a subnet.",
+      "traits": {
+        "zone": {
+          "directInternet": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "autoCreateSubnetworks": {
+          "type": "boolean",
+          "title": "Auto mode",
+          "description": "An auto mode network creates a subnet in every region. Informational only; model the subnets you use.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_compute_network",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "auto_create_subnetworks": {
+            "property": "autoCreateSubnetworks",
+            "default": false
+          }
+        }
+      }
+    },
+    {
+      "id": "gcp.subnet",
+      "label": "Subnet",
+      "category": "network",
+      "description": "A regional part of a VPC network; place it in the network. It spans every zone of its region. The network's implied firewall rules apply to the components in it that no firewall rule targets: they deny incoming and allow outgoing traffic. With Private Google Access, its components without an external IP address reach Google APIs and services such as Cloud Storage, Pub/Sub and Firestore without Cloud NAT.",
+      "traits": {
+        "zone": {
+          "addressSpace": {
+            "property": "ipCidrRange"
+          },
+          "region": {
+            "property": "region"
+          },
+          "privateServiceAccess": {
+            "property": "privateGoogleAccess"
+          },
+          "defaultFilter": {
+            "type": "gcp.firewall-rule",
+            "rules": []
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "ipCidrRange": {
+          "type": "string",
+          "title": "IP range",
+          "description": "The subnet's primary IPv4 range, for example 10.10.0.0/24. Used by the detailed analysis level.",
+          "pattern": "^([0-9]{1,3}\\.){3}[0-9]{1,3}/[0-9]{1,2}$"
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The region of the subnet, such as europe-west1. A region is the failure domain above the zones. Unset in Terraform: var.region."
+        },
+        "privateGoogleAccess": {
+          "type": "boolean",
+          "title": "Private Google Access",
+          "description": "Components without an external IP address reach Google APIs and services without Cloud NAT.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_compute_subnetwork",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "ip_cidr_range": {
+            "property": "ipCidrRange"
+          },
+          "region": {
+            "property": "region",
+            "orVariable": "region"
+          },
+          "network": {
+            "reference": "placement",
+            "attribute": "id",
+            "types": ["gcp.vpc-network"]
+          },
+          "private_ip_google_access": {
+            "property": "privateGoogleAccess"
+          }
+        }
+      }
+    },
+    {
+      "id": "gcp.firewall-rule",
+      "label": "Firewall rule",
+      "category": "network",
+      "description": "A VPC firewall rule for the components it targets (instances with a target tag or service account; list them). All the rules that target a component are evaluated together, by priority (lower first, deny before allow at equal priority); then the implied rules deny incoming and allow outgoing traffic. A rule for every instance of the network lists all of them. Stateful: replies are allowed.",
+      "traits": {
+        "traffic-filter": {
+          "stateful": true,
+          "attachTo": ["component"],
+          "rules": {
+            "property": "rules"
+          },
+          "targets": {
+            "property": "targets"
+          },
+          "priority": {
+            "property": "priority"
+          },
+          "default": {
+            "inbound": "deny",
+            "outbound": "allow"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "title": "Rules",
+          "description": "The traffic it matches: direction, peer, ports and effect. A VPC firewall rule has one direction and one action; list one entry per source or destination. peer: any, internet, network (this VPC network), the id of a component, subnet or network, or an IPv4 range such as 10.0.0.0/8 (matched at the detailed level). Name a load balancer as the peer of the rules for its traffic.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "title": "Direction",
+                "enum": ["inbound", "outbound"]
+              },
+              "peer": {
+                "type": "string",
+                "title": "Peer",
+                "minLength": 1
+              },
+              "ports": {
+                "type": "array",
+                "title": "Ports",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Port ids (https), numbers (443) or ranges (8080-8090). Omitted: all ports."
+              },
+              "effect": {
+                "type": "string",
+                "title": "Effect",
+                "enum": ["allow", "deny"]
+              }
+            },
+            "required": ["direction", "peer"]
+          },
+          "default": []
+        },
+        "targets": {
+          "type": "array",
+          "title": "Targets",
+          "description": "The components it applies to: the instances its target tags or service accounts select.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        },
+        "priority": {
+          "type": "integer",
+          "title": "Priority",
+          "description": "From 0 (highest) to 65535; the default is 1000. Implied rules have the lowest priority.",
+          "minimum": 0,
+          "maximum": 65535,
+          "default": 1000
+        },
+        "network": {
+          "type": "string",
+          "title": "Network",
+          "description": "The VPC network it belongs to. Used by the Terraform export.",
+          "x-component-ref": true
+        }
+      },
+      "terraform": {
+        "resource": "google_compute_firewall",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "network": {
+            "reference": "network",
+            "attribute": "id",
+            "types": ["gcp.vpc-network"]
+          },
+          "priority": {
+            "property": "priority"
+          }
+        },
+        "notes": [
+          "Set direction, the allow or deny blocks (protocol and ports) and source_ranges or destination_ranges from its rules, one firewall resource per direction and action; target_tags or target_service_accounts select its targets."
+        ]
+      }
+    },
+    {
+      "id": "gcp.cloud-nat",
+      "label": "Cloud NAT",
+      "category": "network",
+      "description": "Gives the subnets it serves outbound connections to the internet for their components without an external IP address, on a Cloud Router of their region. A managed, regional service.",
+      "traits": {
+        "gateway": {
+          "direction": "outbound-only",
+          "connects": {
+            "property": "subnets"
+          },
+          "implicit": true,
+          "families": [4]
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "subnets": {
+          "type": "array",
+          "title": "Subnets",
+          "description": "The subnets whose IP ranges it translates.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The region of the Cloud Router and its subnets, such as europe-west1. A region is the failure domain above the zones. Unset in Terraform: var.region."
+        },
+        "network": {
+          "type": "string",
+          "title": "Network",
+          "description": "The VPC network of its Cloud Router. Used by the Terraform export.",
+          "x-component-ref": true
+        }
+      },
+      "terraform": {
+        "resource": "google_compute_router",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "region": {
+            "property": "region",
+            "orVariable": "region"
+          },
+          "network": {
+            "reference": "network",
+            "attribute": "id",
+            "types": ["gcp.vpc-network"]
+          }
+        },
+        "extra": [
+          {
+            "resource": "google_compute_router_nat",
+            "suffix": "nat",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "router": {
+                "self": "name"
+              },
+              "region": {
+                "property": "region",
+                "orVariable": "region"
+              },
+              "nat_ip_allocate_option": {
+                "value": "AUTO_ONLY"
+              },
+              "source_subnetwork_ip_ranges_to_nat": {
+                "value": "LIST_OF_SUBNETWORKS"
+              }
+            },
+            "blocks": [
+              {
+                "name": "subnetwork",
+                "each": "subnets",
+                "attributes": {
+                  "name": {
+                    "reference": "item",
+                    "attribute": "id",
+                    "types": ["gcp.subnet"]
+                  },
+                  "source_ip_ranges_to_nat": {
+                    "value": ["ALL_IP_RANGES"]
+                  }
+                },
+                "requireAny": ["name"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "gcp.compute-instance",
+      "label": "Compute Engine instance",
+      "category": "compute",
+      "description": "A virtual machine. Place it in a subnet; the firewall rules that target it filter its traffic. Its service account's IAM roles decide what it may access.",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "endpoint"
+          }
+        },
+        "principal": {
+          "grants": {
+            "property": "iamRoles"
+          }
+        },
+        "redundancy": {
+          "domains": {
+            "property": "zone"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["connect", "invoke"],
+          "ports": ["http", "https", "ssh"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "title": "Endpoint",
+          "description": "public: it has an external IP address. private: only an internal address.",
+          "enum": ["public", "private"],
+          "default": "private"
+        },
+        "zone": {
+          "type": "string",
+          "title": "Zone",
+          "description": "The zone it runs in, such as europe-west1-b. A zone is a failure domain.",
+          "minLength": 1
+        },
+        "iamRoles": {
+          "type": "array",
+          "title": "IAM roles",
+          "description": "What its service account may do: the IAM roles it has on other resources. A new service account has no roles.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "send-receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "google_compute_instance",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "zone": {
+            "property": "zone"
+          },
+          "machine_type": {
+            "variable": "machine_type"
+          }
+        },
+        "blocks": [
+          {
+            "name": "network_interface",
+            "attributes": {
+              "subnetwork": {
+                "reference": "placement",
+                "attribute": "id",
+                "types": ["gcp.subnet"]
+              }
+            },
+            "blocks": [
+              {
+                "name": "access_config",
+                "where": {
+                  "endpoint": "public"
+                },
+                "attributes": {}
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "Set boot_disk with an image, and service_account with the instance's service account. Its IAM roles become IAM bindings on the resources, which are not exported."
+        ]
+      }
+    },
+    {
+      "id": "gcp.cloud-run-service",
+      "label": "Cloud Run service",
+      "category": "compute",
+      "description": "Runs containers on demand, called at its HTTPS endpoint. Its service account's IAM roles decide what it may access. With Direct VPC egress, place it in a subnet: its outbound traffic then goes through the network.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"],
+          "via": "provider"
+        },
+        "principal": {
+          "grants": {
+            "property": "iamRoles"
+          }
+        },
+        "access-controlled": {
+          "levels": {
+            "invoke": ["invoke"]
+          },
+          "public": {
+            "property": "allowUnauthenticated"
+          },
+          "publicActions": ["invoke"]
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "external"
+          },
+          "actions": ["invoke"],
+          "ports": ["https"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "type": "gcp.load-balancer"
+          },
+          "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "type": "gcp.pubsub-subscription"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "allowUnauthenticated": {
+          "type": "boolean",
+          "title": "Allow unauthenticated",
+          "description": "allUsers has the invoker role: anyone may call it. Otherwise callers need the invoker role, through their IAM roles; a push subscription's service account has it.",
+          "default": false
+        },
+        "iamRoles": {
+          "type": "array",
+          "title": "IAM roles",
+          "description": "What its service account may do: the IAM roles it has on other resources. A new service account has no roles.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "send-receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The region it runs in, such as europe-west1. A region is the failure domain above the zones. Unset in Terraform: var.region."
+        }
+      },
+      "terraform": {
+        "resource": "google_cloud_run_v2_service",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "property": "region",
+            "orVariable": "region"
+          }
+        },
+        "blocks": [
+          {
+            "name": "template",
+            "attributes": {},
+            "blocks": [
+              {
+                "name": "containers",
+                "attributes": {
+                  "image": {
+                    "variable": "container_image"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "extra": [
+          {
+            "resource": "google_cloud_run_v2_service_iam_member",
+            "suffix": "public",
+            "where": {
+              "allowUnauthenticated": true
+            },
+            "attributes": {
+              "name": {
+                "self": "name"
+              },
+              "location": {
+                "self": "location"
+              },
+              "role": {
+                "value": "roles/run.invoker"
+              },
+              "member": {
+                "value": "allUsers"
+              }
+            }
+          }
+        ],
+        "notes": [
+          "Its IAM roles become IAM bindings on the resources, which are not exported. Direct VPC egress (a placement in a subnet) needs template.vpc_access."
+        ]
+      }
+    },
+    {
+      "id": "gcp.cloud-function",
+      "label": "Cloud Function",
+      "category": "compute",
+      "description": "Runs a function on demand (2nd gen, on Cloud Run), called at its HTTPS endpoint or by a Pub/Sub push subscription. Its service account's IAM roles decide what it may access. With Direct VPC egress or a connector, place it in a subnet: its outbound traffic then goes through the network.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"],
+          "via": "provider"
+        },
+        "principal": {
+          "grants": {
+            "property": "iamRoles"
+          }
+        },
+        "access-controlled": {
+          "levels": {
+            "invoke": ["invoke"]
+          },
+          "public": {
+            "property": "allowUnauthenticated"
+          },
+          "publicActions": ["invoke"]
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "region"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "external"
+          },
+          "actions": ["invoke"],
+          "ports": ["https"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "type": "gcp.load-balancer"
+          },
+          "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "type": "gcp.pubsub-subscription"
+          },
+          "actions": ["invoke"]
+        }
+      ],
+      "properties": {
+        "allowUnauthenticated": {
+          "type": "boolean",
+          "title": "Allow unauthenticated",
+          "description": "allUsers has the invoker role: anyone may call it. Otherwise callers need the invoker role, through their IAM roles; a push subscription's service account has it.",
+          "default": false
+        },
+        "iamRoles": {
+          "type": "array",
+          "title": "IAM roles",
+          "description": "What its service account may do: the IAM roles it has on other resources. A new service account has no roles.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "title": "Resource",
+                "x-component-ref": true
+              },
+              "access": {
+                "type": "string",
+                "title": "Access",
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "send-receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
+              }
+            },
+            "required": ["resource", "access"]
+          },
+          "default": []
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The region it runs in, such as europe-west1. A region is the failure domain above the zones. Unset in Terraform: var.region."
+        }
+      },
+      "terraform": {
+        "resource": "google_cloudfunctions2_function",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "property": "region",
+            "orVariable": "region"
+          }
+        },
+        "notes": [
+          "Set build_config (runtime, entry point and source) and service_config. Its IAM roles become IAM bindings on the resources, and public access a google_cloud_run_service_iam_member for allUsers; they are not exported."
+        ]
+      }
+    },
+    {
+      "id": "gcp.firestore",
+      "label": "Firestore database",
+      "category": "data-store",
+      "description": "A serverless document database, reached at Google's API endpoint. Callers need an IAM role on it.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "read": ["read"],
+            "write": ["write"],
+            "read-write": ["read", "write"]
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "location"
+          },
+          "global": {
+            "property": "multiRegion"
+          }
+        },
+        "encryption": {
+          "atRest": true
+        },
+        "backup": {
+          "enabled": {
+            "property": "pointInTimeRecovery"
+          },
+          "pointInTime": {
+            "property": "pointInTimeRecovery"
+          },
+          "retentionDays": 7
+        },
+        "controls": {
+          "encryption-in-transit": true,
+          "deletion-protection": {
+            "property": "deleteProtection"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The region or multi-region of the database, such as europe-west1 or eur3. Unset in Terraform: var.region."
+        },
+        "multiRegion": {
+          "type": "boolean",
+          "title": "Multi-region",
+          "description": "A multi-region location such as eur3 or nam5 keeps copies in several regions and survives the loss of one.",
+          "default": false
+        },
+        "pointInTimeRecovery": {
+          "type": "boolean",
+          "title": "Point-in-time recovery",
+          "description": "Keeps versions of the data for 7 days, to restore it to any minute.",
+          "default": false
+        },
+        "deleteProtection": {
+          "type": "boolean",
+          "title": "Delete protection",
+          "description": "The database cannot be deleted until delete protection is turned off.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_firestore_database",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location_id": {
+            "property": "location",
+            "orVariable": "region"
+          },
+          "type": {
+            "value": "FIRESTORE_NATIVE"
+          },
+          "point_in_time_recovery_enablement": {
+            "property": "pointInTimeRecovery",
+            "map": {
+              "true": "POINT_IN_TIME_RECOVERY_ENABLED",
+              "false": "POINT_IN_TIME_RECOVERY_DISABLED"
+            }
+          },
+          "delete_protection_state": {
+            "property": "deleteProtection",
+            "map": {
+              "true": "DELETE_PROTECTION_ENABLED",
+              "false": "DELETE_PROTECTION_DISABLED"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "gcp.storage-bucket",
+      "label": "Cloud Storage bucket",
+      "category": "data-store",
+      "description": "Object storage, reached at Google's API endpoint. Callers need an IAM role on it; with public access, anyone may read its objects.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "read": ["read"],
+            "write": ["write"],
+            "read-write": ["read", "write"]
+          },
+          "public": {
+            "property": "publicRead"
+          },
+          "publicActions": ["read"]
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "location"
+          },
+          "global": {
+            "property": "multiRegion"
+          }
+        },
+        "encryption": {
+          "atRest": true
+        },
+        "backup": {
+          "enabled": false
+        },
+        "controls": {
+          "versioning": {
+            "property": "versioning"
+          },
+          "access-logging": {
+            "property": "accessLogging"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        },
+        {
+          "from": {
+            "category": "external"
+          },
+          "actions": ["read"],
+          "ports": ["https"]
+        },
+        {
+          "from": {
+            "type": "gcp.load-balancer"
+          },
+          "actions": ["read"]
+        }
+      ],
+      "properties": {
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The region or multi-region of the bucket, such as europe-west1 or eur3. Unset in Terraform: var.region."
+        },
+        "multiRegion": {
+          "type": "boolean",
+          "title": "Dual- or multi-region",
+          "description": "A dual-region or multi-region location keeps the objects in several regions and survives the loss of one.",
+          "default": false
+        },
+        "publicRead": {
+          "type": "boolean",
+          "title": "Public read",
+          "description": "allUsers may view its objects. New buckets prevent public access.",
+          "default": false
+        },
+        "versioning": {
+          "type": "boolean",
+          "title": "Object versioning",
+          "description": "Keeps noncurrent versions of overwritten and deleted objects.",
+          "default": false
+        },
+        "accessLogging": {
+          "type": "boolean",
+          "title": "Data access logs",
+          "description": "Cloud Audit Logs record reads and writes of its objects.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_storage_bucket",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "property": "location",
+            "orVariable": "region"
+          },
+          "uniform_bucket_level_access": {
+            "value": true
+          }
+        },
+        "blocks": [
+          {
+            "name": "versioning",
+            "where": {
+              "versioning": true
+            },
+            "attributes": {
+              "enabled": {
+                "value": true
+              }
+            }
+          }
+        ],
+        "extra": [
+          {
+            "resource": "google_storage_bucket_iam_member",
+            "suffix": "public",
+            "where": {
+              "publicRead": true
+            },
+            "attributes": {
+              "bucket": {
+                "self": "name"
+              },
+              "role": {
+                "value": "roles/storage.objectViewer"
+              },
+              "member": {
+                "value": "allUsers"
+              }
+            }
+          }
+        ],
+        "notes": [
+          "Data access logs are an audit log configuration (google_project_iam_audit_config) for storage.googleapis.com; it is not exported."
+        ]
+      }
+    },
+    {
+      "id": "gcp.pubsub-topic",
+      "label": "Pub/Sub topic",
+      "category": "messaging",
+      "description": "Receives messages from publishers and gives every one of them to each of its subscriptions.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "subscriptions"
+          },
+          "authorizes": true
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"]
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        },
+        "encryption": {
+          "atRest": true
+        },
+        "messaging": {
+          "delivery": "every-receiver"
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "subscriptions": {
+          "type": "array",
+          "title": "Subscriptions",
+          "description": "Its subscriptions. Each one gets every message.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "google_pubsub_topic",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        }
+      }
+    },
+    {
+      "id": "gcp.pubsub-subscription",
+      "label": "Pub/Sub subscription",
+      "category": "messaging",
+      "description": "Holds a topic's messages for its subscribers: each message goes to one of the components that pull from it, or to its push endpoint. Give each consumer that needs every message a subscription of its own.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "push"
+          },
+          "authorizes": true
+        },
+        "access-controlled": {
+          "levels": {
+            "receive": ["receive"]
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        },
+        "encryption": {
+          "atRest": true
+        },
+        "controls": {
+          "dead-letter-queue": {
+            "property": "deadLetterTopic"
+          }
+        },
+        "messaging": {
+          "delivery": "one-receiver"
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "type": "gcp.pubsub-topic"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["receive"]
+        }
+      ],
+      "properties": {
+        "push": {
+          "type": "array",
+          "title": "Push endpoint",
+          "description": "For a push subscription, the service it delivers the messages to, with its service account's OIDC token. Empty: subscribers pull the messages.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              }
+            },
+            "required": ["target"]
+          },
+          "default": [],
+          "maxItems": 1
+        },
+        "deadLetterTopic": {
+          "type": "boolean",
+          "title": "Dead-letter topic",
+          "description": "Messages that cannot be delivered go to a dead-letter topic after the maximum number of attempts.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_pubsub_subscription",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "notes": [
+          "Set topic to the topic that lists it, and push_config.push_endpoint with an oidc_token for a push subscription; a dead-letter topic is a dead_letter_policy."
+        ]
+      }
+    },
+    {
+      "id": "gcp.cloud-sql",
+      "label": "Cloud SQL instance",
+      "category": "data-store",
+      "description": "A managed PostgreSQL, MySQL or SQL Server instance. With a private IP address, place it in its VPC network (not in a subnet): it gets an address from the network's private services access range, and the network's firewall rules do not apply to it. With only a public IP address, leave it outside every network; callers in a network then need an external IP address or Cloud NAT. Private Google Access does not reach a public IP address, but the analysis cannot tell it apart from Google APIs yet and lets subnets with Private Google Access reach it.",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "endpoint"
+          },
+          "ports": ["postgresql", "mysql", "mssql"]
+        },
+        "redundancy": {
+          "managed": {
+            "property": "highAvailability"
+          },
+          "region": {
+            "property": "region"
+          },
+          "replicaOf": {
+            "property": "replicaOf"
+          }
+        },
+        "encryption": {
+          "atRest": true
+        },
+        "backup": {
+          "enabled": {
+            "property": "backups"
+          },
+          "pointInTime": {
+            "property": "pointInTimeRecovery"
+          },
+          "retentionDays": {
+            "property": "retainedBackups"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "requireSsl"
+          },
+          "deletion-protection": {
+            "property": "deletionProtection"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write", "connect"],
+          "ports": ["postgresql", "mysql", "mssql"]
+        }
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "title": "Endpoint",
+          "description": "private: only a private IP address in its network. public: a public IP address, reachable from its authorized networks.",
+          "enum": ["public", "private"],
+          "default": "private"
+        },
+        "engine": {
+          "type": "string",
+          "title": "Engine",
+          "enum": ["postgresql", "mysql", "sqlserver"],
+          "description": "Used by the Terraform export."
+        },
+        "highAvailability": {
+          "type": "boolean",
+          "title": "High availability",
+          "description": "A regional instance with a standby in another zone, which takes over when the primary's zone fails.",
+          "default": false
+        },
+        "region": {
+          "type": "string",
+          "title": "Region",
+          "description": "The region it runs in, such as europe-west1. A region is the failure domain above the zones. Unset in Terraform: var.region."
+        },
+        "replicaOf": {
+          "type": "string",
+          "title": "Replica of",
+          "description": "For a read replica, the primary instance it copies, in the same or another region.",
+          "x-component-ref": true
+        },
+        "backups": {
+          "type": "boolean",
+          "title": "Automated backups",
+          "description": "Daily backups.",
+          "default": true
+        },
+        "pointInTimeRecovery": {
+          "type": "boolean",
+          "title": "Point-in-time recovery",
+          "description": "Keeps the write-ahead or binary logs to restore the instance to any moment within the retention period.",
+          "default": false
+        },
+        "retainedBackups": {
+          "type": "integer",
+          "title": "Retained backups",
+          "description": "How many daily backups are kept, about one per day.",
+          "minimum": 1,
+          "default": 7
+        },
+        "requireSsl": {
+          "type": "boolean",
+          "title": "Require SSL",
+          "description": "Only encrypted connections are allowed (ssl_mode ENCRYPTED_ONLY).",
+          "default": false
+        },
+        "deletionProtection": {
+          "type": "boolean",
+          "title": "Deletion protection",
+          "description": "The instance cannot be deleted until deletion protection is turned off.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_sql_database_instance",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "region": {
+            "property": "region",
+            "orVariable": "region"
+          },
+          "database_version": {
+            "property": "engine",
+            "map": {
+              "postgresql": "POSTGRES_16",
+              "mysql": "MYSQL_8_0",
+              "sqlserver": "SQLSERVER_2022_STANDARD"
+            }
+          },
+          "master_instance_name": {
+            "reference": "replicaOf",
+            "attribute": "name",
+            "types": ["gcp.cloud-sql"]
+          },
+          "deletion_protection": {
+            "property": "deletionProtection"
+          }
+        },
+        "blocks": [
+          {
+            "name": "settings",
+            "attributes": {
+              "tier": {
+                "variable": "sql_tier"
+              },
+              "availability_type": {
+                "property": "highAvailability",
+                "map": {
+                  "true": "REGIONAL",
+                  "false": "ZONAL"
+                }
+              }
+            },
+            "blocks": [
+              {
+                "name": "backup_configuration",
+                "attributes": {
+                  "enabled": {
+                    "property": "backups"
+                  },
+                  "point_in_time_recovery_enabled": {
+                    "property": "pointInTimeRecovery"
+                  }
+                },
+                "blocks": [
+                  {
+                    "name": "backup_retention_settings",
+                    "attributes": {
+                      "retained_backups": {
+                        "property": "retainedBackups"
+                      }
+                    },
+                    "requireAny": ["retained_backups"]
+                  }
+                ]
+              },
+              {
+                "name": "ip_configuration",
+                "attributes": {
+                  "ipv4_enabled": {
+                    "property": "endpoint",
+                    "map": {
+                      "public": true,
+                      "private": false
+                    }
+                  },
+                  "private_network": {
+                    "reference": "placement",
+                    "attribute": "id",
+                    "types": ["gcp.vpc-network"]
+                  },
+                  "ssl_mode": {
+                    "property": "requireSsl",
+                    "map": {
+                      "true": "ENCRYPTED_ONLY",
+                      "false": "ALLOW_UNENCRYPTED_AND_ENCRYPTED"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "notes": [
+          "A private IP address needs private services access: a google_compute_global_address range and a google_service_networking_connection for the network; they are not exported.",
+          "For MySQL, point-in-time recovery is binary_log_enabled instead of point_in_time_recovery_enabled."
+        ]
+      }
+    },
+    {
+      "id": "gcp.load-balancer",
+      "label": "Cloud Load Balancing",
+      "category": "edge",
+      "description": "An Application Load Balancer that distributes HTTP(S) requests to its backends and only to healthy ones: instances, Cloud Run services and Cloud Functions (serverless NEGs) and buckets. Place it in the VPC network of its instance backends (not in a subnet), so it reaches their internal addresses; the firewall rules for its traffic name it as the peer (in Google Cloud, the ranges 130.211.0.0/22 and 35.191.0.0/16). Serverless and bucket backends need no placement; they still need their own public access or IAM roles. Without a placement, the analysis lets subnets with Private Google Access reach it, which Google Cloud does not.",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "scheme"
+          },
+          "ports": ["http", "https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "backends"
+          },
+          "healthChecks": true
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        },
+        "controls": {
+          "web-application-firewall": {
+            "property": "cloudArmor"
+          },
+          "access-logging": {
+            "property": "logging"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["invoke", "read"],
+          "ports": ["http", "https"]
+        }
+      ],
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "title": "Scheme",
+          "description": "public: an external load balancer with a public IP address. private: an internal one, reachable only in the network.",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "backends": {
+          "type": "array",
+          "title": "Backends",
+          "description": "Where it sends requests.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        },
+        "cloudArmor": {
+          "type": "boolean",
+          "title": "Cloud Armor",
+          "description": "A Cloud Armor security policy filters requests (web application firewall).",
+          "default": false
+        },
+        "logging": {
+          "type": "boolean",
+          "title": "Logging",
+          "description": "Its backend services log requests to Cloud Logging.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_compute_backend_service",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "load_balancing_scheme": {
+            "property": "scheme",
+            "map": {
+              "public": "EXTERNAL_MANAGED",
+              "private": "INTERNAL_MANAGED"
+            }
+          },
+          "protocol": {
+            "value": "HTTP"
+          }
+        },
+        "blocks": [
+          {
+            "name": "log_config",
+            "where": {
+              "logging": true
+            },
+            "attributes": {
+              "enable": {
+                "value": true
+              }
+            }
+          }
+        ],
+        "extra": [
+          {
+            "resource": "google_compute_url_map",
+            "suffix": "url_map",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "default_service": {
+                "self": "id"
+              }
+            }
+          }
+        ],
+        "notes": [
+          "Add a backend per instance group or serverless network endpoint group, a health check, a target HTTP(S) proxy and a forwarding rule. An internal load balancer uses the regional resources (google_compute_region_backend_service). Cloud Armor is a google_compute_security_policy set as the backend service's security_policy."
+        ]
+      }
+    },
+    {
+      "id": "gcp.dns-record",
+      "label": "Cloud DNS record",
+      "category": "edge",
+      "description": "A record set in a Cloud DNS managed zone, such as a custom domain for a load balancer. With a routing policy (weighted round robin or geolocation) it points to several targets. Health-checked routing policies are not modeled.",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["http", "https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "targets"
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "global": true
+        }
+      },
+      "accepts": [
+        {
+          "actions": ["read", "invoke"],
+          "ports": ["http", "https"]
+        }
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Record name",
+          "description": "The fully qualified name, such as www.example.com. (with the trailing dot). The managed zone is the Terraform variable dns_managed_zone."
+        },
+        "targets": {
+          "type": "array",
+          "title": "Targets",
+          "description": "What the name points to.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        }
+      },
+      "terraform": {
+        "resource": "google_dns_record_set",
+        "attributes": {
+          "name": {
+            "property": "name"
+          },
+          "managed_zone": {
+            "variable": "dns_managed_zone"
+          },
+          "type": {
+            "value": "A"
+          },
+          "ttl": {
+            "value": 300
+          }
+        },
+        "notes": [
+          "Set rrdatas to the targets' IP addresses (a load balancer's forwarding rule address), or a routing_policy for several targets; a CNAME record has type CNAME and the target's host name."
+        ]
+      }
+    }
+  ],
+  "terraform": {
+    "providers": {
+      "google": {
+        "source": "hashicorp/google"
+      }
+    },
+    "variables": {
+      "region": {
+        "description": "The region of regional resources, for example europe-west1.",
+        "type": "string"
+      },
+      "machine_type": {
+        "description": "The machine type of Compute Engine instances, for example e2-small.",
+        "type": "string"
+      },
+      "container_image": {
+        "description": "The container image of Cloud Run services.",
+        "type": "string"
+      },
+      "sql_tier": {
+        "description": "The machine tier of Cloud SQL instances, for example db-custom-1-3840.",
+        "type": "string"
+      },
+      "dns_managed_zone": {
+        "description": "The Cloud DNS managed zone of every record.",
+        "type": "string"
+      }
+    }
+  }
+}
