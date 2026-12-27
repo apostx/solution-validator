@@ -37,6 +37,7 @@ These patch releases and fixes change verdicts that were wrong before. Results s
 | 0.31.1 | Invocations of components reached through the provider are not filtered, and DAX has its ports (#105). |
 | 0.32.0 | A store or function no longer counts as an encryption key; only types with the `key` trait do (#97). |
 | 0.40.0 | Filters of one type on the same component or zone are evaluated together (Q55). Traffic that one of an instance's AWS security groups allows and another does not mention passes now; it failed before. |
+| 0.43.0 | Private Google Access no longer reaches a Cloud SQL public IP address, a load balancer or a Cloud DNS record (Q61). Such traffic from a subnet without another way out passed with the `gcp` 0.1.0 pack; it fails now. |
 
 ## Your own packs
 
