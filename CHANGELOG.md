@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.0](https://github.com/apostx/solution-validator/compare/v0.41.0...v0.42.0) (2026-12-27)
+
+
+### Features
+
+* **packs:** add the Google Cloud pack (Iteration 35) ([#128](https://github.com/apostx/solution-validator/issues/128)) ([a81b02f](https://github.com/apostx/solution-validator/commit/a81b02f559ad778a9745a38d29113e73e7607dcd))
+
 ## [0.41.0](https://github.com/apostx/solution-validator/compare/v0.40.0...v0.41.0) (2026-12-27)
 
 
