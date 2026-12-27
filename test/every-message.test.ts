@@ -155,7 +155,7 @@ describe("every message (Q57, #99)", () => {
       .flatMap((pack) => pack.types ?? [])
       .filter((type) => type.traits?.messaging?.delivery === "one-receiver")
       .map((type) => type.id);
-    expect(oneReceiver).toEqual(["aws.sqs", "azure.service-bus-queue"]);
+    expect(oneReceiver).toEqual(["aws.sqs", "azure.service-bus-queue", "gcp.pubsub-subscription"]);
   });
 });
 

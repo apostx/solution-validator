@@ -34,6 +34,8 @@ describe("exportTerraform", () => {
     ["valid-azure-messaging", "terraform-azure-messaging.tf"],
     ["valid-azure-hub", "terraform-azure-hub.tf"],
     ["valid-backups", "terraform-backups.tf"],
+    ["valid-gcp-network", "terraform-gcp-network.tf"],
+    ["valid-gcp-serverless", "terraform-gcp-serverless.tf"],
   ])("exports %s", async (name, file) => {
     const result = exportTerraform(model(name));
     await expect(result.hcl).toMatchFileSnapshot(`./fixtures/expected/${file}`);

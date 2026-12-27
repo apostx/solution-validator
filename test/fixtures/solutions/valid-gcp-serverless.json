@@ -1,0 +1,156 @@
+{
+  "$schema": "../../../schemas/solution.schema.json",
+  "schemaVersion": 1,
+  "packs": ["core", "gcp"],
+  "components": [
+    {
+      "id": "users",
+      "type": "core.internet"
+    },
+    {
+      "id": "api",
+      "type": "gcp.cloud-run-service",
+      "properties": {
+        "allowUnauthenticated": true,
+        "region": "europe-west1",
+        "iamRoles": [
+          {
+            "resource": "orders",
+            "access": "read-write"
+          },
+          {
+            "resource": "order-events",
+            "access": "send"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "type": "gcp.firestore",
+      "properties": {
+        "location": "eur3",
+        "multiRegion": true,
+        "pointInTimeRecovery": true,
+        "deleteProtection": true
+      }
+    },
+    {
+      "id": "order-events",
+      "type": "gcp.pubsub-topic",
+      "properties": {
+        "subscriptions": [
+          {
+            "target": "receipts-sub"
+          },
+          {
+            "target": "audit-sub"
+          }
+        ]
+      }
+    },
+    {
+      "id": "receipts-sub",
+      "type": "gcp.pubsub-subscription",
+      "properties": {
+        "push": [
+          {
+            "target": "receipts"
+          }
+        ],
+        "deadLetterTopic": true
+      }
+    },
+    {
+      "id": "audit-sub",
+      "type": "gcp.pubsub-subscription"
+    },
+    {
+      "id": "receipts",
+      "type": "gcp.cloud-function",
+      "properties": {
+        "region": "europe-west1",
+        "iamRoles": [
+          {
+            "resource": "documents",
+            "access": "write"
+          }
+        ],
+        "allowUnauthenticated": false
+      }
+    },
+    {
+      "id": "auditor",
+      "type": "gcp.cloud-run-service",
+      "properties": {
+        "region": "europe-west1",
+        "iamRoles": [
+          {
+            "resource": "audit-sub",
+            "access": "receive"
+          }
+        ],
+        "allowUnauthenticated": false
+      }
+    },
+    {
+      "id": "documents",
+      "type": "gcp.storage-bucket",
+      "properties": {
+        "location": "europe-west1",
+        "versioning": true,
+        "publicRead": false
+      }
+    }
+  ],
+  "intents": [
+    {
+      "id": "users-api",
+      "from": "users",
+      "to": "api",
+      "action": "invoke"
+    },
+    {
+      "id": "api-orders",
+      "from": "api",
+      "to": "orders",
+      "action": "write"
+    },
+    {
+      "id": "api-events",
+      "from": "api",
+      "to": "order-events",
+      "action": "send"
+    },
+    {
+      "id": "events-receipts",
+      "from": "order-events",
+      "to": "receipts-sub",
+      "action": "send"
+    },
+    {
+      "id": "receipts-push",
+      "from": "receipts-sub",
+      "to": "receipts",
+      "action": "invoke"
+    },
+    {
+      "id": "events-audit",
+      "from": "order-events",
+      "to": "audit-sub",
+      "action": "send"
+    },
+    {
+      "id": "auditor-audit",
+      "from": "auditor",
+      "to": "audit-sub",
+      "action": "receive"
+    },
+    {
+      "id": "receipts-documents",
+      "from": "receipts",
+      "to": "documents",
+      "action": "write"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34 and 36–42 are done; Iteration 35 is approved; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–42 are done; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -67,7 +67,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 32 | Private endpoints | 0.32.0 | Q45 | Done |
 | 33 | Azure data and messaging | 0.33.0 | Q46 | Done |
 | 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Done |
-| 35 | Google Cloud pack | 0.42.0 | Q48, Q55, Q56 | Approved |
+| 35 | Google Cloud pack | 0.42.0 | Q48, Q55, Q56 | Done |
 | 36 | More controls | 0.35.0 | Q49 | Done |
 | 37 | API review before 1.0 | 0.39.0 | Q50 | Done |
 | 38 | Unconnected components | 0.36.0 | Q52 | Done |
@@ -423,11 +423,21 @@ The owner approved the recommendation for ArchitectMate's #99 (Q57). A queue giv
 - **Packs:** `aws` 0.23.0 and `azure` 0.14.0 mark their queues `one-receiver` and their topics and streams `every-receiver`. `onprem` 0.6.0 adds a `delivery` property to the message broker.
 - **Demo:** an SNS fan-out whose two functions share one queue.
 
+### Iteration 35 — Google Cloud pack (0.42.0)
+
+Approved after the owner decided Q55 to Q59. Iterations 41 and 42 did the engine work, so this iteration adds only a pack.
+
+- **Packs:** the new `gcp` pack 0.1.0: VPC networks, subnets with Private Google Access, firewall rules with priorities, Cloud NAT, Compute Engine instances, Cloud Run, Cloud Functions, Firestore, Cloud Storage, Cloud SQL, Pub/Sub topics and subscriptions, Cloud Load Balancing and Cloud DNS records, with Terraform mappings for the `google` provider.
+- **Library:** the package exports `solution-validator/packs/gcp`. The engine is unchanged.
+- **Demo:** a Google Cloud web tier.
+- **Proposed:** Q60 (firewall rules for every instance of a network) and Q61 (provider endpoints that Private Google Access does not reach).
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Done out of order:** Iteration 35 (Q48) waited for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0, the API review (Iteration 37) as 0.39.0, Iteration 41 as 0.40.0 and Iteration 42 as 0.41.0.
-- **Approved:** Iteration 35 (Google Cloud, Q48), after the owner decided Q55 to Q59 with the recommended options. Iteration 41 did the engine work for Q55, Q56 and Q58, and Iteration 42 did Q57 (#99). Q59 applies when 1.0 is released.
+- **Done out of order:** Iteration 35 (Q48) waited for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0, the API review (Iteration 37) as 0.39.0, Iteration 41 as 0.40.0, Iteration 42 as 0.41.0 and, last, Iteration 35 as 0.42.0.
+- **Q59** applies when 1.0 is released.
+- **Proposed after the Google Cloud pack:** Q60, a component filter whose targets name a zone, for firewall rules that apply to every instance of a network; Q61, a type-level way to keep private service access from reaching endpoints that are not the provider's APIs, such as a Cloud SQL public IP address. See [design.md](design.md#proposals-after-the-google-cloud-pack-q60-q61-proposed).
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

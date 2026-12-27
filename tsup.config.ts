@@ -7,6 +7,7 @@ export default defineConfig({
     "packs/aws": "src/packs/aws.ts",
     "packs/azure": "src/packs/azure.ts",
     "packs/onprem": "src/packs/onprem.ts",
+    "packs/gcp": "src/packs/gcp.ts",
   },
   format: ["esm"],
   target: "es2022",

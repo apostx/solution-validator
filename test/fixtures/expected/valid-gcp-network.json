@@ -1,0 +1,3695 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 20,
+      "packs": [
+        {
+          "id": "core",
+          "version": "0.2.8"
+        },
+        {
+          "id": "gcp",
+          "version": "0.1.0"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "batch-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "jump-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.load-balancer",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts invoke on port http from gcp.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-jump",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.load-balancer",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "gcp.load-balancer accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts read from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.cloud-sql",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-sql accepts write on port postgresql from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "batch-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "NAT_ROUTE",
+                      "params": {
+                        "zone": "ops-subnet",
+                        "gateway": "nat"
+                      },
+                      "message": "ops-subnet reaches the internet through nat, for outbound connections only."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "batch",
+                        "to": "assets"
+                      },
+                      "message": "assets has a public endpoint."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "batch",
+                        "type": "gcp.firewall-rule",
+                        "zone": "ops-subnet"
+                      },
+                      "message": "batch has no gcp.firewall-rule of its own, so the default one of ops-subnet applies."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_ALLOWS",
+                      "params": {
+                        "filter": "ops-subnet",
+                        "direction": "outbound",
+                        "peer": "assets"
+                      },
+                      "message": "No rule of ops-subnet matches outbound traffic with assets; its default allows it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "batch",
+                        "to": "assets",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "batch has write access to assets, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "jump-web",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "jump",
+                        "to": "web-b",
+                        "network": "vpc"
+                      },
+                      "message": "jump and web-b are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_ALLOWS",
+                      "params": {
+                        "filter": "allow-ssh",
+                        "direction": "outbound",
+                        "peer": "web-b"
+                      },
+                      "message": "No rule of allow-ssh matches outbound traffic with web-b; its default allows it."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTER_DENIES",
+                      "params": {
+                        "filter": "deny-internal",
+                        "direction": "inbound",
+                        "peer": "jump",
+                        "rule": 0
+                      },
+                      "message": "deny-internal denies inbound traffic with jump (rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.load-balancer",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts invoke on port http from gcp.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "lb",
+                        "to": "web-b"
+                      },
+                      "message": "lb has a route to web-b."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "lb",
+                        "to": "web-b",
+                        "network": "vpc"
+                      },
+                      "message": "lb and web-b are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "allow-lb",
+                        "direction": "inbound",
+                        "peer": "lb",
+                        "rule": 0
+                      },
+                      "message": "allow-lb allows inbound traffic with lb (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "users-jump",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "jump",
+                        "zone": "ops-subnet"
+                      },
+                      "message": "jump reaches the internet through its public address in ops-subnet."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "allow-ssh",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "allow-ssh allows inbound traffic with users (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.load-balancer",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "gcp.load-balancer accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "lb",
+                        "zone": "vpc"
+                      },
+                      "message": "lb reaches the internet through its public address in vpc."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "lb",
+                        "port": "https"
+                      },
+                      "message": "lb listens on port https."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-web",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PRIVATE",
+                      "params": {
+                        "from": "users",
+                        "to": "web-b"
+                      },
+                      "message": "web-b has a private endpoint, and users is not inside its network."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts read from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ACCESS",
+                      "params": {
+                        "zone": "app-subnet",
+                        "service": "assets"
+                      },
+                      "message": "app-subnet reaches assets privately: it has private access to its provider's services."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web-b",
+                        "to": "assets"
+                      },
+                      "message": "assets has a public endpoint."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTERS_DEFAULT_ALLOWS",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "direction": "outbound",
+                        "peer": "assets"
+                      },
+                      "message": "No rule of allow-lb, deny-internal matches outbound traffic with assets; their default allows it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web-b",
+                        "to": "assets",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "web-b has read access to assets, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "web-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.cloud-sql",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-sql accepts write on port postgresql from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web-b",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "web-b and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTERS_DEFAULT_ALLOWS",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "direction": "outbound",
+                        "peer": "db"
+                      },
+                      "message": "No rule of allow-lb, deny-internal matches outbound traffic with db; their default allows it."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 2,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "assets",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "assets"
+                  },
+                  "message": "assets has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "assets"
+                  },
+                  "message": "assets does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "batch",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "batch"
+                  },
+                  "message": "batch has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "jump",
+              "exposure": "exposed",
+              "ports": [
+                "ssh"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "jump"
+                  },
+                  "message": "jump has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "jump",
+                    "zone": "ops-subnet"
+                  },
+                  "message": "jump reaches the internet through its public address in ops-subnet."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "allow-ssh",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "allow-ssh allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "jump"
+                  },
+                  "message": "jump does not control access."
+                }
+              ]
+            },
+            {
+              "component": "lb",
+              "exposure": "exposed",
+              "ports": [
+                "http",
+                "https"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "lb"
+                  },
+                  "message": "lb has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "vpc"
+                  },
+                  "message": "lb reaches the internet through its public address in vpc."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "vpc"
+                  },
+                  "message": "lb reaches the internet through its public address in vpc."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "lb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web-b",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web-b"
+                  },
+                  "message": "web-b has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "web-c",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web-c"
+                  },
+                  "message": "web-c has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "jump"
+              ],
+              "params": {
+                "component": "jump"
+              },
+              "message": "jump is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "jump-web"
+              ],
+              "params": {
+                "intent": "jump-web",
+                "from": "jump",
+                "to": "web-b"
+              },
+              "message": "Intent jump-web: web-b cannot be reached from jump."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "lb"
+              ],
+              "params": {
+                "component": "lb"
+              },
+              "message": "lb is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "users-web"
+              ],
+              "params": {
+                "intent": "users-web",
+                "from": "users",
+                "to": "web-b"
+              },
+              "message": "Intent users-web: web-b cannot be reached from users."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "assets",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "assets"
+                  },
+                  "message": "The provider runs assets across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "undecidable",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "assets",
+                      "property": "multiRegion"
+                    },
+                    "message": "assets does not set multiRegion."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "batch",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "batch",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "batch runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "europe-west1"
+                    },
+                    "message": "batch and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "The provider runs db across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "jump",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "jump",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "jump runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jump",
+                      "region": "europe-west1"
+                    },
+                    "message": "jump and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "lb",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "The provider runs lb across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "lb"
+                    },
+                    "message": "The provider runs lb in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "nat",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "nat"
+                  },
+                  "message": "The provider runs nat across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "nat",
+                      "region": "europe-west1"
+                    },
+                    "message": "nat and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-b",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web-b",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "web-b runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-b",
+                      "region": "europe-west1"
+                    },
+                    "message": "web-b and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-c",
+              "availability": "single",
+              "domains": [
+                "europe-west1-c"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web-c",
+                    "domains": "europe-west1-c"
+                  },
+                  "message": "web-c runs in: europe-west1-c."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-c",
+                      "region": "europe-west1"
+                    },
+                    "message": "web-c and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "batch"
+              ],
+              "params": {
+                "component": "batch",
+                "domain": "europe-west1-b",
+                "intents": "batch-assets"
+              },
+              "message": "batch runs in a single failure domain (europe-west1-b), and intents depend on it: batch-assets."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "jump"
+              ],
+              "params": {
+                "component": "jump",
+                "domain": "europe-west1-b",
+                "intents": "users-jump"
+              },
+              "message": "jump runs in a single failure domain (europe-west1-b), and intents depend on it: users-jump."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "web-b"
+              ],
+              "params": {
+                "component": "web-b",
+                "domain": "europe-west1-b",
+                "intents": "lb-web, web-assets, web-db"
+              },
+              "message": "web-b runs in a single failure domain (europe-west1-b), and intents depend on it: lb-web, web-assets, web-db."
+            }
+          ]
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 20,
+      "packs": [
+        {
+          "id": "core",
+          "version": "0.2.8"
+        },
+        {
+          "id": "gcp",
+          "version": "0.1.0"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "batch-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "jump-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.load-balancer",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts invoke on port http from gcp.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-jump",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.load-balancer",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "gcp.load-balancer accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts read from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.cloud-sql",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-sql accepts write on port postgresql from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "batch-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "NAT_ROUTE",
+                      "params": {
+                        "zone": "ops-subnet",
+                        "gateway": "nat"
+                      },
+                      "message": "ops-subnet reaches the internet through nat, for outbound connections only."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "batch",
+                        "to": "assets"
+                      },
+                      "message": "assets has a public endpoint."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "batch",
+                        "type": "gcp.firewall-rule",
+                        "zone": "ops-subnet"
+                      },
+                      "message": "batch has no gcp.firewall-rule of its own, so the default one of ops-subnet applies."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_ALLOWS",
+                      "params": {
+                        "filter": "ops-subnet",
+                        "direction": "outbound",
+                        "peer": "assets"
+                      },
+                      "message": "No rule of ops-subnet matches outbound traffic with assets; its default allows it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "batch",
+                        "to": "assets",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "batch has write access to assets, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "jump-web",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "jump",
+                        "to": "web-b",
+                        "network": "vpc"
+                      },
+                      "message": "jump and web-b are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_ALLOWS",
+                      "params": {
+                        "filter": "allow-ssh",
+                        "direction": "outbound",
+                        "peer": "web-b"
+                      },
+                      "message": "No rule of allow-ssh matches outbound traffic with web-b; its default allows it."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTER_DENIES",
+                      "params": {
+                        "filter": "deny-internal",
+                        "direction": "inbound",
+                        "peer": "jump",
+                        "rule": 0
+                      },
+                      "message": "deny-internal denies inbound traffic with jump (rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.load-balancer",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts invoke on port http from gcp.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "lb",
+                        "to": "web-b"
+                      },
+                      "message": "lb has a route to web-b."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "lb",
+                        "to": "web-b",
+                        "network": "vpc"
+                      },
+                      "message": "lb and web-b are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "allow-lb",
+                        "direction": "inbound",
+                        "peer": "lb",
+                        "rule": 0
+                      },
+                      "message": "allow-lb allows inbound traffic with lb (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "users-jump",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "jump",
+                        "zone": "ops-subnet"
+                      },
+                      "message": "jump reaches the internet through its public address in ops-subnet."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "allow-ssh",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "allow-ssh allows inbound traffic with users (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.load-balancer",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "gcp.load-balancer accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "lb",
+                        "zone": "vpc"
+                      },
+                      "message": "lb reaches the internet through its public address in vpc."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "lb",
+                        "port": "https"
+                      },
+                      "message": "lb listens on port https."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-web",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PRIVATE",
+                      "params": {
+                        "from": "users",
+                        "to": "web-b"
+                      },
+                      "message": "web-b has a private endpoint, and users is not inside its network."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts read from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ACCESS",
+                      "params": {
+                        "zone": "app-subnet",
+                        "service": "assets"
+                      },
+                      "message": "app-subnet reaches assets privately: it has private access to its provider's services."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web-b",
+                        "to": "assets"
+                      },
+                      "message": "assets has a public endpoint."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTERS_DEFAULT_ALLOWS",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "direction": "outbound",
+                        "peer": "assets"
+                      },
+                      "message": "No rule of allow-lb, deny-internal matches outbound traffic with assets; their default allows it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web-b",
+                        "to": "assets",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "web-b has read access to assets, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "web-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.cloud-sql",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-sql accepts write on port postgresql from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web-b",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "web-b and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTERS_DEFAULT_ALLOWS",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "direction": "outbound",
+                        "peer": "db"
+                      },
+                      "message": "No rule of allow-lb, deny-internal matches outbound traffic with db; their default allows it."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 2,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "assets",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "assets"
+                  },
+                  "message": "assets has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "assets"
+                  },
+                  "message": "assets does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "batch",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "batch"
+                  },
+                  "message": "batch has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "jump",
+              "exposure": "exposed",
+              "ports": [
+                "ssh"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "jump"
+                  },
+                  "message": "jump has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "jump",
+                    "zone": "ops-subnet"
+                  },
+                  "message": "jump reaches the internet through its public address in ops-subnet."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "allow-ssh",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "allow-ssh allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "jump"
+                  },
+                  "message": "jump does not control access."
+                }
+              ]
+            },
+            {
+              "component": "lb",
+              "exposure": "exposed",
+              "ports": [
+                "http",
+                "https"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "lb"
+                  },
+                  "message": "lb has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "vpc"
+                  },
+                  "message": "lb reaches the internet through its public address in vpc."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "vpc"
+                  },
+                  "message": "lb reaches the internet through its public address in vpc."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "lb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web-b",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web-b"
+                  },
+                  "message": "web-b has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "web-c",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web-c"
+                  },
+                  "message": "web-c has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "jump"
+              ],
+              "params": {
+                "component": "jump"
+              },
+              "message": "jump is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "jump-web"
+              ],
+              "params": {
+                "intent": "jump-web",
+                "from": "jump",
+                "to": "web-b"
+              },
+              "message": "Intent jump-web: web-b cannot be reached from jump."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "lb"
+              ],
+              "params": {
+                "component": "lb"
+              },
+              "message": "lb is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "users-web"
+              ],
+              "params": {
+                "intent": "users-web",
+                "from": "users",
+                "to": "web-b"
+              },
+              "message": "Intent users-web: web-b cannot be reached from users."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "assets",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "assets"
+                  },
+                  "message": "The provider runs assets across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "assets",
+                      "region": "europe-west1"
+                    },
+                    "message": "assets and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "batch",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "batch",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "batch runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "europe-west1"
+                    },
+                    "message": "batch and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "The provider runs db across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "jump",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "jump",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "jump runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jump",
+                      "region": "europe-west1"
+                    },
+                    "message": "jump and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "lb",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "The provider runs lb across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "lb"
+                    },
+                    "message": "The provider runs lb in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "nat",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "nat"
+                  },
+                  "message": "The provider runs nat across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "nat",
+                      "region": "europe-west1"
+                    },
+                    "message": "nat and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-b",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web-b",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "web-b runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-b",
+                      "region": "europe-west1"
+                    },
+                    "message": "web-b and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-c",
+              "availability": "single",
+              "domains": [
+                "europe-west1-c"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web-c",
+                    "domains": "europe-west1-c"
+                  },
+                  "message": "web-c runs in: europe-west1-c."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-c",
+                      "region": "europe-west1"
+                    },
+                    "message": "web-c and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "batch"
+              ],
+              "params": {
+                "component": "batch",
+                "domain": "europe-west1-b",
+                "intents": "batch-assets"
+              },
+              "message": "batch runs in a single failure domain (europe-west1-b), and intents depend on it: batch-assets."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "jump"
+              ],
+              "params": {
+                "component": "jump",
+                "domain": "europe-west1-b",
+                "intents": "users-jump"
+              },
+              "message": "jump runs in a single failure domain (europe-west1-b), and intents depend on it: users-jump."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "web-b"
+              ],
+              "params": {
+                "component": "web-b",
+                "domain": "europe-west1-b",
+                "intents": "lb-web, web-assets, web-db"
+              },
+              "message": "web-b runs in a single failure domain (europe-west1-b), and intents depend on it: lb-web, web-assets, web-db."
+            }
+          ]
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 20,
+      "packs": [
+        {
+          "id": "core",
+          "version": "0.2.8"
+        },
+        {
+          "id": "gcp",
+          "version": "0.1.0"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "batch-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "jump-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.load-balancer",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts invoke on port http from gcp.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-jump",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.load-balancer",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "gcp.load-balancer accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts read from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.cloud-sql",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-sql accepts write on port postgresql from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "batch-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "NAT_ROUTE",
+                      "params": {
+                        "zone": "ops-subnet",
+                        "gateway": "nat"
+                      },
+                      "message": "ops-subnet reaches the internet through nat, for outbound connections only."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "batch",
+                        "to": "assets"
+                      },
+                      "message": "assets has a public endpoint."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "batch",
+                        "type": "gcp.firewall-rule",
+                        "zone": "ops-subnet"
+                      },
+                      "message": "batch has no gcp.firewall-rule of its own, so the default one of ops-subnet applies."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_ALLOWS",
+                      "params": {
+                        "filter": "ops-subnet",
+                        "direction": "outbound",
+                        "peer": "assets"
+                      },
+                      "message": "No rule of ops-subnet matches outbound traffic with assets; its default allows it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "batch",
+                        "to": "assets",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "batch has write access to assets, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "jump-web",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "jump",
+                        "to": "web-b",
+                        "network": "vpc"
+                      },
+                      "message": "jump and web-b are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTER_DEFAULT_ALLOWS",
+                      "params": {
+                        "filter": "allow-ssh",
+                        "direction": "outbound",
+                        "peer": "web-b"
+                      },
+                      "message": "No rule of allow-ssh matches outbound traffic with web-b; its default allows it."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTER_DENIES",
+                      "params": {
+                        "filter": "deny-internal",
+                        "direction": "inbound",
+                        "peer": "jump",
+                        "rule": 0
+                      },
+                      "message": "deny-internal denies inbound traffic with jump (rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "lb-web",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.load-balancer",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "invoke on port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts invoke on port http from gcp.load-balancer (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "lb",
+                        "to": "web-b"
+                      },
+                      "message": "lb has a route to web-b."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "lb",
+                        "to": "web-b",
+                        "network": "vpc"
+                      },
+                      "message": "lb and web-b are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "allow-lb",
+                        "direction": "inbound",
+                        "peer": "lb",
+                        "rule": 0
+                      },
+                      "message": "allow-lb allows inbound traffic with lb (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "users-jump",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port ssh",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port ssh from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "jump",
+                        "zone": "ops-subnet"
+                      },
+                      "message": "jump reaches the internet through its public address in ops-subnet."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "allow-ssh",
+                        "direction": "inbound",
+                        "peer": "users",
+                        "rule": 0
+                      },
+                      "message": "allow-ssh allows inbound traffic with users (rule 0)."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-lb",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.load-balancer",
+                        "purpose": "port https",
+                        "rule": 0
+                      },
+                      "message": "gcp.load-balancer accepts port https from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "DIRECT_INTERNET",
+                      "params": {
+                        "component": "lb",
+                        "zone": "vpc"
+                      },
+                      "message": "lb reaches the internet through its public address in vpc."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "lb",
+                        "port": "https"
+                      },
+                      "message": "lb listens on port https."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-web",
+              "verdict": "fail",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.compute-instance",
+                        "purpose": "port http",
+                        "rule": 0
+                      },
+                      "message": "gcp.compute-instance accepts port http from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "fail",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PRIVATE",
+                      "params": {
+                        "from": "users",
+                        "to": "web-b"
+                      },
+                      "message": "web-b has a private endpoint, and users is not inside its network."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "web-assets",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts read from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PRIVATE_SERVICE_ACCESS",
+                      "params": {
+                        "zone": "app-subnet",
+                        "service": "assets"
+                      },
+                      "message": "app-subnet reaches assets privately: it has private access to its provider's services."
+                    },
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "web-b",
+                        "to": "assets"
+                      },
+                      "message": "assets has a public endpoint."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTERS_DEFAULT_ALLOWS",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "direction": "outbound",
+                        "peer": "assets"
+                      },
+                      "message": "No rule of allow-lb, deny-internal matches outbound traffic with assets; their default allows it."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "web-b",
+                        "to": "assets",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "web-b has read access to assets, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            },
+            {
+              "intent": "web-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.compute-instance",
+                        "toType": "gcp.cloud-sql",
+                        "purpose": "write on port postgresql",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-sql accepts write on port postgresql from gcp.compute-instance (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "SAME_NETWORK",
+                      "params": {
+                        "from": "web-b",
+                        "to": "db",
+                        "network": "vpc"
+                      },
+                      "message": "web-b and db are in the same network, vpc."
+                    },
+                    {
+                      "code": "FILTERS_COMBINED",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "type": "gcp.firewall-rule",
+                        "place": "web-b"
+                      },
+                      "message": "allow-lb, deny-internal are filters of type gcp.firewall-rule on web-b; their rules are evaluated together."
+                    },
+                    {
+                      "code": "FILTERS_DEFAULT_ALLOWS",
+                      "params": {
+                        "filters": "allow-lb, deny-internal",
+                        "direction": "outbound",
+                        "peer": "db"
+                      },
+                      "message": "No rule of allow-lb, deny-internal matches outbound traffic with db; their default allows it."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 6,
+            "fail": 2,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "assets",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "assets"
+                  },
+                  "message": "assets has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "assets"
+                  },
+                  "message": "assets does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "batch",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "batch"
+                  },
+                  "message": "batch has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "jump",
+              "exposure": "exposed",
+              "ports": [
+                "ssh"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "jump"
+                  },
+                  "message": "jump has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "jump",
+                    "zone": "ops-subnet"
+                  },
+                  "message": "jump reaches the internet through its public address in ops-subnet."
+                },
+                {
+                  "code": "FILTER_ALLOWS",
+                  "params": {
+                    "filter": "allow-ssh",
+                    "direction": "inbound",
+                    "peer": "the internet",
+                    "rule": 0
+                  },
+                  "message": "allow-ssh allows inbound traffic with the internet (rule 0)."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "jump"
+                  },
+                  "message": "jump does not control access."
+                }
+              ]
+            },
+            {
+              "component": "lb",
+              "exposure": "exposed",
+              "ports": [
+                "http",
+                "https"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "lb"
+                  },
+                  "message": "lb has a public endpoint."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "vpc"
+                  },
+                  "message": "lb reaches the internet through its public address in vpc."
+                },
+                {
+                  "code": "DIRECT_INTERNET",
+                  "params": {
+                    "component": "lb",
+                    "zone": "vpc"
+                  },
+                  "message": "lb reaches the internet through its public address in vpc."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "lb does not control access."
+                }
+              ]
+            },
+            {
+              "component": "web-b",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web-b"
+                  },
+                  "message": "web-b has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "web-c",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "web-c"
+                  },
+                  "message": "web-c has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "jump"
+              ],
+              "params": {
+                "component": "jump"
+              },
+              "message": "jump is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "jump-web"
+              ],
+              "params": {
+                "intent": "jump-web",
+                "from": "jump",
+                "to": "web-b"
+              },
+              "message": "Intent jump-web: web-b cannot be reached from jump."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "lb"
+              ],
+              "params": {
+                "component": "lb"
+              },
+              "message": "lb is directly accessible from the internet."
+            },
+            {
+              "code": "ACCESS_NOT_REACHABLE",
+              "severity": "error",
+              "subjects": [
+                "users-web"
+              ],
+              "params": {
+                "intent": "users-web",
+                "from": "users",
+                "to": "web-b"
+              },
+              "message": "Intent users-web: web-b cannot be reached from users."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [
+            {
+              "zone": "app-subnet",
+              "parent": "vpc",
+              "space": "10.10.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "ops-subnet",
+              "parent": "vpc",
+              "space": "10.10.2.0/24",
+              "size": 256
+            },
+            {
+              "zone": "vpc"
+            }
+          ],
+          "findings": [
+            {
+              "code": "ADDRESS_SPACE_MISSING",
+              "severity": "warning",
+              "subjects": [
+                "vpc"
+              ],
+              "params": {
+                "zone": "vpc"
+              },
+              "message": "Zone vpc has no address space, so its address plan cannot be checked."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "assets",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "assets"
+                  },
+                  "message": "The provider runs assets across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "undecidable",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "assets",
+                      "property": "multiRegion"
+                    },
+                    "message": "assets does not set multiRegion."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "batch",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "batch",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "batch runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "batch",
+                      "region": "europe-west1"
+                    },
+                    "message": "batch and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "The provider runs db across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "jump",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "jump",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "jump runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "jump",
+                      "region": "europe-west1"
+                    },
+                    "message": "jump and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "lb",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "lb"
+                  },
+                  "message": "The provider runs lb across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "lb"
+                    },
+                    "message": "The provider runs lb in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "nat",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "nat"
+                  },
+                  "message": "The provider runs nat across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "nat",
+                      "region": "europe-west1"
+                    },
+                    "message": "nat and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-b",
+              "availability": "single",
+              "domains": [
+                "europe-west1-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web-b",
+                    "domains": "europe-west1-b"
+                  },
+                  "message": "web-b runs in: europe-west1-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-b",
+                      "region": "europe-west1"
+                    },
+                    "message": "web-b and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "web-c",
+              "availability": "single",
+              "domains": [
+                "europe-west1-c"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "web-c",
+                    "domains": "europe-west1-c"
+                  },
+                  "message": "web-c runs in: europe-west1-c."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "web-c",
+                      "region": "europe-west1"
+                    },
+                    "message": "web-c and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "batch"
+              ],
+              "params": {
+                "component": "batch",
+                "domain": "europe-west1-b",
+                "intents": "batch-assets"
+              },
+              "message": "batch runs in a single failure domain (europe-west1-b), and intents depend on it: batch-assets."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "jump"
+              ],
+              "params": {
+                "component": "jump",
+                "domain": "europe-west1-b",
+                "intents": "users-jump"
+              },
+              "message": "jump runs in a single failure domain (europe-west1-b), and intents depend on it: users-jump."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "web-b"
+              ],
+              "params": {
+                "component": "web-b",
+                "domain": "europe-west1-b",
+                "intents": "lb-web, web-assets, web-db"
+              },
+              "message": "web-b runs in a single failure domain (europe-west1-b), and intents depend on it: lb-web, web-assets, web-db."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

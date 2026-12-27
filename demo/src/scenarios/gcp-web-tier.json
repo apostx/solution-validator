@@ -1,0 +1,401 @@
+{
+  "id": "gcp-web-tier",
+  "title": "Google Cloud web tier (load balancer, firewall rules, Private Google Access)",
+  "description": "A global VPC network with two regional subnets. The load balancer forwards to two instances in different zones. Their firewall rules are evaluated together by priority: the rule that allows the load balancer (1000) comes before the rule that denies the rest of the network (2000), so the jump host cannot reach them. The app subnet reaches Cloud Storage through Private Google Access, without Cloud NAT; the ops subnet uses Cloud NAT. Cloud SQL has a private IP address in the network, where firewall rules do not apply. No firewall rule targets the batch instance, so the network's implied rules deny its incoming and allow its outgoing traffic. Turn off Private Google Access on the app subnet, or give the deny rule priority 500, and watch the requirements fail.",
+  "packs": ["core", "gcp"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "gcp"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": -280,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "vpc",
+        "type": "gcp.vpc-network",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "width": 980,
+            "height": 640
+          }
+        }
+      },
+      {
+        "id": "app-subnet",
+        "type": "gcp.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "ipCidrRange": "10.10.1.0/24",
+          "region": "europe-west1",
+          "privateGoogleAccess": true
+        },
+        "meta": {
+          "position": {
+            "x": 360,
+            "y": 60
+          },
+          "size": {
+            "width": 590,
+            "height": 250
+          }
+        }
+      },
+      {
+        "id": "ops-subnet",
+        "type": "gcp.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "ipCidrRange": "10.10.2.0/24",
+          "region": "europe-west1",
+          "privateGoogleAccess": false
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 350
+          },
+          "size": {
+            "width": 920,
+            "height": 260
+          }
+        }
+      },
+      {
+        "id": "lb",
+        "type": "gcp.load-balancer",
+        "placement": ["vpc"],
+        "properties": {
+          "backends": [
+            {
+              "target": "web-b"
+            },
+            {
+              "target": "web-c"
+            }
+          ],
+          "cloudArmor": true,
+          "scheme": "public"
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 150
+          }
+        }
+      },
+      {
+        "id": "web-b",
+        "type": "gcp.compute-instance",
+        "placement": ["app-subnet"],
+        "properties": {
+          "zone": "europe-west1-b",
+          "iamRoles": [
+            {
+              "resource": "assets",
+              "access": "read"
+            }
+          ],
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 420,
+            "y": 150
+          }
+        }
+      },
+      {
+        "id": "web-c",
+        "type": "gcp.compute-instance",
+        "placement": ["app-subnet"],
+        "properties": {
+          "zone": "europe-west1-c",
+          "iamRoles": [
+            {
+              "resource": "assets",
+              "access": "read"
+            }
+          ],
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 700,
+            "y": 150
+          }
+        }
+      },
+      {
+        "id": "db",
+        "type": "gcp.cloud-sql",
+        "placement": ["vpc"],
+        "properties": {
+          "engine": "postgresql",
+          "highAvailability": true,
+          "region": "europe-west1",
+          "pointInTimeRecovery": true,
+          "requireSsl": true,
+          "deletionProtection": true,
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "assets",
+        "type": "gcp.storage-bucket",
+        "properties": {
+          "location": "europe-west1",
+          "publicRead": false
+        },
+        "meta": {
+          "position": {
+            "x": 1060,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "jump",
+        "type": "gcp.compute-instance",
+        "placement": ["ops-subnet"],
+        "properties": {
+          "endpoint": "public",
+          "zone": "europe-west1-b"
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 450
+          }
+        }
+      },
+      {
+        "id": "batch",
+        "type": "gcp.compute-instance",
+        "placement": ["ops-subnet"],
+        "properties": {
+          "zone": "europe-west1-b",
+          "iamRoles": [
+            {
+              "resource": "assets",
+              "access": "write"
+            }
+          ],
+          "endpoint": "private"
+        },
+        "meta": {
+          "position": {
+            "x": 420,
+            "y": 450
+          }
+        }
+      },
+      {
+        "id": "nat",
+        "type": "gcp.cloud-nat",
+        "properties": {
+          "subnets": ["ops-subnet"],
+          "region": "europe-west1",
+          "network": "vpc"
+        },
+        "meta": {
+          "position": {
+            "x": 1060,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "allow-lb",
+        "type": "gcp.firewall-rule",
+        "properties": {
+          "network": "vpc",
+          "priority": 1000,
+          "targets": ["web-b", "web-c"],
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "lb",
+              "ports": ["http"]
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 40,
+            "y": 700
+          }
+        }
+      },
+      {
+        "id": "deny-internal",
+        "type": "gcp.firewall-rule",
+        "properties": {
+          "network": "vpc",
+          "priority": 2000,
+          "targets": ["web-b", "web-c"],
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "network",
+              "effect": "deny"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 700
+          }
+        }
+      },
+      {
+        "id": "allow-ssh",
+        "type": "gcp.firewall-rule",
+        "properties": {
+          "network": "vpc",
+          "targets": ["jump"],
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "internet",
+              "ports": ["ssh"]
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 440,
+            "y": 700
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-lb",
+        "from": "users",
+        "to": "lb",
+        "port": "https"
+      },
+      {
+        "id": "lb-web",
+        "from": "lb",
+        "to": "web-b",
+        "action": "invoke",
+        "port": "http"
+      },
+      {
+        "id": "web-db",
+        "from": "web-b",
+        "to": "db",
+        "action": "write",
+        "port": "postgresql"
+      },
+      {
+        "id": "web-assets",
+        "from": "web-b",
+        "to": "assets",
+        "action": "read"
+      },
+      {
+        "id": "batch-assets",
+        "from": "batch",
+        "to": "assets",
+        "action": "write"
+      },
+      {
+        "id": "users-web",
+        "from": "users",
+        "to": "web-b",
+        "port": "http"
+      },
+      {
+        "id": "users-jump",
+        "from": "users",
+        "to": "jump",
+        "port": "ssh"
+      },
+      {
+        "id": "jump-web",
+        "from": "jump",
+        "to": "web-b",
+        "port": "ssh"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "gcp-web-tier",
+    "title": "Web tier behind Cloud Load Balancing",
+    "packs": ["core"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Users on the internet can read assets through the web tier.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        },
+        "action": "read"
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "Users on the internet can write orders through the web tier.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        },
+        "action": "write"
+      },
+      {
+        "id": "r3",
+        "type": "not-reachable",
+        "description": "No data store is directly accessible from the internet.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        }
+      },
+      {
+        "id": "r4",
+        "type": "redundant",
+        "description": "The entry point survives the loss of a zone.",
+        "select": {
+          "category": "edge"
+        }
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import type { Pack, Solution, Task } from "solution-validator";
 import awsPack from "solution-validator/packs/aws";
 import azurePack from "solution-validator/packs/azure";
 import corePack from "solution-validator/packs/core";
+import gcpPack from "solution-validator/packs/gcp";
 import onpremPack from "solution-validator/packs/onprem";
 import alternativeDesigns from "./scenarios/alternative-designs.json";
 import azureGlobalRouting from "./scenarios/azure-global-routing.json";
@@ -18,6 +19,7 @@ import dnsFailover from "./scenarios/dns-failover.json";
 import dualStack from "./scenarios/dual-stack.json";
 import encryptedOrders from "./scenarios/encrypted-orders.json";
 import fanOutOrders from "./scenarios/fan-out-orders.json";
+import gcpWebTier from "./scenarios/gcp-web-tier.json";
 import hardenedSettings from "./scenarios/hardened-settings.json";
 import highAvailability from "./scenarios/high-availability.json";
 import hybridConnectivity from "./scenarios/hybrid-connectivity.json";
@@ -53,6 +55,7 @@ export const PACKS: Record<string, Pack> = {
   aws: awsPack,
   azure: azurePack,
   onprem: onpremPack,
+  gcp: gcpPack,
 };
 
 export const SCENARIOS: Scenario[] = [
@@ -83,6 +86,7 @@ export const SCENARIOS: Scenario[] = [
   azureServerless as Scenario,
   azureWebTier as Scenario,
   azureGlobalRouting as Scenario,
+  gcpWebTier as Scenario,
   onpremWebTier as Scenario,
   onpremServices as Scenario,
   roleTags as Scenario,

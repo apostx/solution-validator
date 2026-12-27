@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schemas/solution.schema.json",
   "schemaVersion": 1,
-  "packs": ["core", "aws", "gcp", "aws"],
+  "packs": ["core", "aws", "example", "aws"],
   "components": [
     { "id": "users", "type": "core.internet" },
     { "id": "fn", "type": "aws.lambda", "placement": ["users", "vpc"] },

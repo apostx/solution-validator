@@ -503,6 +503,38 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 35)
+
+The owner approved Iteration 35 after deciding Q55 to Q59. Iteration 41 did the engine work it needed (Q55, Q56) and Iteration 42 the delivery trait (Q57), so this iteration adds only a pack. The engine is unchanged.
+
+- **The `gcp` pack 0.1.0** needs vocabulary 20 and `core` ^0.2.8. It has 15 types:
+  - networking: the VPC network, the subnet, the firewall rule and Cloud NAT;
+  - compute: the Compute Engine instance, the Cloud Run service and the Cloud Function;
+  - data: Firestore, the Cloud Storage bucket and the Cloud SQL instance;
+  - messaging: the Pub/Sub topic and the Pub/Sub subscription;
+  - edge: Cloud Load Balancing (an Application Load Balancer) and the Cloud DNS record.
+
+  The Compute Engine instance is not in Q48's list, but firewall rules and Cloud NAT need instances to apply to, as the `aws` pack's security groups need EC2 instances. The subscription is a type of its own because it is where competing subscribers share messages: the topic is `every-receiver` and the subscription `one-receiver`.
+- **Networks.** The VPC network is a global zone with `directInternet`: an instance with an external IP address (`endpoint: public`) reaches the internet and can be reached from it, as in an Azure virtual network. Subnets are regional zones in it, with the region, the IP range and Private Google Access (`zone.privateServiceAccess`, default false). Subnets span every zone of their region, so an instance names its zone (`redundancy.domains`).
+- **Firewall rules** are filters that are attached to the components they target (`targets`, which stand for target tags and service accounts). They are stateful, have a `priority` (default 1000), may deny, and their default is the implied rules: deny inbound, allow outbound. All the rules that target an instance are evaluated together by priority (Q55). The same default is each subnet's `defaultFilter`, so an instance that no rule targets gets the implied rules. The default filter is on the subnet, not on the network, because a Cloud SQL instance with a private IP address and a load balancer are placed in the network itself, and firewall rules do not apply to them.
+- **Cloud NAT** is an implicit, outbound-only, IPv4 gateway for the subnets it serves, like the Azure NAT gateway.
+- **Serverless.** Cloud Run services and Cloud Functions are reached through the provider (`endpoint.via: provider`). Callers need the invoker role, unless `allowUnauthenticated` is on. Their service accounts' IAM roles are their grants (`iamRoles`). Placed in a subnet (Direct VPC egress), their outbound traffic goes through the network.
+- **Data.** Firestore and Cloud Storage are reached at Google's API endpoint and need IAM roles; a bucket can allow public reads. Both are encrypted at rest; customer-managed keys are not modeled. Firestore has point-in-time recovery and delete protection; a bucket has versioning and data access logs. Cloud SQL is placed in its network with a private IP address, or left outside every network with only a public one; it has high availability, read replicas, backups with point-in-time recovery, SSL and deletion protection.
+- **Edge.** The load balancer forwards to healthy backends only and is global and managed, with Cloud Armor as its web application firewall control. A Cloud DNS record forwards to its targets without health checks.
+- **Terraform:** the `google` provider, with the variables `region`, `machine_type`, `container_image`, `sql_tier` and `dns_managed_zone`. What the model does not hold is a note: IAM bindings, the allow and deny blocks of firewall rules, a subscription's topic, and the proxies and forwarding rules of a load balancer.
+- **Results:** no existing result changes. The `invalid-references` fixture and a requirement test named `gcp` as a pack that is not loaded; they name `example` now.
+- **Two things do not fit yet** and are proposed as Q60 and Q61 below.
+- **Demo:** a Google Cloud web tier: a load balancer, two instances in different zones, firewall rules with priorities, Private Google Access, Cloud NAT and Cloud SQL with a private IP address.
+
+### Proposals after the Google Cloud pack (Q60, Q61, Proposed)
+
+- **Q60, firewall rules for every instance of a network.** A Google Cloud firewall rule without target tags applies to every instance of its network. A filter attached to a zone applies only to traffic that crosses the zone, and it is grouped apart from the instance's own filters, so a network-wide rule and an instance's tagged rules would not be evaluated together by priority. Today such a rule lists every instance in `targets`.
+  - **Option A (recommended):** a filter attached to components may name a zone in `targets`, which means every component placed in it, at any depth. It is then one of each such component's own filters and is grouped with them. Vocabulary 21. Model validity rejects such targets today, so only models that were invalid change.
+  - **Option B:** keep listing the instances; the pack's description says so.
+- **Q61, provider endpoints that private service access does not reach.** `zone.privateServiceAccess` reaches every component of the zone's pack outside every zone. Private Google Access reaches Google's APIs and services, but not a Cloud SQL instance's public IP address or an external load balancer. The analysis lets such traffic pass, which is a wrong `pass`; the pack's descriptions say so.
+  - **Option A (recommended):** a type-level `endpoint.privateServiceAccess: false` for types whose public endpoints are not the provider's APIs. Vocabulary 21; it changes results only for those types.
+  - **Option B:** keep it and leave the descriptions as they are.
+
 ### Implementation notes (Iteration 42)
 
 The owner approved the recommendation for ArchitectMate's #99 (Q57).
@@ -731,7 +763,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 32, private endpoints (Q45, done):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
 - **Iteration 33, Azure data and messaging (Q46, done):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known; in the end it also needed `encryption.keyUsedBy` (see the Iteration 33 notes).
 - **Iteration 34, Azure identity, routing and containers (Q47, done):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
-- **Iteration 35, Google Cloud pack (Q48, waits for Q55 and Q56):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
+- **Iteration 35, Google Cloud pack (Q48, done after Q55 and Q56):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
 - **Iteration 36, more controls (Q49, done):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 37, API review before 1.0 (Q50, done):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
 - **Iteration 38, unconnected components (Q52, done):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
@@ -994,7 +1026,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Decided (Iteration 32, done) | Proposals for Iterations 27–37 |
 | Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Decided (Iteration 33, done) | Proposals for Iterations 27–37 |
 | Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Decided (Iteration 34, done) | Proposals for Iterations 27–37 |
-| Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Approved (Iteration 35) | Proposals for Iterations 27–37 |
+| Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Decided (Iteration 35, done) | Proposals for Iterations 27–37 |
 | Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Decided (Iteration 36, done) | Proposals for Iterations 27–37 |
 | Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Decided (Iteration 37, done) | Proposals for Iterations 27–37 |
 | Q51 | Path constraints in `reachable`: every chain through `via` (`viaEvery`, #87) and no hop through the internet (`private`, #88). | Decided (Iteration 29) | Proposals for Iterations 27–37 |
@@ -1006,3 +1038,5 @@ Today traffic between two networks only goes through the internet: a private end
 | Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Decided: the recommendation (Iteration 42, done) | Proposal for #99 |
 | Q58 | Three public names that do not follow the pattern (`ParseResult`, `ComponentType`, `TerraformBlock`). | Decided: option A (Iteration 41, done) | Proposal for names before 1.0 |
 | Q59 | Official packs as 1.0.0 with the library's 1.0, so that caret ranges of custom packs keep working. | Decided: option A | Proposal for official pack versions at 1.0 |
+| Q60 | Firewall rules for every instance of a network: a component filter whose targets name a zone. | Proposed | Proposals after the Google Cloud pack |
+| Q61 | Provider endpoints that private service access does not reach, such as a Cloud SQL public IP address. | Proposed | Proposals after the Google Cloud pack |

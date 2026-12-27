@@ -1,0 +1,3343 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 20,
+      "packs": [
+        {
+          "id": "core",
+          "version": "0.2.8"
+        },
+        {
+          "id": "gcp",
+          "version": "0.1.0"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-topic accepts send from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.firestore",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.firestore accepts write from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "auditor-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "receive",
+                        "rule": 1
+                      },
+                      "message": "gcp.pubsub-subscription accepts receive from gcp.cloud-run-service (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-receipts",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "receipts-documents",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-function",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.cloud-function (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "receipts-push",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-subscription",
+                        "toType": "gcp.cloud-function",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "gcp.cloud-function accepts invoke from gcp.pubsub-subscription (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.cloud-run-service",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-run-service accepts invoke from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-topic accepts send from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "order-events"
+                      },
+                      "message": "order-events has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "order-events",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "api has send access to order-events, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.firestore",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.firestore accepts write from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "api has read-write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "auditor-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "receive",
+                        "rule": 1
+                      },
+                      "message": "gcp.pubsub-subscription accepts receive from gcp.cloud-run-service (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "auditor",
+                        "to": "audit-sub"
+                      },
+                      "message": "audit-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "auditor",
+                        "to": "audit-sub",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "auditor has receive access to audit-sub, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "order-events has a route to audit-sub."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "audit-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "order-events's route to audit-sub also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-receipts",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "order-events has a route to receipts-sub."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "receipts-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "order-events's route to receipts-sub also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "receipts-documents",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-function",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.cloud-function (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "receipts",
+                        "to": "documents"
+                      },
+                      "message": "documents has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "receipts",
+                        "to": "documents",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "receipts has write access to documents, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "receipts-push",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-subscription",
+                        "toType": "gcp.cloud-function",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "gcp.cloud-function accepts invoke from gcp.pubsub-subscription (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts-sub has a route to receipts."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts-sub's route to receipts also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.cloud-run-service",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-run-service accepts invoke from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "api",
+                        "action": "invoke"
+                      },
+                      "message": "api allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "api",
+                    "actions": "invoke"
+                  },
+                  "message": "api allows public invoke."
+                }
+              ]
+            },
+            {
+              "component": "audit-sub",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit-sub"
+                  },
+                  "message": "audit-sub has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit-sub"
+                  },
+                  "message": "audit-sub does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "auditor",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "auditor"
+                  },
+                  "message": "auditor has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "auditor"
+                  },
+                  "message": "auditor does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "documents",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "documents"
+                  },
+                  "message": "documents has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "documents"
+                  },
+                  "message": "documents does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "order-events",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "order-events"
+                  },
+                  "message": "order-events has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "order-events"
+                  },
+                  "message": "order-events does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "receipts",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "receipts"
+                  },
+                  "message": "receipts has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "receipts"
+                  },
+                  "message": "receipts does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "receipts-sub",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "receipts-sub"
+                  },
+                  "message": "receipts-sub has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "receipts-sub"
+                  },
+                  "message": "receipts-sub does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "europe-west1"
+                    },
+                    "message": "api and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "audit-sub",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit-sub"
+                  },
+                  "message": "The provider runs audit-sub across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "audit-sub"
+                    },
+                    "message": "The provider runs audit-sub in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "auditor",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "auditor"
+                  },
+                  "message": "The provider runs auditor across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "auditor",
+                      "region": "europe-west1"
+                    },
+                    "message": "auditor and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "documents",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "documents"
+                  },
+                  "message": "The provider runs documents across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "undecidable",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "documents",
+                      "property": "multiRegion"
+                    },
+                    "message": "documents does not set multiRegion."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "order-events",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "order-events"
+                  },
+                  "message": "The provider runs order-events across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "order-events"
+                    },
+                    "message": "The provider runs order-events in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "orders"
+                    },
+                    "message": "The provider runs orders in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "receipts",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "receipts"
+                  },
+                  "message": "The provider runs receipts across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "receipts",
+                      "region": "europe-west1"
+                    },
+                    "message": "receipts and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "receipts-sub",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "receipts-sub"
+                  },
+                  "message": "The provider runs receipts-sub across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "receipts-sub"
+                    },
+                    "message": "The provider runs receipts-sub in many regions."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 20,
+      "packs": [
+        {
+          "id": "core",
+          "version": "0.2.8"
+        },
+        {
+          "id": "gcp",
+          "version": "0.1.0"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-topic accepts send from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.firestore",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.firestore accepts write from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "auditor-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "receive",
+                        "rule": 1
+                      },
+                      "message": "gcp.pubsub-subscription accepts receive from gcp.cloud-run-service (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-receipts",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "receipts-documents",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-function",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.cloud-function (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "receipts-push",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-subscription",
+                        "toType": "gcp.cloud-function",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "gcp.cloud-function accepts invoke from gcp.pubsub-subscription (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.cloud-run-service",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-run-service accepts invoke from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-topic accepts send from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "order-events"
+                      },
+                      "message": "order-events has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "order-events",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "api has send access to order-events, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.firestore",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.firestore accepts write from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "api has read-write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "auditor-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "receive",
+                        "rule": 1
+                      },
+                      "message": "gcp.pubsub-subscription accepts receive from gcp.cloud-run-service (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "auditor",
+                        "to": "audit-sub"
+                      },
+                      "message": "audit-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "auditor",
+                        "to": "audit-sub",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "auditor has receive access to audit-sub, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "order-events has a route to audit-sub."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "audit-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "order-events's route to audit-sub also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-receipts",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "order-events has a route to receipts-sub."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "receipts-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "order-events's route to receipts-sub also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "receipts-documents",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-function",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.cloud-function (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "receipts",
+                        "to": "documents"
+                      },
+                      "message": "documents has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "receipts",
+                        "to": "documents",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "receipts has write access to documents, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "receipts-push",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-subscription",
+                        "toType": "gcp.cloud-function",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "gcp.cloud-function accepts invoke from gcp.pubsub-subscription (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts-sub has a route to receipts."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts-sub's route to receipts also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.cloud-run-service",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-run-service accepts invoke from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "api",
+                        "action": "invoke"
+                      },
+                      "message": "api allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "api",
+                    "actions": "invoke"
+                  },
+                  "message": "api allows public invoke."
+                }
+              ]
+            },
+            {
+              "component": "audit-sub",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit-sub"
+                  },
+                  "message": "audit-sub has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit-sub"
+                  },
+                  "message": "audit-sub does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "auditor",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "auditor"
+                  },
+                  "message": "auditor has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "auditor"
+                  },
+                  "message": "auditor does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "documents",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "documents"
+                  },
+                  "message": "documents has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "documents"
+                  },
+                  "message": "documents does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "order-events",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "order-events"
+                  },
+                  "message": "order-events has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "order-events"
+                  },
+                  "message": "order-events does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "receipts",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "receipts"
+                  },
+                  "message": "receipts has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "receipts"
+                  },
+                  "message": "receipts does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "receipts-sub",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "receipts-sub"
+                  },
+                  "message": "receipts-sub has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "receipts-sub"
+                  },
+                  "message": "receipts-sub does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "europe-west1"
+                    },
+                    "message": "api and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "audit-sub",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit-sub"
+                  },
+                  "message": "The provider runs audit-sub across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "audit-sub"
+                    },
+                    "message": "The provider runs audit-sub in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "auditor",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "auditor"
+                  },
+                  "message": "The provider runs auditor across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "auditor",
+                      "region": "europe-west1"
+                    },
+                    "message": "auditor and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "documents",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "documents"
+                  },
+                  "message": "The provider runs documents across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "documents",
+                      "region": "europe-west1"
+                    },
+                    "message": "documents and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "order-events",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "order-events"
+                  },
+                  "message": "The provider runs order-events across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "order-events"
+                    },
+                    "message": "The provider runs order-events in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "orders"
+                    },
+                    "message": "The provider runs orders in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "receipts",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "receipts"
+                  },
+                  "message": "The provider runs receipts across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "receipts",
+                      "region": "europe-west1"
+                    },
+                    "message": "receipts and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "receipts-sub",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "receipts-sub"
+                  },
+                  "message": "The provider runs receipts-sub across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "receipts-sub"
+                    },
+                    "message": "The provider runs receipts-sub in many regions."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 20,
+      "packs": [
+        {
+          "id": "core",
+          "version": "0.2.8"
+        },
+        {
+          "id": "gcp",
+          "version": "0.1.0"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "api-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-topic accepts send from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.firestore",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.firestore accepts write from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "auditor-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "receive",
+                        "rule": 1
+                      },
+                      "message": "gcp.pubsub-subscription accepts receive from gcp.cloud-run-service (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-receipts",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "receipts-documents",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-function",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.cloud-function (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "receipts-push",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-subscription",
+                        "toType": "gcp.cloud-function",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "gcp.cloud-function accepts invoke from gcp.pubsub-subscription (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.cloud-run-service",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-run-service accepts invoke from core.internet (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "api-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-topic accepts send from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "order-events"
+                      },
+                      "message": "order-events has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "order-events",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "api has send access to order-events, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "api-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.firestore",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.firestore accepts write from gcp.cloud-run-service (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "api",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "api",
+                        "to": "orders",
+                        "access": "read-write",
+                        "action": "write"
+                      },
+                      "message": "api has read-write access to orders, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "auditor-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-run-service",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "receive",
+                        "rule": 1
+                      },
+                      "message": "gcp.pubsub-subscription accepts receive from gcp.cloud-run-service (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "auditor",
+                        "to": "audit-sub"
+                      },
+                      "message": "audit-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "auditor",
+                        "to": "audit-sub",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "auditor has receive access to audit-sub, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "order-events has a route to audit-sub."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "audit-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "order-events",
+                        "to": "audit-sub"
+                      },
+                      "message": "order-events's route to audit-sub also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-receipts",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-topic",
+                        "toType": "gcp.pubsub-subscription",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "gcp.pubsub-subscription accepts send from gcp.pubsub-topic (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "order-events has a route to receipts-sub."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "receipts-sub has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "order-events",
+                        "to": "receipts-sub"
+                      },
+                      "message": "order-events's route to receipts-sub also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "receipts-documents",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.cloud-function",
+                        "toType": "gcp.storage-bucket",
+                        "purpose": "write",
+                        "rule": 0
+                      },
+                      "message": "gcp.storage-bucket accepts write from gcp.cloud-function (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "receipts",
+                        "to": "documents"
+                      },
+                      "message": "documents has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "receipts",
+                        "to": "documents",
+                        "access": "write",
+                        "action": "write"
+                      },
+                      "message": "receipts has write access to documents, which allows write."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "receipts-push",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "gcp.pubsub-subscription",
+                        "toType": "gcp.cloud-function",
+                        "purpose": "invoke",
+                        "rule": 3
+                      },
+                      "message": "gcp.cloud-function accepts invoke from gcp.pubsub-subscription (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts-sub has a route to receipts."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "receipts-sub",
+                        "to": "receipts"
+                      },
+                      "message": "receipts-sub's route to receipts also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-api",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "gcp.cloud-run-service",
+                        "purpose": "invoke",
+                        "rule": 0
+                      },
+                      "message": "gcp.cloud-run-service accepts invoke from core.internet (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "api"
+                      },
+                      "message": "api has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "api",
+                        "action": "invoke"
+                      },
+                      "message": "api allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "api",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "api"
+                  },
+                  "message": "api has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "api",
+                    "actions": "invoke"
+                  },
+                  "message": "api allows public invoke."
+                }
+              ]
+            },
+            {
+              "component": "audit-sub",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit-sub"
+                  },
+                  "message": "audit-sub has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit-sub"
+                  },
+                  "message": "audit-sub does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "auditor",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "auditor"
+                  },
+                  "message": "auditor has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "auditor"
+                  },
+                  "message": "auditor does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "documents",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "documents"
+                  },
+                  "message": "documents has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "documents"
+                  },
+                  "message": "documents does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "order-events",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "order-events"
+                  },
+                  "message": "order-events has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "order-events"
+                  },
+                  "message": "order-events does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "receipts",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "receipts"
+                  },
+                  "message": "receipts has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "receipts"
+                  },
+                  "message": "receipts does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "receipts-sub",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "receipts-sub"
+                  },
+                  "message": "receipts-sub has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "receipts-sub"
+                  },
+                  "message": "receipts-sub does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "api"
+              ],
+              "params": {
+                "component": "api"
+              },
+              "message": "api is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "api",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "api"
+                  },
+                  "message": "The provider runs api across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "api",
+                      "region": "europe-west1"
+                    },
+                    "message": "api and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "audit-sub",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit-sub"
+                  },
+                  "message": "The provider runs audit-sub across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "audit-sub"
+                    },
+                    "message": "The provider runs audit-sub in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "auditor",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "auditor"
+                  },
+                  "message": "The provider runs auditor across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "auditor",
+                      "region": "europe-west1"
+                    },
+                    "message": "auditor and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "documents",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "documents"
+                  },
+                  "message": "The provider runs documents across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "undecidable",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "documents",
+                      "property": "multiRegion"
+                    },
+                    "message": "documents does not set multiRegion."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "order-events",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "order-events"
+                  },
+                  "message": "The provider runs order-events across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "order-events"
+                    },
+                    "message": "The provider runs order-events in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "orders"
+                    },
+                    "message": "The provider runs orders in many regions."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "receipts",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "receipts"
+                  },
+                  "message": "The provider runs receipts across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "europe-west1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "receipts",
+                      "region": "europe-west1"
+                    },
+                    "message": "receipts and any copies of it are in one region (europe-west1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "receipts-sub",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "receipts-sub"
+                  },
+                  "message": "The provider runs receipts-sub across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "global",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "GLOBAL_SERVICE",
+                    "params": {
+                      "component": "receipts-sub"
+                    },
+                    "message": "The provider runs receipts-sub in many regions."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}

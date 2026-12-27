@@ -9,6 +9,7 @@ describe("createRegistry", () => {
       "aws@0.23.0",
       "azure@0.14.0",
       "core@0.2.8",
+      "gcp@0.1.0",
       "onprem@0.6.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -97,6 +98,20 @@ describe("createRegistry", () => {
       "onprem.database",
       "onprem.message-broker",
       "onprem.directory",
+      "gcp.vpc-network",
+      "gcp.subnet",
+      "gcp.firewall-rule",
+      "gcp.cloud-nat",
+      "gcp.compute-instance",
+      "gcp.cloud-run-service",
+      "gcp.cloud-function",
+      "gcp.firestore",
+      "gcp.storage-bucket",
+      "gcp.pubsub-topic",
+      "gcp.pubsub-subscription",
+      "gcp.cloud-sql",
+      "gcp.load-balancer",
+      "gcp.dns-record",
     ]);
     expect(officialRegistry.getType("aws.lambda")?.category).toBe("compute");
     expect(officialRegistry.getAction("invoke")?.pack).toBe("core");
