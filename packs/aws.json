@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs), with regions and cross-region copies.",
-  "vocabulary": 15,
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
+  "vocabulary": 16,
   "requires": {
     "core": "^0.2.5"
   },
@@ -1423,6 +1423,9 @@
           },
           "zones": {
             "property": "associations"
+          },
+          "propagates": {
+            "property": "propagatingGateways"
           }
         }
       },
@@ -1438,7 +1441,7 @@
               "destination": {
                 "type": "string",
                 "title": "Destination",
-                "description": "internet (both address families), an IPv4 or IPv6 range such as 0.0.0.0/0 or ::/0 (the detailed level matches the longest prefix of the traffic's family), the id of a service a gateway endpoint reaches (for example a DynamoDB table), or the id of another VPC, or a subnet in it, that a peering connection or transit gateway reaches.",
+                "description": "internet (both address families), an IPv4 or IPv6 range such as 0.0.0.0/0 or ::/0 (the detailed level matches the longest prefix of the traffic's family), the id of a service a gateway endpoint reaches (for example a DynamoDB table), the id of another VPC, or a subnet in it, that a peering connection or transit gateway reaches, or the id of an on-premises network that a VPN or Direct Connect connection reaches.",
                 "minLength": 1
               },
               "gateway": {
@@ -1460,6 +1463,16 @@
             "x-component-ref": true
           },
           "default": []
+        },
+        "propagatingGateways": {
+          "type": "array",
+          "title": "Route propagation",
+          "description": "Virtual private gateways whose routes the route table learns, so its subnets reach the on-premises networks of their VPN and Direct Connect connections without static routes.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
         }
       },
       "terraform": {
@@ -1470,6 +1483,12 @@
             "attribute": "id",
             "network": true,
             "types": ["aws.vpc"]
+          },
+          "propagating_vgws": {
+            "reference": "propagatingGateways",
+            "attribute": "id",
+            "types": ["aws.vpn-gateway"],
+            "list": true
           }
         },
         "blocks": [
@@ -1486,6 +1505,10 @@
                 "orReference": {
                   "attribute": "cidr_block",
                   "types": ["aws.vpc", "aws.subnet"]
+                },
+                "orProperty": {
+                  "property": "addressSpace",
+                  "types": ["onprem.network"]
                 }
               },
               "ipv6_cidr_block": {
@@ -1495,7 +1518,7 @@
               "gateway_id": {
                 "reference": "gateway",
                 "attribute": "id",
-                "types": ["aws.internet-gateway"]
+                "types": ["aws.internet-gateway", "aws.vpn-gateway"]
               },
               "nat_gateway_id": {
                 "reference": "gateway",
@@ -3454,7 +3477,7 @@
     {
       "id": "aws.transit-gateway",
       "label": "Transit gateway",
-      "description": "A hub that connects the VPCs attached to it privately: every attached VPC can reach every other one. Each VPC needs a route to the others through the transit gateway, for the requests and for the replies.",
+      "description": "A hub that connects the VPCs attached to it privately: every attached VPC can reach every other one, and the on-premises networks of VPN connections attached to it. Each VPC needs a route to the others through the transit gateway, for the requests and for the replies.",
       "category": "network",
       "traits": {
         "network-link": {
@@ -3506,6 +3529,288 @@
         ],
         "notes": [
           "Transit gateway route tables are not modeled: the default route table lets every attachment reach every other."
+        ]
+      }
+    },
+    {
+      "id": "aws.vpn-gateway",
+      "label": "Virtual private gateway",
+      "description": "The VPC's end of VPN and Direct Connect connections, which attach to it. The VPC's route tables need a route to the on-premises network through it, or route propagation. It does not carry traffic between the VPC and other VPCs.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "vpc"
+          }
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "vpc": {
+          "type": "string",
+          "title": "VPC",
+          "description": "The VPC it is attached to. A VPC has at most one virtual private gateway.",
+          "x-component-ref": true
+        },
+        "amazonSideAsn": {
+          "type": "integer",
+          "title": "Amazon side ASN",
+          "description": "Informational: the BGP autonomous system number of the AWS side.",
+          "minimum": 1
+        }
+      },
+      "terraform": {
+        "resource": "aws_vpn_gateway",
+        "attributes": {
+          "vpc_id": {
+            "reference": "vpc",
+            "attribute": "id",
+            "types": ["aws.vpc"]
+          },
+          "amazon_side_asn": {
+            "property": "amazonSideAsn"
+          }
+        }
+      }
+    },
+    {
+      "id": "aws.vpn-connection",
+      "label": "Site-to-Site VPN connection",
+      "description": "An encrypted connection over the internet between an on-premises network and a virtual private gateway or transit gateway, with its customer gateway. AWS runs two tunnels in different availability zones. With dynamic routing (BGP) both sides learn the routes; with static routing the on-premises side needs a route to the VPC. Its traffic crosses the internet, so it is not private.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "site"
+          },
+          "hub": {
+            "property": "gateway"
+          },
+          "ends": {
+            "property": "device"
+          },
+          "implicit": {
+            "property": "dynamicRouting"
+          },
+          "overInternet": true
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "gateway": {
+          "type": "string",
+          "title": "Gateway",
+          "description": "The virtual private gateway or transit gateway it ends on in AWS.",
+          "x-component-ref": true
+        },
+        "site": {
+          "type": "string",
+          "title": "On-premises network",
+          "description": "The on-premises network it connects.",
+          "x-component-ref": true
+        },
+        "device": {
+          "type": "string",
+          "title": "Customer gateway device",
+          "description": "The on-premises firewall or router it ends on. Its rules apply to the VPN's traffic, and routes on the site may name it. Unset: not modeled.",
+          "x-component-ref": true
+        },
+        "customerGatewayAddress": {
+          "type": "string",
+          "title": "Customer gateway address",
+          "description": "The public IPv4 address of the on-premises device.",
+          "pattern": "^([0-9]{1,3}\\.){3}[0-9]{1,3}$"
+        },
+        "bgpAsn": {
+          "type": "integer",
+          "title": "Customer BGP ASN",
+          "description": "The BGP autonomous system number of the on-premises side.",
+          "minimum": 1,
+          "default": 65000
+        },
+        "dynamicRouting": {
+          "type": "boolean",
+          "title": "Dynamic routing (BGP)",
+          "description": "true: the sides exchange routes with BGP, as AWS does by default. false: static routes, so the on-premises router needs a route to the VPC through the VPN or its device.",
+          "default": true
+        }
+      },
+      "terraform": {
+        "resource": "aws_customer_gateway",
+        "attributes": {
+          "bgp_asn": {
+            "property": "bgpAsn",
+            "default": 65000
+          },
+          "ip_address": {
+            "property": "customerGatewayAddress"
+          },
+          "type": {
+            "value": "ipsec.1"
+          }
+        },
+        "extra": [
+          {
+            "resource": "aws_vpn_connection",
+            "suffix": "connection",
+            "attributes": {
+              "customer_gateway_id": {
+                "self": "id"
+              },
+              "vpn_gateway_id": {
+                "reference": "gateway",
+                "attribute": "id",
+                "types": ["aws.vpn-gateway"]
+              },
+              "transit_gateway_id": {
+                "reference": "gateway",
+                "attribute": "id",
+                "types": ["aws.transit-gateway"]
+              },
+              "type": {
+                "value": "ipsec.1"
+              },
+              "static_routes_only": {
+                "property": "dynamicRouting",
+                "map": {
+                  "true": false,
+                  "false": true
+                }
+              }
+            }
+          }
+        ],
+        "notes": [
+          "With static routing, add an aws_vpn_connection_route for each on-premises range.",
+          "AWS generates the tunnels' pre-shared keys and inside addresses unless tunnel options are set."
+        ]
+      }
+    },
+    {
+      "id": "aws.direct-connect",
+      "label": "Direct Connect connection",
+      "description": "A dedicated private line from an on-premises network to AWS at a Direct Connect location, with a private virtual interface to a virtual private gateway. Its traffic does not cross the internet. It runs at one location, so a second connection at another location, or a VPN, is needed to survive the loss of that location. Routing is always dynamic (BGP).",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "site"
+          },
+          "hub": {
+            "property": "gateway"
+          },
+          "ends": {
+            "property": "device"
+          },
+          "implicit": true
+        },
+        "redundancy": {
+          "domains": {
+            "property": "location"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "gateway": {
+          "type": "string",
+          "title": "Gateway",
+          "description": "The virtual private gateway its private virtual interface connects to. A transit gateway needs a Direct Connect gateway, which the Terraform export leaves as a note.",
+          "x-component-ref": true
+        },
+        "site": {
+          "type": "string",
+          "title": "On-premises network",
+          "description": "The on-premises network it connects.",
+          "x-component-ref": true
+        },
+        "device": {
+          "type": "string",
+          "title": "Customer router",
+          "description": "The on-premises router or firewall it ends on. Unset: not modeled.",
+          "x-component-ref": true
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Direct Connect location, for example EqDC2: the connection's failure domain.",
+          "minLength": 1
+        },
+        "bandwidth": {
+          "type": "string",
+          "title": "Bandwidth",
+          "enum": ["1Gbps", "10Gbps", "100Gbps"],
+          "default": "1Gbps"
+        },
+        "vlan": {
+          "type": "integer",
+          "title": "VLAN",
+          "description": "The VLAN of the private virtual interface.",
+          "minimum": 1,
+          "maximum": 4094,
+          "default": 100
+        },
+        "bgpAsn": {
+          "type": "integer",
+          "title": "Customer BGP ASN",
+          "description": "The BGP autonomous system number of the on-premises side.",
+          "minimum": 1,
+          "default": 65000
+        }
+      },
+      "terraform": {
+        "resource": "aws_dx_connection",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "bandwidth": {
+            "property": "bandwidth",
+            "default": "1Gbps"
+          },
+          "location": {
+            "property": "location"
+          }
+        },
+        "extra": [
+          {
+            "resource": "aws_dx_private_virtual_interface",
+            "suffix": "vif",
+            "attributes": {
+              "connection_id": {
+                "self": "id"
+              },
+              "name": {
+                "id": true
+              },
+              "vlan": {
+                "property": "vlan",
+                "default": 100
+              },
+              "address_family": {
+                "value": "ipv4"
+              },
+              "bgp_asn": {
+                "property": "bgpAsn",
+                "default": 65000
+              },
+              "vpn_gateway_id": {
+                "reference": "gateway",
+                "attribute": "id",
+                "types": ["aws.vpn-gateway"]
+              }
+            },
+            "requireAny": ["vpn_gateway_id"]
+          }
+        ],
+        "notes": [
+          "A connection to a transit gateway needs an aws_dx_gateway, an aws_dx_gateway_association and an aws_dx_transit_virtual_interface instead of the private virtual interface."
         ]
       }
     }

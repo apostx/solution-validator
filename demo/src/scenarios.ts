@@ -17,6 +17,7 @@ import dualStack from "./scenarios/dual-stack.json";
 import encryptedOrders from "./scenarios/encrypted-orders.json";
 import hardenedSettings from "./scenarios/hardened-settings.json";
 import highAvailability from "./scenarios/high-availability.json";
+import hybridConnectivity from "./scenarios/hybrid-connectivity.json";
 import multiRegion from "./scenarios/multi-region.json";
 import onpremWebTier from "./scenarios/onprem-web-tier.json";
 import pathConstraints from "./scenarios/path-constraints.json";
@@ -66,6 +67,7 @@ export const SCENARIOS: Scenario[] = [
   alternativeDesigns as Scenario,
   pathConstraints as Scenario,
   peeredNetworks as Scenario,
+  hybridConnectivity as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,

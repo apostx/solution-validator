@@ -680,15 +680,25 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "propagates": {
+                    "type": "object",
+                    "required": [
+                      "property"
+                    ],
+                    "properties": {
+                      "property": {
+                        "type": "string",
+                        "pattern": "^[a-z][A-Za-z0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "additionalProperties": false
               },
               "network-link": {
                 "type": "object",
-                "required": [
-                  "networks"
-                ],
                 "properties": {
                   "networks": {
                     "type": "object",
@@ -703,8 +713,91 @@
                     },
                     "additionalProperties": false
                   },
+                  "hub": {
+                    "type": "object",
+                    "required": [
+                      "property"
+                    ],
+                    "properties": {
+                      "property": {
+                        "type": "string",
+                        "pattern": "^[a-z][A-Za-z0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "ends": {
+                    "type": "object",
+                    "required": [
+                      "property"
+                    ],
+                    "properties": {
+                      "property": {
+                        "type": "string",
+                        "pattern": "^[a-z][A-Za-z0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "implicit": {
-                    "type": "boolean"
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "overInternet": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "transit": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "property"
+                        ],
+                        "properties": {
+                          "property": {
+                            "type": "string",
+                            "pattern": "^[a-z][A-Za-z0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -2265,6 +2358,28 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "orProperty": {
+                            "type": "object",
+                            "required": [
+                              "property",
+                              "types"
+                            ],
+                            "properties": {
+                              "property": {
+                                "type": "string",
+                                "pattern": "^[a-z][A-Za-z0-9]*$"
+                              },
+                              "types": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                },
+                                "minItems": 1
+                              }
+                            },
+                            "additionalProperties": false
                           }
                         },
                         "additionalProperties": false
@@ -2559,6 +2674,28 @@
                                     "attribute": {
                                       "type": "string",
                                       "pattern": "^[a-z][a-z0-9_]*$"
+                                    },
+                                    "types": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                      },
+                                      "minItems": 1
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "orProperty": {
+                                  "type": "object",
+                                  "required": [
+                                    "property",
+                                    "types"
+                                  ],
+                                  "properties": {
+                                    "property": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][A-Za-z0-9]*$"
                                     },
                                     "types": {
                                       "type": "array",
@@ -2884,6 +3021,28 @@
                                     }
                                   },
                                   "additionalProperties": false
+                                },
+                                "orProperty": {
+                                  "type": "object",
+                                  "required": [
+                                    "property",
+                                    "types"
+                                  ],
+                                  "properties": {
+                                    "property": {
+                                      "type": "string",
+                                      "pattern": "^[a-z][A-Za-z0-9]*$"
+                                    },
+                                    "types": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                      },
+                                      "minItems": 1
+                                    }
+                                  },
+                                  "additionalProperties": false
                                 }
                               },
                               "additionalProperties": false
@@ -3178,6 +3337,28 @@
                                           "attribute": {
                                             "type": "string",
                                             "pattern": "^[a-z][a-z0-9_]*$"
+                                          },
+                                          "types": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                                            },
+                                            "minItems": 1
+                                          }
+                                        },
+                                        "additionalProperties": false
+                                      },
+                                      "orProperty": {
+                                        "type": "object",
+                                        "required": [
+                                          "property",
+                                          "types"
+                                        ],
+                                        "properties": {
+                                          "property": {
+                                            "type": "string",
+                                            "pattern": "^[a-z][A-Za-z0-9]*$"
                                           },
                                           "types": {
                                             "type": "array",

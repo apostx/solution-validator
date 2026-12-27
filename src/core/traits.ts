@@ -35,8 +35,11 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  * - 15: the `network-link` trait and the `connected` rule peer: peering connections and transit
  *   gateways that connect networks privately, routes to other networks, and rules for the
  *   networks a network is linked to.
+ * - 16: links that attach to a hub, end on devices, learn their routes or cross the internet
+ *   (`network-link.hub`, `ends`, a bindable `implicit`, `overInternet` and `transit`), and
+ *   `router.propagates`: site-to-site VPNs and private lines to on-premises networks.
  */
-export const TRAIT_VOCABULARY_VERSION = 15;
+export const TRAIT_VOCABULARY_VERSION = 16;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -230,22 +233,45 @@ export const TraitParameters = {
     closed,
   ),
   /**
-   * Connects networks privately, as a peering connection or a transit gateway does. Any two of
-   * its networks can exchange traffic over it, but traffic does not pass from one link to
-   * another. The provider runs it, so it is not placed in a zone.
+   * Connects networks privately, as a peering connection, a transit gateway or a site-to-site
+   * connection does. Any two of its networks can exchange traffic over it, but traffic does not
+   * pass from one link to another, except between the links attached to one hub.
    */
   "network-link": Type.Object(
     {
       /**
-       * Array property with the ids of the networks the link connects. A zone placed in another
-       * stands for its network.
+       * Property with the id, or an array of the ids, of the networks the link connects. A zone
+       * placed in another stands for its network. Without it, a link placed in a zone belongs to
+       * that zone's network, as a virtual network gateway in its gateway subnet does.
        */
-      networks: Binding,
+      networks: Type.Optional(Binding),
       /**
-       * The networks use the link without routes, as Azure adds system routes for a peering.
-       * Default: false, so each side needs a route to the other network through the link.
+       * Property with the id of the link this link attaches to, such as the virtual private
+       * gateway or transit gateway a VPN connection ends on. A hub and the links attached to it
+       * act as one link; each network routes through the link that names it.
        */
-      implicit: Type.Optional(Type.Boolean()),
+      hub: Type.Optional(Binding),
+      /**
+       * Property with the id, or an array of the ids, of the devices the link ends on, such as
+       * the firewall that terminates a VPN. Their own traffic filters apply to the traffic over
+       * the link, routes may name them, and intents depend on them.
+       */
+      ends: Type.Optional(Binding),
+      /**
+       * The networks the link names learn the routes to the others, as Azure adds system routes
+       * for a peering or BGP does. Default: false, so each side needs a route through the link.
+       */
+      implicit: Type.Optional(bindable(Type.Boolean())),
+      /**
+       * The link's traffic crosses the internet in an encrypted tunnel, as a site-to-site VPN's
+       * does. Default: false.
+       */
+      overInternet: Type.Optional(bindable(Type.Boolean())),
+      /**
+       * The link's other networks may use the links attached to hubs of its first network, as
+       * with gateway transit over an Azure peering. Default: false.
+       */
+      transit: Type.Optional(bindable(Type.Boolean())),
     },
     closed,
   ),
@@ -263,6 +289,11 @@ export const TraitParameters = {
        * uses the router of the nearest zone it is placed in.
        */
       zones: Type.Optional(Binding),
+      /**
+       * Array property with the ids of the links whose routes the router learns, as an AWS route
+       * table that propagates the routes of a virtual private gateway. Unset: none.
+       */
+      propagates: Type.Optional(Binding),
     },
     closed,
   ),
@@ -435,6 +466,8 @@ export type BindingExpectation =
   | { kind: "integer" }
   | { kind: "references" }
   | { kind: "reference" }
+  | { kind: "reference-or-references" }
+  | { kind: "string-or-strings" }
   | { kind: "strings" }
   | {
       kind: "objects";
@@ -514,7 +547,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
   if (t.redundancy) {
     add("redundancy", "managed", t.redundancy.managed, { kind: "boolean" });
     add("redundancy", "spread", t.redundancy.spread, { kind: "boolean" });
-    add("redundancy", "domains", t.redundancy.domains, { kind: "strings" });
+    add("redundancy", "domains", t.redundancy.domains, { kind: "string-or-strings" });
     add("redundancy", "region", t.redundancy.region, { kind: "string" });
     add("redundancy", "global", t.redundancy.global, { kind: "boolean" });
     add("redundancy", "replicas", t.redundancy.replicas, { kind: "references" });
@@ -528,7 +561,14 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("gateway", "translates", t.gateway.translates, { kind: "boolean" });
   }
   const link = t["network-link"];
-  if (link) add("network-link", "networks", link.networks, { kind: "references" });
+  if (link) {
+    add("network-link", "networks", link.networks, { kind: "reference-or-references" });
+    add("network-link", "hub", link.hub, { kind: "reference" });
+    add("network-link", "ends", link.ends, { kind: "reference-or-references" });
+    add("network-link", "implicit", link.implicit, { kind: "boolean" });
+    add("network-link", "overInternet", link.overInternet, { kind: "boolean" });
+    add("network-link", "transit", link.transit, { kind: "boolean" });
+  }
   if (t.router) {
     add("router", "routes", t.router.routes, {
       kind: "objects",
@@ -538,6 +578,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
       ],
     });
     add("router", "zones", t.router.zones, { kind: "references" });
+    add("router", "propagates", t.router.propagates, { kind: "references" });
   }
   const filter = t["traffic-filter"];
   if (filter) {
@@ -581,6 +622,10 @@ export function describeExpectation(expectation: BindingExpectation): string {
       return "an array of component references";
     case "reference":
       return "a component reference";
+    case "reference-or-references":
+      return "a component reference or an array of them";
+    case "string-or-strings":
+      return "a string or an array of strings";
     case "strings":
       return "an array of strings";
     case "objects":

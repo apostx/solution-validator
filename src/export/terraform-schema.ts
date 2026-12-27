@@ -44,6 +44,14 @@ export const TerraformValue = Type.Union([
           closed,
         ),
       ),
+      /**
+       * When the value names a component of these types, the value of that component's
+       * property instead, for example the address space of an on-premises network that has no
+       * Terraform resource.
+       */
+      orProperty: Type.Optional(
+        Type.Object({ property: PropertyName, types: Type.Array(TypeId, { minItems: 1 }) }, closed),
+      ),
     },
     closed,
   ),

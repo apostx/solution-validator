@@ -1,0 +1,1263 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 16,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.19.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        },
+        {
+          "id": "onprem",
+          "version": "0.4.0"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "onprem.database",
+                        "purpose": "port postgresql",
+                        "rule": 0
+                      },
+                      "message": "onprem.database accepts port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 1,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "undecidable",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "onprem.database",
+                        "purpose": "port postgresql",
+                        "rule": 0
+                      },
+                      "message": "onprem.database accepts port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "undecidable",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "network": "dc",
+                        "link": "vgw"
+                      },
+                      "message": "app-subnet routes traffic for dc through vgw."
+                    },
+                    {
+                      "code": "PROPERTY_UNSET",
+                      "params": {
+                        "component": "vpn",
+                        "property": "dynamicRouting"
+                      },
+                      "message": "vpn does not set dynamicRouting."
+                    },
+                    {
+                      "code": "LINK_ENDS_ON",
+                      "params": {
+                        "link": "vpn",
+                        "device": "fw"
+                      },
+                      "message": "vpn ends on fw, whose rules apply to its traffic."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "fw",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "fw allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "app",
+                        "type": "aws.security-group",
+                        "zone": "app-vpc"
+                      },
+                      "message": "app has no aws.security-group of its own, so the default one of app-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "app-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "fw",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "fw allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 0,
+            "fail": 0,
+            "undecidable": 1
+          },
+          "exposure": [
+            {
+              "component": "app",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "ACCESS_PROPERTY_UNSET",
+              "severity": "warning",
+              "subjects": [
+                "app-db"
+              ],
+              "params": {
+                "intent": "app-db",
+                "component": "vpn",
+                "property": "dynamicRouting"
+              },
+              "message": "Intent app-db cannot be decided: vpn does not set dynamicRouting."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "app",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "app",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "app runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "eu-west-1"
+                    },
+                    "message": "app and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "redundant",
+              "domains": [
+                "rack-a",
+                "rack-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "db",
+                    "domains": "rack-a, rack-b"
+                  },
+                  "message": "db runs in: rack-a, rack-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "budapest"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "budapest"
+                    },
+                    "message": "db and any copies of it are in one region (budapest)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "fw",
+              "availability": "single",
+              "domains": [
+                "rack-a"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "fw",
+                    "domains": "rack-a"
+                  },
+                  "message": "fw runs in: rack-a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "budapest"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fw",
+                      "region": "budapest"
+                    },
+                    "message": "fw and any copies of it are in one region (budapest)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "vgw",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "vgw"
+                  },
+                  "message": "The provider runs vgw across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "vgw",
+                      "region": "eu-west-1"
+                    },
+                    "message": "vgw and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "vpn",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "vpn"
+                  },
+                  "message": "The provider runs vpn across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "vpn",
+                      "region": "eu-west-1"
+                    },
+                    "message": "vpn and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 16,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.19.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        },
+        {
+          "id": "onprem",
+          "version": "0.4.0"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "onprem.database",
+                        "purpose": "port postgresql",
+                        "rule": 0
+                      },
+                      "message": "onprem.database accepts port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 1,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "onprem.database",
+                        "purpose": "port postgresql",
+                        "rule": 0
+                      },
+                      "message": "onprem.database accepts port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "network": "dc",
+                        "link": "vgw"
+                      },
+                      "message": "app-subnet routes traffic for dc through vgw."
+                    },
+                    {
+                      "code": "LINK_ENDS_ON",
+                      "params": {
+                        "link": "vpn",
+                        "device": "fw"
+                      },
+                      "message": "vpn ends on fw, whose rules apply to its traffic."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "fw",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "fw allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "NETWORKS_LINKED_BY_HUB",
+                      "params": {
+                        "from": "app-vpc",
+                        "to": "dc",
+                        "hub": "vgw",
+                        "fromLink": "vgw",
+                        "toLink": "vpn"
+                      },
+                      "message": "app-vpc and dc exchange traffic through vgw: app-vpc through vgw, dc through vpn."
+                    },
+                    {
+                      "code": "LINK_OVER_INTERNET",
+                      "params": {
+                        "link": "vpn"
+                      },
+                      "message": "Traffic over vpn crosses the internet in an encrypted tunnel."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "app",
+                        "type": "aws.security-group",
+                        "zone": "app-vpc"
+                      },
+                      "message": "app has no aws.security-group of its own, so the default one of app-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "app-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "fw",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "fw allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 1,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "app",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [
+            {
+              "component": "vpn",
+              "property": "dynamicRouting",
+              "value": true
+            }
+          ],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "app",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "app",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "app runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "eu-west-1"
+                    },
+                    "message": "app and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "redundant",
+              "domains": [
+                "rack-a",
+                "rack-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "db",
+                    "domains": "rack-a, rack-b"
+                  },
+                  "message": "db runs in: rack-a, rack-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "budapest"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "budapest"
+                    },
+                    "message": "db and any copies of it are in one region (budapest)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "fw",
+              "availability": "single",
+              "domains": [
+                "rack-a"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "fw",
+                    "domains": "rack-a"
+                  },
+                  "message": "fw runs in: rack-a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "budapest"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fw",
+                      "region": "budapest"
+                    },
+                    "message": "fw and any copies of it are in one region (budapest)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "vgw",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "vgw"
+                  },
+                  "message": "The provider runs vgw across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "vgw",
+                      "region": "eu-west-1"
+                    },
+                    "message": "vgw and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "vpn",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "vpn"
+                  },
+                  "message": "The provider runs vpn across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "vpn",
+                      "region": "eu-west-1"
+                    },
+                    "message": "vpn and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": [
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "app"
+              ],
+              "params": {
+                "component": "app",
+                "domain": "eu-west-1a",
+                "intents": "app-db"
+              },
+              "message": "app runs in a single failure domain (eu-west-1a), and intents depend on it: app-db."
+            },
+            {
+              "code": "AVAILABILITY_SINGLE_POINT",
+              "severity": "warning",
+              "subjects": [
+                "fw"
+              ],
+              "params": {
+                "component": "fw",
+                "domain": "rack-a",
+                "intents": "app-db"
+              },
+              "message": "fw runs in a single failure domain (rack-a), and intents depend on it: app-db."
+            }
+          ]
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 16,
+      "packs": [
+        {
+          "id": "aws",
+          "version": "0.19.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.5"
+        },
+        {
+          "id": "onprem",
+          "version": "0.4.0"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "onprem.database",
+                        "purpose": "port postgresql",
+                        "rule": 0
+                      },
+                      "message": "onprem.database accepts port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 1,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "app-db",
+              "verdict": "undecidable",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "aws.ec2",
+                        "toType": "onprem.database",
+                        "purpose": "port postgresql",
+                        "rule": 0
+                      },
+                      "message": "onprem.database accepts port postgresql from aws.ec2 (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "undecidable",
+                  "evidence": [
+                    {
+                      "code": "LINK_ROUTE",
+                      "params": {
+                        "zone": "app-subnet",
+                        "network": "dc",
+                        "link": "vgw"
+                      },
+                      "message": "app-subnet routes traffic for dc through vgw."
+                    },
+                    {
+                      "code": "PROPERTY_UNSET",
+                      "params": {
+                        "component": "vpn",
+                        "property": "dynamicRouting"
+                      },
+                      "message": "vpn does not set dynamicRouting."
+                    },
+                    {
+                      "code": "LINK_ENDS_ON",
+                      "params": {
+                        "link": "vpn",
+                        "device": "fw"
+                      },
+                      "message": "vpn ends on fw, whose rules apply to its traffic."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "fw",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "fw allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "DEFAULT_FILTER_APPLIES",
+                      "params": {
+                        "component": "app",
+                        "type": "aws.security-group",
+                        "zone": "app-vpc"
+                      },
+                      "message": "app has no aws.security-group of its own, so the default one of app-vpc applies."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "app-vpc",
+                        "direction": "outbound",
+                        "peer": "db",
+                        "rule": 1
+                      },
+                      "message": "app-vpc allows outbound traffic with db (rule 1)."
+                    },
+                    {
+                      "code": "FILTER_ALLOWS",
+                      "params": {
+                        "filter": "fw",
+                        "direction": "inbound",
+                        "peer": "app",
+                        "rule": 0
+                      },
+                      "message": "fw allows inbound traffic with app (rule 0)."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "postgresql"
+                      },
+                      "message": "db listens on port postgresql."
+                    }
+                  ]
+                }
+              ],
+              "network": "private"
+            }
+          ],
+          "summary": {
+            "pass": 0,
+            "fail": 0,
+            "undecidable": 1
+          },
+          "exposure": [
+            {
+              "component": "app",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app has no public endpoint."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_NOT_PUBLIC",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db has no public endpoint."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "ACCESS_PROPERTY_UNSET",
+              "severity": "warning",
+              "subjects": [
+                "app-db"
+              ],
+              "params": {
+                "intent": "app-db",
+                "component": "vpn",
+                "property": "dynamicRouting"
+              },
+              "message": "Intent app-db cannot be decided: vpn does not set dynamicRouting."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [
+            {
+              "zone": "app-subnet",
+              "parent": "app-vpc",
+              "space": "10.0.1.0/24",
+              "size": 256
+            },
+            {
+              "zone": "app-vpc",
+              "space": "10.0.0.0/16",
+              "size": 65536
+            },
+            {
+              "zone": "data",
+              "parent": "dc",
+              "space": "192.168.30.0/24",
+              "size": 256
+            },
+            {
+              "zone": "dc",
+              "space": "192.168.0.0/16",
+              "size": 65536
+            }
+          ],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "app",
+              "availability": "single",
+              "domains": [
+                "eu-west-1a"
+              ],
+              "evidence": [
+                {
+                  "code": "SINGLE_INSTANCE",
+                  "params": {
+                    "component": "app"
+                  },
+                  "message": "app runs one instance, in one of the zones it is placed in."
+                },
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "app",
+                    "domains": "eu-west-1a"
+                  },
+                  "message": "app runs in: eu-west-1a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "app",
+                      "region": "eu-west-1"
+                    },
+                    "message": "app and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "redundant",
+              "domains": [
+                "rack-a",
+                "rack-b"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "db",
+                    "domains": "rack-a, rack-b"
+                  },
+                  "message": "db runs in: rack-a, rack-b."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "budapest"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "budapest"
+                    },
+                    "message": "db and any copies of it are in one region (budapest)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "fw",
+              "availability": "single",
+              "domains": [
+                "rack-a"
+              ],
+              "evidence": [
+                {
+                  "code": "FAILURE_DOMAINS",
+                  "params": {
+                    "component": "fw",
+                    "domains": "rack-a"
+                  },
+                  "message": "fw runs in: rack-a."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "budapest"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "fw",
+                      "region": "budapest"
+                    },
+                    "message": "fw and any copies of it are in one region (budapest)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "vgw",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "vgw"
+                  },
+                  "message": "The provider runs vgw across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "vgw",
+                      "region": "eu-west-1"
+                    },
+                    "message": "vgw and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "vpn",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "vpn"
+                  },
+                  "message": "The provider runs vpn across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [
+                  "eu-west-1"
+                ],
+                "evidence": [
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "vpn",
+                      "region": "eu-west-1"
+                    },
+                    "message": "vpn and any copies of it are in one region (eu-west-1)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}

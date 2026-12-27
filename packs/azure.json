@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "label": "Microsoft Azure",
-  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups), with backups.",
-  "vocabulary": 15,
+  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups, peering, VPN and ExpressRoute), with backups.",
+  "vocabulary": 16,
   "requires": {
     "core": "^0.2.5"
   },
@@ -946,14 +946,17 @@
     {
       "id": "azure.vnet-peering",
       "label": "Virtual network peering",
-      "description": "Connects two virtual networks privately. Azure adds the routes on both sides, so no route table is needed. Peering is not transitive: a virtual network peered with two others does not carry traffic between them.",
+      "description": "Connects two virtual networks privately. Azure adds the routes on both sides, so no route table is needed. Peering is not transitive: a virtual network peered with two others does not carry traffic between them. With gateway transit, the second virtual network also uses the first one's VPN or ExpressRoute gateway.",
       "category": "network",
       "traits": {
         "network-link": {
           "networks": {
             "property": "vnets"
           },
-          "implicit": true
+          "implicit": true,
+          "transit": {
+            "property": "gatewayTransit"
+          }
         },
         "redundancy": {
           "managed": true
@@ -971,6 +974,12 @@
           },
           "default": [],
           "maxItems": 2
+        },
+        "gatewayTransit": {
+          "type": "boolean",
+          "title": "Gateway transit",
+          "description": "The first virtual network shares its VPN or ExpressRoute gateway with the second, which then reaches the on-premises networks of the gateway's connections (hub and spoke). List the virtual network with the gateway first.",
+          "default": false
         }
       },
       "terraform": {
@@ -991,6 +1000,9 @@
             "reference": "vnets",
             "attribute": "id",
             "at": 1
+          },
+          "allow_gateway_transit": {
+            "property": "gatewayTransit"
           }
         },
         "extra": [
@@ -1013,11 +1025,335 @@
                 "reference": "vnets",
                 "attribute": "id",
                 "at": 0
+              },
+              "use_remote_gateways": {
+                "property": "gatewayTransit"
               }
             }
           }
         ],
         "notes": ["A peering is two resources, one on each virtual network."]
+      }
+    },
+    {
+      "id": "azure.virtual-network-gateway",
+      "label": "Virtual network gateway",
+      "description": "The virtual network's end of VPN and ExpressRoute connections, which attach to it. Place it in the virtual network's GatewaySubnet. Azure adds the routes to the on-premises networks to the virtual network itself.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "implicit": true
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "gatewayType": {
+          "type": "string",
+          "title": "Gateway type",
+          "enum": ["Vpn", "ExpressRoute"],
+          "default": "Vpn"
+        },
+        "sku": {
+          "type": "string",
+          "title": "SKU",
+          "description": "For example VpnGw1AZ or ErGw1AZ.",
+          "default": "VpnGw1AZ",
+          "minLength": 1
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_virtual_network_gateway",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "type": {
+            "property": "gatewayType",
+            "default": "Vpn"
+          },
+          "vpn_type": {
+            "value": "RouteBased"
+          },
+          "sku": {
+            "property": "sku",
+            "default": "VpnGw1AZ"
+          }
+        },
+        "blocks": [
+          {
+            "name": "ip_configuration",
+            "attributes": {
+              "subnet_id": {
+                "reference": "placement",
+                "attribute": "id",
+                "types": ["azure.subnet"]
+              }
+            }
+          }
+        ],
+        "notes": [
+          "Set the ip_configuration's public_ip_address_id to an azurerm_public_ip (Standard SKU) for the gateway."
+        ]
+      }
+    },
+    {
+      "id": "azure.vpn-connection",
+      "label": "Site-to-site VPN connection",
+      "description": "An encrypted connection over the internet between an on-premises network and a virtual network gateway, with the local network gateway that describes the site. Azure adds the routes on its side; without BGP, the on-premises side needs a route to the virtual network. Its traffic crosses the internet, so it is not private.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "site"
+          },
+          "hub": {
+            "property": "gateway"
+          },
+          "ends": {
+            "property": "device"
+          },
+          "implicit": {
+            "property": "bgp"
+          },
+          "overInternet": true
+        },
+        "redundancy": {
+          "managed": true
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "gateway": {
+          "type": "string",
+          "title": "Gateway",
+          "description": "The virtual network gateway (of type Vpn) it ends on.",
+          "x-component-ref": true
+        },
+        "site": {
+          "type": "string",
+          "title": "On-premises network",
+          "description": "The on-premises network it connects.",
+          "x-component-ref": true
+        },
+        "device": {
+          "type": "string",
+          "title": "VPN device",
+          "description": "The on-premises firewall or router it ends on. Its rules apply to the VPN's traffic, and routes on the site may name it. Unset: not modeled.",
+          "x-component-ref": true
+        },
+        "deviceAddress": {
+          "type": "string",
+          "title": "Device address",
+          "description": "The public IPv4 address of the on-premises device.",
+          "pattern": "^([0-9]{1,3}\\.){3}[0-9]{1,3}$"
+        },
+        "bgp": {
+          "type": "boolean",
+          "title": "BGP",
+          "description": "true: the sides exchange routes with BGP. false (the Azure default): Azure uses the site's address space, and the on-premises router needs a route to the virtual network through the VPN or its device.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_local_network_gateway",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "gateway_address": {
+            "property": "deviceAddress"
+          },
+          "address_space": {
+            "property": "site",
+            "orProperty": {
+              "property": "addressSpace",
+              "types": ["onprem.network"]
+            },
+            "list": true
+          }
+        },
+        "extra": [
+          {
+            "resource": "azurerm_virtual_network_gateway_connection",
+            "suffix": "connection",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "location": {
+                "variable": "location"
+              },
+              "resource_group_name": {
+                "variable": "resource_group_name"
+              },
+              "type": {
+                "value": "IPsec"
+              },
+              "virtual_network_gateway_id": {
+                "reference": "gateway",
+                "attribute": "id",
+                "types": ["azure.virtual-network-gateway"]
+              },
+              "local_network_gateway_id": {
+                "self": "id"
+              },
+              "shared_key": {
+                "variable": "vpn_shared_key"
+              },
+              "enable_bgp": {
+                "property": "bgp"
+              }
+            }
+          }
+        ],
+        "notes": ["With BGP, set bgp_settings on the local network gateway."]
+      }
+    },
+    {
+      "id": "azure.expressroute-circuit",
+      "label": "ExpressRoute circuit",
+      "description": "A private connection from an on-premises network to Azure through a connectivity provider at a peering location, connected to a virtual network gateway of type ExpressRoute. Its traffic does not cross the internet, and routing is always dynamic (BGP). The circuit's two links are at one peering location, so a circuit at another location is needed to survive the loss of that location.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "site"
+          },
+          "hub": {
+            "property": "gateway"
+          },
+          "ends": {
+            "property": "device"
+          },
+          "implicit": true
+        },
+        "redundancy": {
+          "domains": {
+            "property": "peeringLocation"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "gateway": {
+          "type": "string",
+          "title": "Gateway",
+          "description": "The virtual network gateway (of type ExpressRoute) it connects to.",
+          "x-component-ref": true
+        },
+        "site": {
+          "type": "string",
+          "title": "On-premises network",
+          "description": "The on-premises network it connects.",
+          "x-component-ref": true
+        },
+        "device": {
+          "type": "string",
+          "title": "Customer router",
+          "description": "The on-premises router or firewall it ends on. Unset: not modeled.",
+          "x-component-ref": true
+        },
+        "serviceProvider": {
+          "type": "string",
+          "title": "Service provider",
+          "description": "The connectivity provider, for example Equinix.",
+          "minLength": 1
+        },
+        "peeringLocation": {
+          "type": "string",
+          "title": "Peering location",
+          "description": "The peering location, for example Amsterdam: the circuit's failure domain.",
+          "minLength": 1
+        },
+        "bandwidthMbps": {
+          "type": "integer",
+          "title": "Bandwidth (Mbps)",
+          "minimum": 50,
+          "default": 1000
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_express_route_circuit",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "variable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "service_provider_name": {
+            "property": "serviceProvider"
+          },
+          "peering_location": {
+            "property": "peeringLocation"
+          },
+          "bandwidth_in_mbps": {
+            "property": "bandwidthMbps",
+            "default": 1000
+          }
+        },
+        "blocks": [
+          {
+            "name": "sku",
+            "attributes": {
+              "tier": {
+                "value": "Standard"
+              },
+              "family": {
+                "value": "MeteredData"
+              }
+            }
+          }
+        ],
+        "extra": [
+          {
+            "resource": "azurerm_virtual_network_gateway_connection",
+            "suffix": "connection",
+            "attributes": {
+              "name": {
+                "id": true
+              },
+              "location": {
+                "variable": "location"
+              },
+              "resource_group_name": {
+                "variable": "resource_group_name"
+              },
+              "type": {
+                "value": "ExpressRoute"
+              },
+              "virtual_network_gateway_id": {
+                "reference": "gateway",
+                "attribute": "id",
+                "types": ["azure.virtual-network-gateway"]
+              },
+              "express_route_circuit_id": {
+                "self": "id"
+              }
+            }
+          }
+        ],
+        "notes": [
+          "Add an azurerm_express_route_circuit_peering (AzurePrivatePeering) with the VLAN and peer addresses agreed with the provider, once the provider has provisioned the circuit."
+        ]
       }
     },
     {
@@ -1633,6 +1969,10 @@
       },
       "dns_zone_name": {
         "description": "The Azure DNS zone of every DNS record, for example example.com.",
+        "type": "string"
+      },
+      "vpn_shared_key": {
+        "description": "The pre-shared key of site-to-site VPN connections.",
         "type": "string"
       }
     }

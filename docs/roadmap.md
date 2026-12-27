@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–30 are done; the next one needs the product owner's approval)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–31 are done; Iterations 32–40 are approved)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -63,13 +63,16 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 28 | Alternatives in tasks | 0.28.0 | Q42 | Done |
 | 29 | Path constraints | 0.29.0 | Q51 | Done |
 | 30 | Network peering and transit | 0.30.0 | Q43 | Done |
-| 31 | Hybrid connectivity | 0.31.0 | Q44 | Proposed |
-| 32 | Private endpoints | 0.32.0 | Q45 | Proposed |
-| 33 | Azure data and messaging | 0.33.0 | Q46 | Proposed |
-| 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Proposed |
-| 35 | Google Cloud pack | 0.35.0 | Q48 | Proposed |
-| 36 | More controls | 0.36.0 | Q49 | Proposed |
-| 37 | API review before 1.0 | 0.37.0 | Q50 | Proposed |
+| 31 | Hybrid connectivity | 0.31.0 | Q44 | Done |
+| 32 | Private endpoints | 0.32.0 | Q45 | Approved |
+| 33 | Azure data and messaging | 0.33.0 | Q46 | Approved |
+| 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Approved |
+| 35 | Google Cloud pack | 0.35.0 | Q48 | Approved |
+| 36 | More controls | 0.36.0 | Q49 | Approved |
+| 37 | API review before 1.0 | 0.37.0 | Q50 | Approved |
+| 38 | Unconnected components | 0.38.0 | Q52 | Approved |
+| 39 | Fuller Terraform export | 0.39.0 | Q53 | Approved |
+| 40 | More on-premises types | 0.40.0 | Q54 | Approved |
 
 ### Iteration 0 — Foundations
 
@@ -328,10 +331,18 @@ The owner approved the detailed design with the recommended decisions (Q43).
 - **Packs:** `aws` 0.18.0 adds VPC peering connections and transit gateways; `azure` 0.7.0 adds virtual network peering, and its network security groups allow peered networks by default. Both export to Terraform.
 - **Demo:** two VPCs that share a database in a third one, with a missing route back and peering that is not transitive.
 
+
+### Iteration 31 — Hybrid connectivity (0.31.0)
+
+The owner approved the detailed design with the recommended decisions (Q44).
+
+- **Library:** trait vocabulary 16 lets links attach to a hub, end on devices, learn their routes and cross the internet, adds gateway transit and route propagation, and makes links part of the availability analysis.
+- **Packs:** `aws` 0.19.0 adds virtual private gateways, Site-to-Site VPN connections and Direct Connect connections; `azure` 0.8.0 adds virtual network gateways, site-to-site VPN connections, ExpressRoute circuits and gateway transit; `onprem` 0.4.0 adds WAN links between sites.
+- **Demo:** a VPC that reaches a database in the data center, first through a VPN, then through Direct Connect with the VPN as backup.
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Proposed:** Iterations 31–37 (Q44–Q50), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2737-q41q51-proposed). Each one needs the owner's approval; the order may change.
+- **Approved:** Iterations 32–40 (Q45–Q50, Q52–Q54), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

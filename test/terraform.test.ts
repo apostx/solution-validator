@@ -29,6 +29,7 @@ describe("exportTerraform", () => {
     ["valid-dns", "terraform-dns.tf"],
     ["valid-azure-dns", "terraform-azure-dns.tf"],
     ["valid-peering", "terraform-peering.tf"],
+    ["valid-hybrid", "terraform-hybrid.tf"],
     ["valid-backups", "terraform-backups.tf"],
   ])("exports %s", async (name, file) => {
     const result = exportTerraform(model(name));

@@ -12,6 +12,7 @@ import {
   parseCidr,
 } from "../util/ip";
 import { isObject } from "../util/json";
+import { LinkGroups, type LinkInput } from "./link-groups";
 import { type AssumptionPolicy, ParameterResolver } from "./parameters";
 
 /**
@@ -34,31 +35,44 @@ function linksBetweenNetworks(
     }
     return current;
   };
-  const pairs = new Map<string, string>();
+  const inputs: LinkInput[] = [];
   const links = model.components
     .filter((component) => model.getType(component)?.traits["network-link"] !== undefined)
     .sort((a, b) => compareStrings(a.id, b.id));
+  const ids = new Set(links.map((component) => component.id));
   for (const component of links) {
     const type = model.getType(component);
-    const binding = type?.traits["network-link"]?.networks;
-    if (!type || !binding) continue;
-    const value = resolver.resolve(component, type, binding);
-    if (!value.known || !Array.isArray(value.value)) continue;
-    const networks = [
-      ...new Set(
-        value.value
-          .filter((id): id is string => typeof id === "string" && zoneIds.has(id))
-          .map(rootOf),
-      ),
-    ];
-    for (const a of networks) {
-      for (const b of networks) {
-        const key = `${a}\u0000${b}`;
-        if (a !== b && !pairs.has(key)) pairs.set(key, component.id);
-      }
-    }
+    const params = type?.traits["network-link"];
+    if (!type || !params) continue;
+    const list = (binding: unknown): string[] => {
+      if (binding === undefined) return [];
+      const value = resolver.resolve(component, type, binding);
+      if (!value.known) return [];
+      if (typeof value.value === "string") return [value.value];
+      return Array.isArray(value.value)
+        ? value.value.filter((id): id is string => typeof id === "string")
+        : [];
+    };
+    const zones =
+      params.networks === undefined ? (component.placement ?? []) : list(params.networks);
+    const transit =
+      params.transit === undefined ? undefined : resolver.resolve(component, type, params.transit);
+    const hub = list(params.hub).find((id) => ids.has(id));
+    inputs.push({
+      id: component.id,
+      networks: [...new Set(zones.filter((id) => zoneIds.has(id)).map(rootOf))],
+      ...(hub === undefined ? {} : { hub }),
+      transit: transit?.known === true && transit.value === true,
+    });
   }
-  return (a, b) => pairs.get(`${a}\u0000${b}`);
+  const groups = new LinkGroups(inputs);
+  return (a, b) => {
+    const connection = groups.connections(a, b)[0];
+    if (!connection) return undefined;
+    return (
+      [connection.from, connection.to].find((id) => id !== connection.group) ?? connection.group
+    );
+  };
 }
 
 /** A zone's address space, as the detailed level sees it. */
