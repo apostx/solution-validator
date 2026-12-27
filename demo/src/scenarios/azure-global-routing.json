@@ -188,6 +188,7 @@
         "id": "site",
         "type": "azure.blob-storage",
         "properties": {
+          "networkAccess": "public",
           "anonymousRead": true,
           "zoneRedundant": true
         },

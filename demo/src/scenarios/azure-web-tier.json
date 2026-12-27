@@ -185,6 +185,7 @@
         "id": "orders",
         "type": "azure.cosmos-db",
         "properties": {
+          "networkAccess": "public",
           "zoneRedundant": true
         },
         "meta": {

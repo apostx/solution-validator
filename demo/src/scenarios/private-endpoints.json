@@ -1,0 +1,192 @@
+{
+  "id": "private-endpoints",
+  "title": "Private endpoints (no NAT gateway)",
+  "description": "A Lambda function in a VPC's private subnet processes an SQS queue. The subnets have no way out, so r1 fails. A NAT gateway would make r1 pass, but r2 asks that the traffic stays off the internet. Add an interface VPC endpoint placed in private-a and private-b with services [jobs], and attach a security group that allows inbound HTTPS from the network (attachedTo endpoint-sg, or a new one): the queue's name resolves to the endpoint inside the VPC, and both requirements pass. Without a security group of its own, the VPC's default one applies and blocks the function. Placed in one subnet only, the endpoint becomes a single point of failure.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "vpc",
+        "type": "aws.vpc",
+        "properties": {
+          "cidrBlock": "10.0.0.0/16",
+          "region": "eu-west-1"
+        },
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "size": {
+            "width": 1060,
+            "height": 320
+          }
+        }
+      },
+      {
+        "id": "private-a",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.1.0/24",
+          "availabilityZone": "eu-west-1a"
+        },
+        "meta": {
+          "position": {
+            "x": 30,
+            "y": 60
+          },
+          "size": {
+            "width": 500,
+            "height": 230
+          }
+        }
+      },
+      {
+        "id": "private-b",
+        "type": "aws.subnet",
+        "placement": ["vpc"],
+        "properties": {
+          "cidrBlock": "10.0.2.0/24",
+          "availabilityZone": "eu-west-1b"
+        },
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": 60
+          },
+          "size": {
+            "width": 470,
+            "height": 230
+          }
+        }
+      },
+      {
+        "id": "worker",
+        "type": "aws.lambda",
+        "roles": ["worker"],
+        "placement": ["private-a"],
+        "properties": {
+          "permissions": [
+            {
+              "resource": "jobs",
+              "access": "receive"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 150
+          }
+        }
+      },
+      {
+        "id": "jobs",
+        "type": "aws.sqs",
+        "roles": ["queue"],
+        "properties": {},
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 420
+          }
+        }
+      },
+      {
+        "id": "worker-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "attachedTo": ["worker"],
+          "rules": [
+            {
+              "direction": "outbound",
+              "peer": "any",
+              "ports": ["https"]
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 200,
+            "y": 420
+          }
+        }
+      },
+      {
+        "id": "endpoint-sg",
+        "type": "aws.security-group",
+        "properties": {
+          "attachedTo": [],
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "network",
+              "ports": ["https"]
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 400,
+            "y": 420
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "worker-jobs",
+        "from": "worker",
+        "to": "jobs",
+        "action": "receive",
+        "port": "https"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "private-endpoints",
+    "title": "Process the queue from a private subnet",
+    "packs": ["core", "aws"],
+    "roles": [
+      {
+        "id": "worker",
+        "label": "Worker"
+      },
+      {
+        "id": "queue",
+        "label": "Queue"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "The worker receives the queue's messages.",
+        "from": {
+          "role": "queue"
+        },
+        "to": {
+          "role": "worker"
+        },
+        "action": "receive"
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "The messages do not cross the internet.",
+        "from": {
+          "role": "queue"
+        },
+        "to": {
+          "role": "worker"
+        },
+        "action": "receive",
+        "private": true
+      }
+    ]
+  }
+}
