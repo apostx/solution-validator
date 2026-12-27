@@ -1,0 +1,217 @@
+{
+  "id": "safety-nets",
+  "title": "Safety nets (WAF, dead-letter queues, rotation)",
+  "description": "Orders arrive through API Gateway into an SQS queue, and a function writes them to DynamoDB with a password from Secrets Manager. The task asks for safety nets that no analysis looks at: a web application firewall on the entry point, dead-letter queues for messages that fail, and automatic rotation of keys and secrets. The API has no web ACL, the queue has no dead-letter queue and the password is not rotated: turn on webAcl, deadLetterQueue and rotation (Properties tab) to meet the task.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "aws.api-gateway",
+        "properties": {
+          "endpoint": "public",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "jobs"
+            }
+          ],
+          "webAcl": false
+        },
+        "meta": {
+          "position": {
+            "x": 240,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "jobs",
+        "type": "aws.sqs",
+        "properties": {
+          "encrypted": true,
+          "kmsKey": "key",
+          "deadLetterQueue": false
+        },
+        "meta": {
+          "position": {
+            "x": 480,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "worker",
+        "type": "aws.lambda",
+        "properties": {
+          "deadLetterQueue": true,
+          "permissions": [
+            {
+              "resource": "jobs",
+              "access": "receive"
+            },
+            {
+              "resource": "key",
+              "access": "decrypt"
+            },
+            {
+              "resource": "password",
+              "access": "read"
+            },
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 720,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "properties": {},
+        "meta": {
+          "position": {
+            "x": 960,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "key",
+        "type": "aws.kms-key",
+        "properties": {
+          "rotation": true
+        },
+        "meta": {
+          "position": {
+            "x": 480,
+            "y": 20
+          }
+        }
+      },
+      {
+        "id": "password",
+        "type": "aws.secret",
+        "properties": {
+          "rotation": false
+        },
+        "meta": {
+          "position": {
+            "x": 720,
+            "y": 20
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-api",
+        "from": "users",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "api-jobs",
+        "from": "api",
+        "to": "jobs",
+        "action": "send"
+      },
+      {
+        "id": "worker-jobs",
+        "from": "worker",
+        "to": "jobs",
+        "action": "receive"
+      },
+      {
+        "id": "worker-password",
+        "from": "worker",
+        "to": "password",
+        "action": "read"
+      },
+      {
+        "id": "worker-orders",
+        "from": "worker",
+        "to": "orders",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "safety-nets",
+    "title": "Safety nets",
+    "packs": ["core"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "configured",
+        "description": "Public entry points have a web application firewall.",
+        "select": {
+          "category": "edge"
+        },
+        "controls": ["web-application-firewall"]
+      },
+      {
+        "id": "r2",
+        "type": "configured",
+        "description": "Queues keep messages that fail in a dead-letter queue.",
+        "select": {
+          "category": "messaging"
+        },
+        "controls": ["dead-letter-queue"]
+      },
+      {
+        "id": "r3",
+        "type": "configured",
+        "description": "Keys and secrets are rotated automatically.",
+        "select": {
+          "category": "security"
+        },
+        "controls": ["rotation"]
+      },
+      {
+        "id": "r4",
+        "type": "reachable",
+        "description": "Users' orders reach the data store through a queue.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        },
+        "action": "write",
+        "via": [
+          {
+            "category": "messaging"
+          }
+        ]
+      }
+    ]
+  }
+}
