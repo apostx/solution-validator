@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.1](https://github.com/apostx/solution-validator/compare/v0.31.0...v0.31.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* do not filter invocations of components reached through the provider, add DAX ports ([#105](https://github.com/apostx/solution-validator/issues/105)) ([7965860](https://github.com/apostx/solution-validator/commit/79658609bf24c18977235717420f8d0751daa87a))
+
 ## [0.31.0](https://github.com/apostx/solution-validator/compare/v0.30.0...v0.31.0) (2026-12-27)
 
 
