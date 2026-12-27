@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–32 are done; Iterations 33–40 are approved)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–33 are done; Iterations 34–40 are approved)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -65,7 +65,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 30 | Network peering and transit | 0.30.0 | Q43 | Done |
 | 31 | Hybrid connectivity | 0.31.0 (0.31.1) | Q44 | Done |
 | 32 | Private endpoints | 0.32.0 | Q45 | Done |
-| 33 | Azure data and messaging | 0.33.0 | Q46 | Approved |
+| 33 | Azure data and messaging | 0.33.0 | Q46 | Done |
 | 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Approved |
 | 35 | Google Cloud pack | 0.35.0 | Q48 | Approved |
 | 36 | More controls | 0.36.0 | Q49 | Approved |
@@ -349,10 +349,19 @@ Approved with Iterations 33 to 40, with the recommended options (Q45).
 - **Packs:** `aws` 0.20.0 adds interface VPC endpoints and marks KMS keys; `azure` 0.9.0 adds private endpoints and the network access of Blob Storage and Cosmos DB.
 - **Docs:** why an API Gateway route covers the target's key (#104).
 - **Demo:** a function in a private subnet that processes an SQS queue through an interface endpoint.
+
+### Iteration 33 — Azure data and messaging (0.33.0)
+
+Approved with the recommended options (Q46).
+
+- **Library:** trait vocabulary 18 adds `encryption.keyUsedBy`: a service that uses its customer-managed key with its own identity, so callers need no grant on the key.
+- **Packs:** `azure` 0.10.0 adds Service Bus queues and topics, event hubs, Event Grid topics, Azure SQL databases, Azure Cache for Redis, Azure file shares, and Key Vault keys and secrets, and customer-managed keys on Cosmos DB and Blob Storage; `core` 0.2.6 adds the `mssql` and `smb` ports.
+- **Demo:** orders on Azure through a Service Bus queue, with an Event Grid topic that delivers to an event hub.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Approved:** Iterations 33–40 (Q46–Q50, Q52–Q54), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
+- **Approved:** Iterations 34–40 (Q47–Q50, Q52–Q54), listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

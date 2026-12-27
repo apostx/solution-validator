@@ -1,0 +1,246 @@
+{
+  "id": "azure-messaging",
+  "title": "Azure order events",
+  "description": "Orders on Azure: a function accepts orders and sends them to a Service Bus queue, encrypted with a Key Vault key; a second function receives them and writes Azure SQL. An Event Grid topic delivers order events to an event hub for auditing. The processing function has no role assignment to receive from the queue, and the Event Grid topic has no subscription to the event hub; fix both to meet the task.",
+  "packs": ["core", "azure"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "azure"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "accept",
+        "type": "azure.function-app",
+        "properties": {
+          "anonymous": true,
+          "zoneRedundant": true,
+          "roleAssignments": [
+            {
+              "resource": "orders",
+              "access": "send"
+            },
+            {
+              "resource": "events",
+              "access": "send"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 260,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "azure.service-bus-queue",
+        "roles": ["queue"],
+        "properties": {
+          "networkAccess": "public",
+          "zoneRedundant": true,
+          "keyVaultKey": "orders-key"
+        },
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": 80
+          }
+        }
+      },
+      {
+        "id": "orders-key",
+        "type": "azure.key-vault-key",
+        "properties": {
+          "networkAccess": "public"
+        },
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": -60
+          }
+        }
+      },
+      {
+        "id": "process",
+        "type": "azure.function-app",
+        "properties": {
+          "anonymous": false,
+          "zoneRedundant": true,
+          "roleAssignments": []
+        },
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 80
+          }
+        }
+      },
+      {
+        "id": "db",
+        "type": "azure.sql-database",
+        "properties": {
+          "networkAccess": "public",
+          "zoneRedundant": true,
+          "backupRetentionDays": 14
+        },
+        "meta": {
+          "position": {
+            "x": 1180,
+            "y": 80
+          }
+        }
+      },
+      {
+        "id": "events",
+        "type": "azure.event-grid-topic",
+        "properties": {
+          "networkAccess": "public",
+          "subscriptions": []
+        },
+        "meta": {
+          "position": {
+            "x": 560,
+            "y": 320
+          }
+        }
+      },
+      {
+        "id": "audit",
+        "type": "azure.event-hub",
+        "roles": ["audit"],
+        "properties": {
+          "networkAccess": "public",
+          "zoneRedundant": true
+        },
+        "meta": {
+          "position": {
+            "x": 880,
+            "y": 320
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-accept",
+        "from": "users",
+        "to": "accept",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "accept-orders",
+        "from": "accept",
+        "to": "orders",
+        "action": "send"
+      },
+      {
+        "id": "accept-events",
+        "from": "accept",
+        "to": "events",
+        "action": "send"
+      },
+      {
+        "id": "events-audit",
+        "from": "events",
+        "to": "audit",
+        "action": "send"
+      },
+      {
+        "id": "process-orders",
+        "from": "process",
+        "to": "orders",
+        "action": "receive"
+      },
+      {
+        "id": "process-db",
+        "from": "process",
+        "to": "db",
+        "action": "write",
+        "port": "mssql"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "order-events",
+    "title": "Order events",
+    "packs": ["core"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "roles": [
+      {
+        "id": "queue",
+        "label": "Order queue"
+      },
+      {
+        "id": "audit",
+        "label": "Audit stream"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Orders from users reach a data store through a queue.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        },
+        "action": "write",
+        "via": [
+          {
+            "category": "messaging"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "Users' orders produce events that reach a messaging component for auditing.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "role": "audit"
+        },
+        "action": "send"
+      },
+      {
+        "id": "r3",
+        "type": "encrypted",
+        "description": "Every messaging component that stores orders is encrypted with a customer-managed key.",
+        "select": {
+          "role": "queue"
+        },
+        "customerManagedKey": true
+      },
+      {
+        "id": "r4",
+        "type": "recoverable",
+        "description": "Every data store can be restored to a point in time.",
+        "select": {
+          "category": "data-store"
+        },
+        "pointInTime": true
+      }
+    ]
+  }
+}

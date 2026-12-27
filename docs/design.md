@@ -503,6 +503,20 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 33)
+
+Approved with the recommended options (Q46). The proposal expected a pack-only iteration; one trait parameter turned out to be needed:
+
+- **Keys the service uses (vocabulary 18):** Azure services that encrypt with a customer-managed Key Vault key (Cosmos DB, Storage, Service Bus, Event Hubs, Azure SQL) use it with their own managed identity, so whoever reads or writes the data needs no access to the key, unlike S3 or SQS with a KMS key. `encryption.keyUsedBy: "service"` says so, and the access analysis then asks no grant on the key. The service identity's own access to the key is not modeled; the Terraform notes say it is needed.
+- **Messaging:** a Service Bus queue and an event hub are like SQS and Kinesis: senders send, receivers receive with a role assignment, and the data flows to the receiver. A Service Bus topic and an Event Grid topic are forwarders like SNS and EventBridge: topic subscriptions that forward to a queue or topic (auto-forwarding) and Event Grid subscriptions are routes that also authorize the topic on the target. Receivers that receive from a Service Bus subscription get receive access on the topic. Namespaces are not components: network access, zone redundancy, the location and the key are set on each queue, topic or event hub, and the Terraform export notes that they belong to the namespace.
+- **Data:** Azure SQL Database (port `mssql`, always encrypted, point-in-time restore with its retention), Azure Cache for Redis (port 6380 over TLS, `azure.redis-tls`; the non-TLS port is not modeled) and Azure file shares (port `smb`). Clients authenticate with credentials the model does not hold, so these types are not `access-controlled`, as RDS, ElastiCache and EFS are not.
+- **Key Vault:** keys have the `key` trait and the levels of a KMS key, for applications that encrypt with them directly; secrets are read with a role assignment. The vault is not a component; its network access is set on each key and secret.
+- **Principals:** role assignments of function apps, virtual machines and scale sets also take `send`, `receive`, `send-receive`, `decrypt` and `encrypt-decrypt`.
+- **Network access:** every new type has `networkAccess` (default `public`), so private endpoints from Iteration 32 work with all of them; with `strict` assumptions an unset value is undecidable, as for Blob Storage and Cosmos DB.
+- **Ports:** `core` 0.2.6 adds `mssql` (1433) and `smb` (445). Exposure facts of components without endpoint ports list them too.
+- **Packs:** `azure` 0.10.0 (vocabulary 18, `core` ^0.2.6). Cosmos DB and Blob Storage take a customer-managed key as well.
+- **Demo:** orders on Azure: a Service Bus queue with a Key Vault key, Azure SQL and an Event Grid topic that delivers to an event hub.
+
 ### Implementation notes (Iteration 32)
 
 The owner approved Iteration 32 together with Iterations 33 to 40, with the recommended options. These decisions were taken on that basis:
@@ -571,7 +585,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 30, peering and transit (Q43, done):** VPC peering, Transit Gateway and Azure virtual network peering: routes to other networks, links that connect networks, peering that is not transitive, and, at the detailed level, overlapping address spaces. Engine and packs. The design is in "Design for Iteration 30".
 - **Iteration 31, hybrid connectivity (Q44, done):** site-to-site VPN, Direct Connect and ExpressRoute, with the on-premises firewall as the VPN end and networks that span sites, so that on-premises and cloud components can reach each other. Builds on Q43. The design is in "Design for Iteration 31".
 - **Iteration 32, private endpoints (Q45, done):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
-- **Iteration 33, Azure data and messaging (Q46):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known.
+- **Iteration 33, Azure data and messaging (Q46, done):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known; in the end it also needed `encryption.keyUsedBy` (see the Iteration 33 notes).
 - **Iteration 34, Azure identity, routing and containers (Q47):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
 - **Iteration 35, Google Cloud pack (Q48):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
 - **Iteration 36, more controls (Q49):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
@@ -834,7 +848,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q43 | Network peering and transit gateways: a `network-link` trait, routes to other networks on both sides, non-transitive links, a `connected` filter peer, overlapping linked networks. | Decided (Iteration 30, done) | Design for Iteration 30, Implementation notes (Iteration 30) |
 | Q44 | Hybrid connectivity: site-to-site VPN, Direct Connect, ExpressRoute, networks that span sites. | Decided (Iteration 31, done) | Design for Iteration 31, Implementation notes (Iteration 31) |
 | Q45 | Private endpoints (PrivateLink, Azure private endpoints) and services without public network access. | Decided (Iteration 32, done) | Proposals for Iterations 27–37 |
-| Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Approved (Iteration 33) | Proposals for Iterations 27–37 |
+| Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Decided (Iteration 33, done) | Proposals for Iterations 27–37 |
 | Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Approved (Iteration 34) | Proposals for Iterations 27–37 |
 | Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Approved (Iteration 35) | Proposals for Iterations 27–37 |
 | Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Approved (Iteration 36) | Proposals for Iterations 27–37 |

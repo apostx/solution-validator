@@ -546,8 +546,9 @@ export function authenticatorOf(component: Component, type: ComponentType): stri
 
 /**
  * The customer-managed key that encrypts a component, when its type has the `encryption` trait,
- * the component names a key, and the key controls the action. A component without a key uses
- * a provider-managed one, which needs no permission of its own.
+ * the component names a key, the key controls the action and the callers use it (not the
+ * service itself). A component without a key uses a provider-managed one, which needs no
+ * permission of its own.
  */
 function encryptionKey(
   context: AccessContext,
@@ -556,7 +557,8 @@ function encryptionKey(
   action: string,
 ): { id: string; levels: Record<string, string[]> } | undefined {
   const binding = type.traits.encryption?.key;
-  if (!binding) return undefined;
+  // A service that uses the key with its own identity needs no grant from its callers.
+  if (!binding || type.traits.encryption?.keyUsedBy === "service") return undefined;
   const id = component.properties?.[binding.property];
   if (typeof id !== "string") return undefined;
   const key = context.model.getComponent(id);

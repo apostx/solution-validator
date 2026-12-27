@@ -1,13 +1,21 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "label": "Microsoft Azure",
-  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups, private endpoints, peering, VPN and ExpressRoute), with backups.",
-  "vocabulary": 17,
+  "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), messaging (Service Bus, Event Hubs, Event Grid), data (Azure SQL Database, Azure Cache for Redis, Azure Files), security (Key Vault keys and secrets), web (Application Gateway, virtual machines, scale sets), global routing (Traffic Manager, Front Door, DNS records) and networking (virtual networks, subnets, NAT gateways, network security groups, private endpoints, peering, VPN and ExpressRoute), with backups.",
+  "vocabulary": 18,
   "requires": {
-    "core": "^0.2.5"
+    "core": "^0.2.6"
   },
+  "ports": [
+    {
+      "id": "azure.redis-tls",
+      "label": "Redis over TLS (Azure Cache for Redis)",
+      "protocol": "tcp",
+      "port": 6380
+    }
+  ],
   "types": [
     {
       "id": "azure.function-app",
@@ -82,6 +90,12 @@
             "type": "azure.front-door"
           },
           "actions": ["invoke"]
+        },
+        {
+          "from": {
+            "type": "azure.event-grid-topic"
+          },
+          "actions": ["invoke"]
         }
       ],
       "properties": {
@@ -111,7 +125,17 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "send-receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -310,6 +334,13 @@
         },
         "controls": {
           "encryption-in-transit": true
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "keyVaultKey"
+          },
+          "keyUsedBy": "service"
         }
       },
       "accepts": [
@@ -353,6 +384,12 @@
           "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
           "enum": ["public", "private"],
           "default": "public"
+        },
+        "keyVaultKey": {
+          "type": "string",
+          "title": "Key Vault key",
+          "description": "The customer-managed Key Vault key that encrypts the account. Unset: a key Microsoft manages. The service uses the key with its own managed identity, so its callers need no access to the key.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -377,6 +414,10 @@
               "public": true,
               "private": false
             }
+          },
+          "key_vault_key_id": {
+            "reference": "keyVaultKey",
+            "attribute": "versionless_id"
           }
         },
         "blocks": [
@@ -452,6 +493,13 @@
           "access-logging": {
             "property": "diagnosticLogs"
           }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "keyVaultKey"
+          },
+          "keyUsedBy": "service"
         }
       },
       "accepts": [
@@ -512,6 +560,12 @@
           "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
           "enum": ["public", "private"],
           "default": "public"
+        },
+        "keyVaultKey": {
+          "type": "string",
+          "title": "Key Vault key",
+          "description": "The customer-managed Key Vault key that encrypts the storage account. Unset: a key Microsoft manages. The service uses the key with its own managed identity, so its callers need no access to the key.",
+          "x-component-ref": true
         }
       },
       "terraform": {
@@ -531,8 +585,904 @@
         "notes": [
           "Set storage_account_id of a storage account (azurerm_storage_account); zone redundancy is its account_replication_type, ZRS.",
           "Network access (public_network_access_enabled) is a setting of the storage account; it is not exported.",
+          "A customer-managed key is the storage account's customer_managed_key block; it is not exported.",
           "Secure transfer (https_traffic_only_enabled) and versioning (blob_properties versioning_enabled) are settings of the storage account; they are not exported.",
           "Diagnostic logs are an azurerm_monitor_diagnostic_setting with a Log Analytics workspace or storage account; it is not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.service-bus-queue",
+      "label": "Service Bus queue",
+      "description": "A managed message queue in a Service Bus namespace. Senders send messages and receivers receive them: the receiver opens the connection (a function through its Service Bus trigger, with its own identity's role assignment), and the messages flow to it. Each message goes to one receiver.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"],
+            "receive": ["receive"],
+            "send-receive": ["send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": {
+            "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
+          }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "keyVaultKey"
+          },
+          "keyUsedBy": "service"
+        },
+        "controls": {
+          "encryption-in-transit": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send", "receive"]
+        },
+        {
+          "from": {
+            "type": "azure.service-bus-topic"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "azure.event-grid-topic"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "azure.api-management"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "zoneRedundant": {
+          "type": "boolean",
+          "title": "Zone redundant",
+          "description": "Availability zone support of the namespace (Premium tier).",
+          "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "keyVaultKey": {
+          "type": "string",
+          "title": "Key Vault key",
+          "description": "The customer-managed Key Vault key that encrypts the namespace (Premium tier). Unset: a key Microsoft manages. The service uses the key with its own managed identity, so its callers need no access to the key.",
+          "x-component-ref": true
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_servicebus_queue",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "notes": [
+          "Set namespace_id of an azurerm_servicebus_namespace. Network access (public_network_access_enabled), zone redundancy, the customer-managed key (customer_managed_key) and the location are settings of the namespace; they are not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.service-bus-topic",
+      "label": "Service Bus topic",
+      "description": "A managed publish and subscribe topic in a Service Bus namespace. Senders send messages; every subscription gets a copy. Receivers receive from a subscription (receive access to the topic), and a subscription can forward its messages to a queue or another topic (auto-forwarding).",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "forwarding"
+          },
+          "authorizes": true
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"],
+            "receive": ["receive"],
+            "send-receive": ["send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": {
+            "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
+          }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "keyVaultKey"
+          },
+          "keyUsedBy": "service"
+        },
+        "controls": {
+          "encryption-in-transit": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send", "receive"]
+        },
+        {
+          "from": {
+            "type": "azure.event-grid-topic"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "azure.api-management"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "forwarding": {
+          "type": "array",
+          "title": "Forwarding subscriptions",
+          "description": "Subscriptions that forward their messages to a queue or another topic. Subscriptions that receivers receive from are not listed.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Forward to",
+                "x-component-ref": true
+              },
+              "filter": {
+                "type": "string",
+                "title": "Filter",
+                "description": "Informational only."
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        },
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "zoneRedundant": {
+          "type": "boolean",
+          "title": "Zone redundant",
+          "description": "Availability zone support of the namespace (Premium tier).",
+          "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "keyVaultKey": {
+          "type": "string",
+          "title": "Key Vault key",
+          "description": "The customer-managed Key Vault key that encrypts the namespace (Premium tier). Unset: a key Microsoft manages. The service uses the key with its own managed identity, so its callers need no access to the key.",
+          "x-component-ref": true
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_servicebus_topic",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "notes": [
+          "Set namespace_id of an azurerm_servicebus_namespace; network access, zone redundancy, the customer-managed key and the location are settings of the namespace.",
+          "Subscriptions (azurerm_servicebus_subscription, forward_to for forwarding) are not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.event-hub",
+      "label": "Event hub",
+      "description": "A managed event stream in an Event Hubs namespace. Producers send events and consumers receive them: the consumer opens the connection, and the events flow to it. Every consumer group reads all events.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"],
+            "receive": ["receive"],
+            "send-receive": ["send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": {
+            "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
+          }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "keyVaultKey"
+          },
+          "keyUsedBy": "service"
+        },
+        "controls": {
+          "encryption-in-transit": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send", "receive"]
+        },
+        {
+          "from": {
+            "type": "azure.event-grid-topic"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "azure.api-management"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "partitions": {
+          "type": "integer",
+          "title": "Partitions",
+          "description": "Number of partitions. Informational only.",
+          "minimum": 1,
+          "default": 2
+        },
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "zoneRedundant": {
+          "type": "boolean",
+          "title": "Zone redundant",
+          "description": "Availability zone support of the namespace.",
+          "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "keyVaultKey": {
+          "type": "string",
+          "title": "Key Vault key",
+          "description": "The customer-managed Key Vault key that encrypts the namespace (Premium or Dedicated tier). Unset: a key Microsoft manages. The service uses the key with its own managed identity, so its callers need no access to the key.",
+          "x-component-ref": true
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_eventhub",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "partition_count": {
+            "property": "partitions",
+            "default": 2
+          },
+          "message_retention": {
+            "value": 1
+          }
+        },
+        "notes": [
+          "Set namespace_id of an azurerm_eventhub_namespace. Network access, zone redundancy, the customer-managed key and the location are settings of the namespace; they are not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.event-grid-topic",
+      "label": "Event Grid topic",
+      "description": "A managed event router. Publishers send events; each subscription delivers matching events to a function, a Service Bus queue or topic, or an event hub.",
+      "category": "messaging",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["https"]
+        },
+        "forwarder": {
+          "routes": {
+            "property": "subscriptions"
+          },
+          "authorizes": true
+        },
+        "access-controlled": {
+          "levels": {
+            "send": ["send"]
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "location"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["send"]
+        },
+        {
+          "from": {
+            "type": "azure.api-management"
+          },
+          "actions": ["send"]
+        }
+      ],
+      "properties": {
+        "subscriptions": {
+          "type": "array",
+          "title": "Subscriptions",
+          "description": "Each subscription delivers matching events to a target. It also grants the topic permission to deliver to it.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "title": "Target",
+                "x-component-ref": true
+              },
+              "filter": {
+                "type": "string",
+                "title": "Filter",
+                "description": "Informational only."
+              }
+            },
+            "required": ["target"]
+          },
+          "default": []
+        },
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_eventgrid_topic",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "property": "location",
+            "orVariable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "public_network_access_enabled": {
+            "property": "networkAccess",
+            "map": {
+              "public": true,
+              "private": false
+            }
+          }
+        },
+        "notes": ["Event subscriptions (azurerm_eventgrid_event_subscription) are not exported."]
+      }
+    },
+    {
+      "id": "azure.sql-database",
+      "label": "Azure SQL database",
+      "description": "A managed relational database on a logical server. Clients connect on port 1433 and authenticate with SQL or Microsoft Entra credentials, which are not modeled. Data at rest is always encrypted (transparent data encryption).",
+      "category": "data-store",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["mssql"]
+        },
+        "redundancy": {
+          "managed": {
+            "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
+          }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "keyVaultKey"
+          },
+          "keyUsedBy": "service"
+        },
+        "backup": {
+          "enabled": true,
+          "pointInTime": true,
+          "retentionDays": {
+            "property": "backupRetentionDays"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": true
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write", "connect"],
+          "ports": ["mssql"]
+        }
+      ],
+      "properties": {
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "zoneRedundant": {
+          "type": "boolean",
+          "title": "Zone redundant",
+          "description": "Replicas in several availability zones of its region.",
+          "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "keyVaultKey": {
+          "type": "string",
+          "title": "Key Vault key",
+          "description": "The customer-managed Key Vault key that encrypts the database (transparent data encryption). Unset: a key Microsoft manages. The service uses the key with its own managed identity, so its callers need no access to the key.",
+          "x-component-ref": true
+        },
+        "backupRetentionDays": {
+          "type": "integer",
+          "title": "Backup retention (days)",
+          "description": "Point-in-time restore retention, 1 to 35 days.",
+          "minimum": 1,
+          "maximum": 35,
+          "default": 7
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_mssql_database",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "zone_redundant": {
+            "property": "zoneRedundant"
+          },
+          "transparent_data_encryption_key_vault_key_id": {
+            "reference": "keyVaultKey",
+            "attribute": "id"
+          }
+        },
+        "blocks": [
+          {
+            "name": "short_term_retention_policy",
+            "attributes": {
+              "retention_days": {
+                "property": "backupRetentionDays"
+              }
+            },
+            "requireAny": ["retention_days"]
+          }
+        ],
+        "notes": [
+          "Set server_id of an azurerm_mssql_server; network access (public_network_access_enabled) and the location are settings of the server."
+        ]
+      }
+    },
+    {
+      "id": "azure.redis-cache",
+      "label": "Azure Cache for Redis",
+      "description": "A managed Redis cache. Clients connect on port 6380 over TLS (the non-TLS port 6379 is off by default and not modeled) and authenticate with access keys or Microsoft Entra, which are not modeled.",
+      "category": "data-store",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["azure.redis-tls"]
+        },
+        "redundancy": {
+          "managed": {
+            "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "tlsOnly"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write", "connect"],
+          "ports": ["azure.redis-tls"]
+        }
+      ],
+      "properties": {
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "zoneRedundant": {
+          "type": "boolean",
+          "title": "Zone redundant",
+          "description": "Replicas in several availability zones (Premium tier, zones set).",
+          "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "tlsOnly": {
+          "type": "boolean",
+          "title": "TLS only",
+          "description": "The non-TLS port is off.",
+          "default": true
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_redis_cache",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "location": {
+            "property": "location",
+            "orVariable": "location"
+          },
+          "resource_group_name": {
+            "variable": "resource_group_name"
+          },
+          "capacity": {
+            "value": 1
+          },
+          "family": {
+            "value": "C"
+          },
+          "sku_name": {
+            "value": "Standard"
+          },
+          "public_network_access_enabled": {
+            "property": "networkAccess",
+            "map": {
+              "public": true,
+              "private": false
+            }
+          }
+        },
+        "notes": [
+          "The non-TLS port (non_ssl_port_enabled) stays off, as by default; TLS only off is not exported.",
+          "Zone redundancy needs the Premium tier (family P) and zones; it is not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.file-share",
+      "label": "Azure file share",
+      "description": "A managed file share in a storage account that virtual machines and containers mount over SMB (port 445). Clients authenticate with the storage account key or identity-based access, which are not modeled.",
+      "category": "data-store",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["smb"]
+        },
+        "redundancy": {
+          "managed": {
+            "property": "zoneRedundant"
+          },
+          "region": {
+            "property": "location"
+          }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "keyVaultKey"
+          },
+          "keyUsedBy": "service"
+        },
+        "backup": {
+          "enabled": {
+            "property": "backup"
+          }
+        },
+        "controls": {
+          "encryption-in-transit": {
+            "property": "secureTransfer"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write", "connect"],
+          "ports": ["smb"]
+        }
+      ],
+      "properties": {
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "zoneRedundant": {
+          "type": "boolean",
+          "title": "Zone redundant",
+          "description": "ZRS or GZRS storage account. LRS and GRS keep the copies in the primary region in one datacenter.",
+          "default": false
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "keyVaultKey": {
+          "type": "string",
+          "title": "Key Vault key",
+          "description": "The customer-managed Key Vault key that encrypts the storage account. Unset: a key Microsoft manages. The service uses the key with its own managed identity, so its callers need no access to the key.",
+          "x-component-ref": true
+        },
+        "backup": {
+          "type": "boolean",
+          "title": "Backup",
+          "description": "Azure Backup takes snapshots of the share.",
+          "default": false
+        },
+        "secureTransfer": {
+          "type": "boolean",
+          "title": "Secure transfer required",
+          "description": "The storage account accepts only encrypted connections (SMB 3 with encryption). On by default.",
+          "default": true
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_storage_share",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "quota": {
+            "value": 100
+          }
+        },
+        "notes": [
+          "Set storage_account_id of a storage account (azurerm_storage_account); network access, zone redundancy (ZRS), the customer-managed key and secure transfer are its settings; they are not exported.",
+          "Backups are an azurerm_backup_protected_file_share in a Recovery Services vault; they are not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.key-vault-key",
+      "label": "Key Vault key",
+      "description": "A customer-managed key in a key vault. Stores that name it encrypt with it through their own managed identity. Applications that encrypt or decrypt with it themselves need a role assignment on it: decrypt for reading and receiving, encrypt-decrypt also for writing and sending.",
+      "category": "security",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "decrypt": ["read", "receive"],
+            "encrypt-decrypt": ["read", "write", "send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "location"
+          }
+        },
+        "key": {}
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        },
+        "rotation": {
+          "type": "boolean",
+          "title": "Rotation",
+          "description": "A rotation policy rotates the key automatically. Informational only.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_key_vault_key",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "key_type": {
+            "value": "RSA"
+          },
+          "key_size": {
+            "value": 2048
+          },
+          "key_opts": {
+            "value": ["decrypt", "encrypt", "unwrapKey", "wrapKey"]
+          }
+        },
+        "notes": [
+          "Set key_vault_id of an azurerm_key_vault; network access (public_network_access_enabled) is a setting of the vault.",
+          "The services that use the key need a role assignment for their managed identity (Key Vault Crypto Service Encryption User); it is not exported."
+        ]
+      }
+    },
+    {
+      "id": "azure.key-vault-secret",
+      "label": "Key Vault secret",
+      "description": "A secret in a key vault, such as a connection string. Applications read it at run time with a role assignment (Key Vault Secrets User), instead of keeping it in code or configuration. It is always encrypted.",
+      "category": "security",
+      "traits": {
+        "endpoint": {
+          "visibility": {
+            "property": "networkAccess"
+          },
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "read": ["read"],
+            "write": ["write"],
+            "read-write": ["read", "write"]
+          }
+        },
+        "encryption": {
+          "atRest": true
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "location"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "networkAccess": {
+          "type": "string",
+          "title": "Network access",
+          "description": "public: reachable from the internet (public network access enabled); private: only through private endpoints (public network access disabled).",
+          "enum": ["public", "private"],
+          "default": "public"
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Azure region it runs in, such as westeurope. Unset in Terraform: var.location."
+        }
+      },
+      "terraform": {
+        "resource": "azurerm_key_vault_secret",
+        "attributes": {
+          "name": {
+            "id": true
+          },
+          "value": {
+            "variable": "key_vault_secret_value"
+          }
+        },
+        "notes": [
+          "Set key_vault_id of an azurerm_key_vault; network access is a setting of the vault."
         ]
       }
     },
@@ -1523,7 +2473,17 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "send-receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -1635,7 +2595,17 @@
               "access": {
                 "type": "string",
                 "title": "Access",
-                "enum": ["read", "write", "read-write", "invoke"]
+                "enum": [
+                  "read",
+                  "write",
+                  "read-write",
+                  "invoke",
+                  "send",
+                  "receive",
+                  "send-receive",
+                  "decrypt",
+                  "encrypt-decrypt"
+                ]
               }
             },
             "required": ["resource", "access"]
@@ -2072,6 +3042,10 @@
       },
       "vpn_shared_key": {
         "description": "The pre-shared key of site-to-site VPN connections.",
+        "type": "string"
+      },
+      "key_vault_secret_value": {
+        "description": "The value of Key Vault secrets.",
         "type": "string"
       }
     }

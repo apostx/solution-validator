@@ -9,15 +9,15 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 17,
+      "vocabulary": 18,
       "packs": [
         {
           "id": "azure",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.5"
+          "version": "0.2.6"
         }
       ],
       "options": {
@@ -1087,15 +1087,15 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 17,
+      "vocabulary": 18,
       "packs": [
         {
           "id": "azure",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.5"
+          "version": "0.2.6"
         }
       ],
       "options": {
@@ -2165,15 +2165,15 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 17,
+      "vocabulary": 18,
       "packs": [
         {
           "id": "azure",
-          "version": "0.9.0"
+          "version": "0.10.0"
         },
         {
           "id": "core",
-          "version": "0.2.5"
+          "version": "0.2.6"
         }
       ],
       "options": {

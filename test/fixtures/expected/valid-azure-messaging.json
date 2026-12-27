@@ -1,0 +1,3685 @@
+{
+  "parse": {
+    "ok": true,
+    "findings": []
+  },
+  "analysis": {
+    "strict": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 18,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.10.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.6"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "accept-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.event-grid-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.event-grid-topic accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "accept-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.event-grid-topic",
+                        "toType": "azure.event-hub",
+                        "purpose": "send",
+                        "rule": 1
+                      },
+                      "message": "azure.event-hub accepts send from azure.event-grid-topic (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.redis-cache",
+                        "purpose": "read on port azure.redis-tls",
+                        "rule": 0
+                      },
+                      "message": "azure.redis-cache accepts read on port azure.redis-tls from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-connection",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.key-vault-secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.key-vault-secret accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.sql-database",
+                        "purpose": "write on port mssql",
+                        "rule": 0
+                      },
+                      "message": "azure.sql-database accepts write on port mssql from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts receive from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-accept",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "accept-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.event-grid-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.event-grid-topic accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "accept",
+                        "to": "events"
+                      },
+                      "message": "events has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "accept",
+                        "to": "events",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "accept has send access to events, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "accept-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "accept",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "accept",
+                        "to": "orders",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "accept has send access to orders, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.event-grid-topic",
+                        "toType": "azure.event-hub",
+                        "purpose": "send",
+                        "rule": 1
+                      },
+                      "message": "azure.event-hub accepts send from azure.event-grid-topic (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "events has a route to audit."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "events's route to audit also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.redis-cache",
+                        "purpose": "read on port azure.redis-tls",
+                        "rule": 0
+                      },
+                      "message": "azure.redis-cache accepts read on port azure.redis-tls from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "cache"
+                      },
+                      "message": "cache has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "cache",
+                        "port": "azure.redis-tls"
+                      },
+                      "message": "cache listens on port azure.redis-tls."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-connection",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.key-vault-secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.key-vault-secret accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "connection"
+                      },
+                      "message": "connection has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "process",
+                        "to": "connection",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "process has read access to connection, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.sql-database",
+                        "purpose": "write on port mssql",
+                        "rule": 0
+                      },
+                      "message": "azure.sql-database accepts write on port mssql from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "db"
+                      },
+                      "message": "db has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "mssql"
+                      },
+                      "message": "db listens on port mssql."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts receive from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "process",
+                        "to": "orders",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "process has receive access to orders, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-accept",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "accept"
+                      },
+                      "message": "accept has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "accept",
+                        "port": "https"
+                      },
+                      "message": "accept listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "accept",
+                        "action": "invoke"
+                      },
+                      "message": "accept allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "accept",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "accept"
+                  },
+                  "message": "accept has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "accept",
+                    "actions": "invoke"
+                  },
+                  "message": "accept allows public invoke."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "cache",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "cache"
+                  },
+                  "message": "cache has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "cache"
+                  },
+                  "message": "cache does not control access."
+                }
+              ]
+            },
+            {
+              "component": "connection",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "connection"
+                  },
+                  "message": "connection has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "connection"
+                  },
+                  "message": "connection does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "db"
+                  },
+                  "message": "db has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db does not control access."
+                }
+              ]
+            },
+            {
+              "component": "events",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "events"
+                  },
+                  "message": "events has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "events"
+                  },
+                  "message": "events does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "key"
+                  },
+                  "message": "key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "process",
+              "exposure": "undecidable",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "process"
+                  },
+                  "message": "process has a public endpoint."
+                },
+                {
+                  "code": "PROPERTY_UNSET",
+                  "params": {
+                    "component": "process",
+                    "property": "anonymous"
+                  },
+                  "message": "process does not set anonymous."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "accept"
+              ],
+              "params": {
+                "component": "accept"
+              },
+              "message": "accept is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "cache"
+              ],
+              "params": {
+                "component": "cache"
+              },
+              "message": "cache is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "db"
+              ],
+              "params": {
+                "component": "db"
+              },
+              "message": "db is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "accept",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "accept"
+                  },
+                  "message": "The provider runs accept across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "accept",
+                      "property": "location"
+                    },
+                    "message": "accept does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "accept",
+                      "region": "not named"
+                    },
+                    "message": "accept and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "audit",
+                      "property": "location"
+                    },
+                    "message": "audit does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "audit",
+                      "region": "not named"
+                    },
+                    "message": "audit and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "cache",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "cache"
+                  },
+                  "message": "The provider runs cache across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "cache",
+                      "property": "location"
+                    },
+                    "message": "cache does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "cache",
+                      "region": "not named"
+                    },
+                    "message": "cache and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "connection",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "connection"
+                  },
+                  "message": "The provider runs connection across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "connection",
+                      "property": "location"
+                    },
+                    "message": "connection does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "connection",
+                      "region": "not named"
+                    },
+                    "message": "connection and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "The provider runs db across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "db",
+                      "property": "location"
+                    },
+                    "message": "db does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "events",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "events"
+                  },
+                  "message": "The provider runs events across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "events",
+                      "property": "location"
+                    },
+                    "message": "events does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "events",
+                      "region": "not named"
+                    },
+                    "message": "events and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "The provider runs key across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "key",
+                      "property": "location"
+                    },
+                    "message": "key does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "key",
+                      "region": "not named"
+                    },
+                    "message": "key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "process",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "process"
+                  },
+                  "message": "The provider runs process across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "process",
+                      "property": "location"
+                    },
+                    "message": "process does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "process",
+                      "region": "not named"
+                    },
+                    "message": "process and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "pack-defaults": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 18,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.10.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.6"
+        }
+      ],
+      "options": {
+        "level": "logical",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "availability"
+        ],
+        "assumptions": "pack-defaults"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "accept-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.event-grid-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.event-grid-topic accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "accept-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.event-grid-topic",
+                        "toType": "azure.event-hub",
+                        "purpose": "send",
+                        "rule": 1
+                      },
+                      "message": "azure.event-hub accepts send from azure.event-grid-topic (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.redis-cache",
+                        "purpose": "read on port azure.redis-tls",
+                        "rule": 0
+                      },
+                      "message": "azure.redis-cache accepts read on port azure.redis-tls from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-connection",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.key-vault-secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.key-vault-secret accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.sql-database",
+                        "purpose": "write on port mssql",
+                        "rule": 0
+                      },
+                      "message": "azure.sql-database accepts write on port mssql from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts receive from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-accept",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "accept-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.event-grid-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.event-grid-topic accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "accept",
+                        "to": "events"
+                      },
+                      "message": "events has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "accept",
+                        "to": "events",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "accept has send access to events, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "accept-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "accept",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "accept",
+                        "to": "orders",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "accept has send access to orders, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.event-grid-topic",
+                        "toType": "azure.event-hub",
+                        "purpose": "send",
+                        "rule": 1
+                      },
+                      "message": "azure.event-hub accepts send from azure.event-grid-topic (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "events has a route to audit."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "events's route to audit also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.redis-cache",
+                        "purpose": "read on port azure.redis-tls",
+                        "rule": 0
+                      },
+                      "message": "azure.redis-cache accepts read on port azure.redis-tls from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "cache"
+                      },
+                      "message": "cache has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "cache",
+                        "port": "azure.redis-tls"
+                      },
+                      "message": "cache listens on port azure.redis-tls."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-connection",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.key-vault-secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.key-vault-secret accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "connection"
+                      },
+                      "message": "connection has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "process",
+                        "to": "connection",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "process has read access to connection, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.sql-database",
+                        "purpose": "write on port mssql",
+                        "rule": 0
+                      },
+                      "message": "azure.sql-database accepts write on port mssql from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "db"
+                      },
+                      "message": "db has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "mssql"
+                      },
+                      "message": "db listens on port mssql."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts receive from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "process",
+                        "to": "orders",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "process has receive access to orders, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-accept",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "accept"
+                      },
+                      "message": "accept has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "accept",
+                        "port": "https"
+                      },
+                      "message": "accept listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "accept",
+                        "action": "invoke"
+                      },
+                      "message": "accept allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "accept",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "accept"
+                  },
+                  "message": "accept has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "accept",
+                    "actions": "invoke"
+                  },
+                  "message": "accept allows public invoke."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "cache",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "cache"
+                  },
+                  "message": "cache has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "cache"
+                  },
+                  "message": "cache does not control access."
+                }
+              ]
+            },
+            {
+              "component": "connection",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "connection"
+                  },
+                  "message": "connection has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "connection"
+                  },
+                  "message": "connection does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "db"
+                  },
+                  "message": "db has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db does not control access."
+                }
+              ]
+            },
+            {
+              "component": "events",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "events"
+                  },
+                  "message": "events has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "events"
+                  },
+                  "message": "events does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "key"
+                  },
+                  "message": "key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "process",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "process"
+                  },
+                  "message": "process has a public endpoint."
+                },
+                {
+                  "code": "PROPERTY_ASSUMED",
+                  "params": {
+                    "component": "process",
+                    "property": "anonymous",
+                    "value": "false"
+                  },
+                  "message": "process does not set anonymous; the pack default false is assumed."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "process"
+                  },
+                  "message": "process does not allow public access."
+                }
+              ]
+            }
+          ],
+          "assumptions": [
+            {
+              "component": "process",
+              "property": "anonymous",
+              "value": false
+            }
+          ],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "accept"
+              ],
+              "params": {
+                "component": "accept"
+              },
+              "message": "accept is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "cache"
+              ],
+              "params": {
+                "component": "cache"
+              },
+              "message": "cache is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "db"
+              ],
+              "params": {
+                "component": "db"
+              },
+              "message": "db is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "accept",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "accept"
+                  },
+                  "message": "The provider runs accept across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "accept",
+                      "property": "location"
+                    },
+                    "message": "accept does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "accept",
+                      "region": "not named"
+                    },
+                    "message": "accept and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "audit",
+                      "property": "location"
+                    },
+                    "message": "audit does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "audit",
+                      "region": "not named"
+                    },
+                    "message": "audit and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "cache",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "cache"
+                  },
+                  "message": "The provider runs cache across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "cache",
+                      "property": "location"
+                    },
+                    "message": "cache does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "cache",
+                      "region": "not named"
+                    },
+                    "message": "cache and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "connection",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "connection"
+                  },
+                  "message": "The provider runs connection across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "connection",
+                      "property": "location"
+                    },
+                    "message": "connection does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "connection",
+                      "region": "not named"
+                    },
+                    "message": "connection and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "The provider runs db across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "db",
+                      "property": "location"
+                    },
+                    "message": "db does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "events",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "events"
+                  },
+                  "message": "The provider runs events across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "events",
+                      "property": "location"
+                    },
+                    "message": "events does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "events",
+                      "region": "not named"
+                    },
+                    "message": "events and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "The provider runs key across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "key",
+                      "property": "location"
+                    },
+                    "message": "key does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "key",
+                      "region": "not named"
+                    },
+                    "message": "key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "process",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "process"
+                  },
+                  "message": "The provider runs process across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "process",
+                      "property": "location"
+                    },
+                    "message": "process does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "process",
+                      "region": "not named"
+                    },
+                    "message": "process and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "detailed": {
+      "library": {
+        "name": "solution-validator",
+        "version": "<version>"
+      },
+      "vocabulary": 18,
+      "packs": [
+        {
+          "id": "azure",
+          "version": "0.10.0"
+        },
+        {
+          "id": "core",
+          "version": "0.2.6"
+        }
+      ],
+      "options": {
+        "level": "detailed",
+        "analyses": [
+          "model-validity",
+          "connection-validity",
+          "access",
+          "address-plan",
+          "availability"
+        ],
+        "assumptions": "strict"
+      },
+      "analyses": [
+        {
+          "id": "model-validity",
+          "valid": true,
+          "findings": []
+        },
+        {
+          "id": "connection-validity",
+          "intents": [
+            {
+              "intent": "accept-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.event-grid-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.event-grid-topic accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "accept-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.event-grid-topic",
+                        "toType": "azure.event-hub",
+                        "purpose": "send",
+                        "rule": 1
+                      },
+                      "message": "azure.event-hub accepts send from azure.event-grid-topic (accepts rule 1)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.redis-cache",
+                        "purpose": "read on port azure.redis-tls",
+                        "rule": 0
+                      },
+                      "message": "azure.redis-cache accepts read on port azure.redis-tls from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-connection",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.key-vault-secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.key-vault-secret accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.sql-database",
+                        "purpose": "write on port mssql",
+                        "rule": 0
+                      },
+                      "message": "azure.sql-database accepts write on port mssql from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "process-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts receive from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "intent": "users-accept",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "findings": []
+        },
+        {
+          "id": "access",
+          "intents": [
+            {
+              "intent": "accept-events",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.event-grid-topic",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.event-grid-topic accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "accept",
+                        "to": "events"
+                      },
+                      "message": "events has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "accept",
+                        "to": "events",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "accept has send access to events, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "accept-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "send",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts send from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "accept",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "accept",
+                        "to": "orders",
+                        "access": "send",
+                        "action": "send"
+                      },
+                      "message": "accept has send access to orders, which allows send."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "events-audit",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.event-grid-topic",
+                        "toType": "azure.event-hub",
+                        "purpose": "send",
+                        "rule": 1
+                      },
+                      "message": "azure.event-hub accepts send from azure.event-grid-topic (accepts rule 1)."
+                    }
+                  ]
+                },
+                {
+                  "check": "forwarding",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ROUTE_FOUND",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "events has a route to audit."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "audit has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "FORWARDER_AUTHORIZED",
+                      "params": {
+                        "from": "events",
+                        "to": "audit"
+                      },
+                      "message": "events's route to audit also authorizes it."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-cache",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.redis-cache",
+                        "purpose": "read on port azure.redis-tls",
+                        "rule": 0
+                      },
+                      "message": "azure.redis-cache accepts read on port azure.redis-tls from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "cache"
+                      },
+                      "message": "cache has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "cache",
+                        "port": "azure.redis-tls"
+                      },
+                      "message": "cache listens on port azure.redis-tls."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-connection",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.key-vault-secret",
+                        "purpose": "read",
+                        "rule": 0
+                      },
+                      "message": "azure.key-vault-secret accepts read from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "connection"
+                      },
+                      "message": "connection has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "process",
+                        "to": "connection",
+                        "access": "read",
+                        "action": "read"
+                      },
+                      "message": "process has read access to connection, which allows read."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-db",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.sql-database",
+                        "purpose": "write on port mssql",
+                        "rule": 0
+                      },
+                      "message": "azure.sql-database accepts write on port mssql from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "db"
+                      },
+                      "message": "db has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "db",
+                        "port": "mssql"
+                      },
+                      "message": "db listens on port mssql."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "process-orders",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "azure.function-app",
+                        "toType": "azure.service-bus-queue",
+                        "purpose": "receive",
+                        "rule": 0
+                      },
+                      "message": "azure.service-bus-queue accepts receive from azure.function-app (accepts rule 0)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "process",
+                        "to": "orders"
+                      },
+                      "message": "orders has a public endpoint."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "GRANT_FOUND",
+                      "params": {
+                        "from": "process",
+                        "to": "orders",
+                        "access": "receive",
+                        "action": "receive"
+                      },
+                      "message": "process has receive access to orders, which allows receive."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            },
+            {
+              "intent": "users-accept",
+              "verdict": "pass",
+              "checks": [
+                {
+                  "check": "compatibility",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ACCEPTED",
+                      "params": {
+                        "fromType": "core.internet",
+                        "toType": "azure.function-app",
+                        "purpose": "invoke on port https",
+                        "rule": 3
+                      },
+                      "message": "azure.function-app accepts invoke on port https from core.internet (accepts rule 3)."
+                    }
+                  ]
+                },
+                {
+                  "check": "connectivity",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "ENDPOINT_PUBLIC",
+                      "params": {
+                        "from": "users",
+                        "to": "accept"
+                      },
+                      "message": "accept has a public endpoint."
+                    },
+                    {
+                      "code": "PORT_OPEN",
+                      "params": {
+                        "to": "accept",
+                        "port": "https"
+                      },
+                      "message": "accept listens on port https."
+                    }
+                  ]
+                },
+                {
+                  "check": "authorization",
+                  "verdict": "pass",
+                  "evidence": [
+                    {
+                      "code": "PUBLIC_ALLOWED",
+                      "params": {
+                        "to": "accept",
+                        "action": "invoke"
+                      },
+                      "message": "accept allows public invoke."
+                    }
+                  ]
+                }
+              ],
+              "network": "internet"
+            }
+          ],
+          "summary": {
+            "pass": 8,
+            "fail": 0,
+            "undecidable": 0
+          },
+          "exposure": [
+            {
+              "component": "accept",
+              "exposure": "exposed",
+              "actions": [
+                "invoke"
+              ],
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "accept"
+                  },
+                  "message": "accept has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_ON",
+                  "params": {
+                    "component": "accept",
+                    "actions": "invoke"
+                  },
+                  "message": "accept allows public invoke."
+                }
+              ]
+            },
+            {
+              "component": "audit",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "audit"
+                  },
+                  "message": "audit has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "audit does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "cache",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "cache"
+                  },
+                  "message": "cache has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "cache"
+                  },
+                  "message": "cache does not control access."
+                }
+              ]
+            },
+            {
+              "component": "connection",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "connection"
+                  },
+                  "message": "connection has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "connection"
+                  },
+                  "message": "connection does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "db",
+              "exposure": "exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "db"
+                  },
+                  "message": "db has a public endpoint."
+                },
+                {
+                  "code": "ANONYMOUS_ALLOWED",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "db does not control access."
+                }
+              ]
+            },
+            {
+              "component": "events",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "events"
+                  },
+                  "message": "events has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "events"
+                  },
+                  "message": "events does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "key",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "key"
+                  },
+                  "message": "key has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "key does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "orders",
+              "exposure": "not-exposed",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "orders"
+                  },
+                  "message": "orders has a public endpoint."
+                },
+                {
+                  "code": "PUBLIC_ACCESS_OFF",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "orders does not allow public access."
+                }
+              ]
+            },
+            {
+              "component": "process",
+              "exposure": "undecidable",
+              "evidence": [
+                {
+                  "code": "ENDPOINT_PUBLIC",
+                  "params": {
+                    "from": "the internet",
+                    "to": "process"
+                  },
+                  "message": "process has a public endpoint."
+                },
+                {
+                  "code": "PROPERTY_UNSET",
+                  "params": {
+                    "component": "process",
+                    "property": "anonymous"
+                  },
+                  "message": "process does not set anonymous."
+                }
+              ]
+            }
+          ],
+          "assumptions": [],
+          "findings": [
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "accept"
+              ],
+              "params": {
+                "component": "accept"
+              },
+              "message": "accept is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "cache"
+              ],
+              "params": {
+                "component": "cache"
+              },
+              "message": "cache is directly accessible from the internet."
+            },
+            {
+              "code": "EXPOSED_TO_INTERNET",
+              "severity": "info",
+              "subjects": [
+                "db"
+              ],
+              "params": {
+                "component": "db"
+              },
+              "message": "db is directly accessible from the internet."
+            }
+          ]
+        },
+        {
+          "id": "address-plan",
+          "zones": [],
+          "findings": []
+        },
+        {
+          "id": "availability",
+          "components": [
+            {
+              "component": "accept",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "accept"
+                  },
+                  "message": "The provider runs accept across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "accept",
+                      "property": "location"
+                    },
+                    "message": "accept does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "accept",
+                      "region": "not named"
+                    },
+                    "message": "accept and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "audit",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "audit"
+                  },
+                  "message": "The provider runs audit across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "audit",
+                      "property": "location"
+                    },
+                    "message": "audit does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "audit",
+                      "region": "not named"
+                    },
+                    "message": "audit and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "cache",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "cache"
+                  },
+                  "message": "The provider runs cache across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "cache",
+                      "property": "location"
+                    },
+                    "message": "cache does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "cache",
+                      "region": "not named"
+                    },
+                    "message": "cache and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "connection",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "connection"
+                  },
+                  "message": "The provider runs connection across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "connection",
+                      "property": "location"
+                    },
+                    "message": "connection does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "connection",
+                      "region": "not named"
+                    },
+                    "message": "connection and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "db",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "db"
+                  },
+                  "message": "The provider runs db across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "db",
+                      "property": "location"
+                    },
+                    "message": "db does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "db",
+                      "region": "not named"
+                    },
+                    "message": "db and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "events",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "events"
+                  },
+                  "message": "The provider runs events across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "events",
+                      "property": "location"
+                    },
+                    "message": "events does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "events",
+                      "region": "not named"
+                    },
+                    "message": "events and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "key",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "key"
+                  },
+                  "message": "The provider runs key across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "key",
+                      "property": "location"
+                    },
+                    "message": "key does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "key",
+                      "region": "not named"
+                    },
+                    "message": "key and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "orders",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "orders"
+                  },
+                  "message": "The provider runs orders across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "orders",
+                      "property": "location"
+                    },
+                    "message": "orders does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "orders",
+                      "region": "not named"
+                    },
+                    "message": "orders and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            },
+            {
+              "component": "process",
+              "availability": "managed",
+              "domains": [],
+              "evidence": [
+                {
+                  "code": "MANAGED_SERVICE",
+                  "params": {
+                    "component": "process"
+                  },
+                  "message": "The provider runs process across failure domains."
+                }
+              ],
+              "regional": {
+                "availability": "single",
+                "regions": [],
+                "evidence": [
+                  {
+                    "code": "PROPERTY_UNSET",
+                    "params": {
+                      "component": "process",
+                      "property": "location"
+                    },
+                    "message": "process does not set location."
+                  },
+                  {
+                    "code": "SINGLE_REGION",
+                    "params": {
+                      "component": "process",
+                      "region": "not named"
+                    },
+                    "message": "process and any copies of it are in one region (not named)."
+                  }
+                ]
+              }
+            }
+          ],
+          "findings": []
+        }
+      ]
+    }
+  }
+}
