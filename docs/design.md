@@ -503,6 +503,33 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 36)
+
+Approved with the recommended options (Q49). Packs only; Iteration 35 waits for Q55 and Q56 (see "Proposal after the check for Iteration 35").
+
+- **Controls:** `core` 0.2.7 defines `web-application-firewall` (requests are inspected before the component serves them), `dead-letter-queue` (messages or events that fail are kept) and `rotation` (keys and secrets are rotated automatically, #100). As with the other controls, `configured` requirements check them and no analysis evaluates them.
+- **Web application firewalls:** API Gateway, the Application Load Balancer and CloudFront (`webAcl`, an associated AWS WAF web ACL), Application Gateway (the WAF_v2 tier with a policy) and Front Door (a security policy), all off by default. The firewall's rules are not modeled; a boolean is what a task can check.
+- **Dead-letter queues:** SQS (a redrive policy) and Lambda (asynchronous invocations), off by default; Service Bus queues and topics always have a dead-letter subqueue; Event Grid topics dead-letter to storage when set. SNS subscriptions and EventBridge targets have dead-letter queues per subscription or target, which the model does not hold, so their types do not model the control.
+- **Rotation:** KMS keys, Secrets Manager secrets and Key Vault keys; their `rotation` properties are no longer informational. Key Vault secrets have no rotation of their own.
+- **Terraform:** the web ACLs, redrive policies, dead-letter configurations and rotation policies are notes; KMS key rotation was exported before.
+- **Packs:** `core` 0.2.7, `aws` 0.21.0 and `azure` 0.12.0.
+- **Demo:** orders through API Gateway and SQS whose task asks for the three safety nets.
+
+### Proposal after the check for Iteration 35 (Q55, Q56, Open)
+
+Iteration 35 was to check first whether Google Cloud's networks fit the existing traits. They mostly do: a VPC network is a zone with direct internet access for components with an external address (like an Azure virtual network), subnets are regional zones, Cloud NAT is an implicit outbound-only gateway, Cloud Run and Cloud Functions are reached through the provider and use a network for their outbound traffic when connected to one. Two things do not fit, so the iteration waits for these decisions:
+
+- **Q55, several filters of one type on one component.** Google Cloud firewall rules are separate resources that apply to the instances with a target tag or service account, or to every instance of the network, and all rules that apply to an instance are evaluated together, by priority. The engine evaluates every attached filter on its own and requires each one to allow the traffic, which is right for filters at different places (an Azure network security group on the subnet and one on the interface) but not for filters of the same type on the same component. The same applies to AWS today: an instance with two security groups, one for HTTPS and one for SSH, has its HTTPS traffic denied by the second group, although AWS allows traffic that any of its groups allows. That is a wrong `fail` in existing results.
+  - **Option A (recommended):** filters of the same type attached to the same component (or zone) are evaluated as one: their rules together, in the order of a new bindable `traffic-filter.priority` (lower first; for equal priorities deny before allow, then by component id and rule order). Without a priority, as for security groups, the rules of all of them form one list, so traffic passes when any of them allows it. Vocabulary 19. It changes results only where a component has several filters of one type: those that one group allowed and another did not mention now pass.
+  - **Option B:** keep each filter on its own and model a Google Cloud firewall as one component that holds every rule for its targets. Firewall rules that overlap on an instance would then have to be merged by hand, and the security group error stays.
+- **Q56, Private Google Access.** A subnet setting lets components without an external address reach Google's APIs and services (Cloud Storage, Pub/Sub, Firestore) without Cloud NAT. No trait expresses a zone that reaches provider services without a way out.
+  - **Option A (recommended):** a bindable `zone.privateServiceAccess`: components placed in the zone reach provider services outside every zone without a route or gateway; filters still apply. Vocabulary 19, with Q55.
+  - **Option B:** leave it out; components without an external address then need Cloud NAT in the model, which fails solutions that rely on Private Google Access.
+
+### Proposal for #99 (Q57, Open)
+
+ArchitectMate's #99 asks that a task can require every message to reach each of several receivers: a queue gives each message to one receiver (competing consumers), so two functions on one queue each miss messages, while a topic or a stream gives every subscriber or reader all of them. `reachable` cannot tell the two apart. The recommendation is a trait parameter for types whose messages each go to one receiver (`access-controlled` is not the place; for example a new `delivery: "one-receiver"` parameter of a messaging trait), and a `reachable` option, for example `everyMessage: true`, that fails when a chain passes such a component that more than one component receives from. It is a new kind of check, so it needs the owner's approval before it is scheduled.
+
 ### Implementation notes (Iteration 34)
 
 Approved with the recommended options (Q47). Pack only: the existing traits were enough.
@@ -601,8 +628,8 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 32, private endpoints (Q45, done):** AWS interface endpoints (PrivateLink), Azure private endpoints, and services whose public network access is off; for example, a Lambda function in a VPC that reaches SQS without a NAT gateway.
 - **Iteration 33, Azure data and messaging (Q46, done):** Service Bus, Event Hubs, Event Grid, Azure SQL Database, Azure Cache for Redis, Azure Files and Key Vault keys and secrets, with the existing traits. Pack only, as far as known; in the end it also needed `encryption.keyUsedBy` (see the Iteration 33 notes).
 - **Iteration 34, Azure identity, routing and containers (Q47, done):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
-- **Iteration 35, Google Cloud pack (Q48):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
-- **Iteration 36, more controls (Q49):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
+- **Iteration 35, Google Cloud pack (Q48, waits for Q55 and Q56):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
+- **Iteration 36, more controls (Q49, done):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
 - **Iteration 38, unconnected components (Q52):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
 - **Iteration 39, a fuller Terraform export (Q53):** nested blocks and resources that are notes today, where the model holds the values.
@@ -865,9 +892,12 @@ Today traffic between two networks only goes through the internet: a private end
 | Q46 | Azure data and messaging types (Service Bus, Event Hubs, Event Grid, Azure SQL, Redis, Files, Key Vault). | Decided (Iteration 33, done) | Proposals for Iterations 27–37 |
 | Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Decided (Iteration 34, done) | Proposals for Iterations 27–37 |
 | Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Approved (Iteration 35) | Proposals for Iterations 27–37 |
-| Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Approved (Iteration 36) | Proposals for Iterations 27–37 |
+| Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Decided (Iteration 36, done) | Proposals for Iterations 27–37 |
 | Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Approved (Iteration 37) | Proposals for Iterations 27–37 |
 | Q51 | Path constraints in `reachable`: every chain through `via` (`viaEvery`, #87) and no hop through the internet (`private`, #88). | Decided (Iteration 29) | Proposals for Iterations 27–37 |
 | Q52 | Findings for components that nothing reaches or uses. | Approved (Iteration 38) | Proposals for Iterations 27–40 |
 | Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Approved (Iteration 39) | Proposals for Iterations 27–40 |
 | Q54 | More on-premises types: a message broker and a directory service. | Approved (Iteration 40) | Proposals for Iterations 27–40 |
+| Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Open (recommended: option A) | Proposal after the check for Iteration 35 |
+| Q56 | Private Google Access: a zone whose components reach provider services without a way out. | Open (recommended: option A) | Proposal after the check for Iteration 35 |
+| Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Open | Proposal for #99 |
