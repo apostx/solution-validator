@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.0](https://github.com/apostx/solution-validator/compare/v0.37.0...v0.38.0) (2026-12-27)
+
+
+### Features
+
+* export more of the model to Terraform (iteration 39) ([#119](https://github.com/apostx/solution-validator/issues/119)) ([f953342](https://github.com/apostx/solution-validator/commit/f9533422e909ffa07e44c1d0328aff7f17cd4703))
+
 ## [0.37.0](https://github.com/apostx/solution-validator/compare/v0.36.0...v0.37.0) (2026-12-27)
 
 
