@@ -107,9 +107,14 @@ export {
 export { type ParseTaskResult, parseTask } from "./requirements/parse-task";
 export {
   AnyOfRequirement,
+  AuthenticatedRequirement,
+  ConfiguredRequirement,
+  EncryptedRequirement,
+  FailoverRequirement,
   NotReachableRequirement,
   ProvidedComponent,
   ReachableRequirement,
+  RecoverableRequirement,
   RedundantRequirement,
   Requirement,
   RoleDefinition,
