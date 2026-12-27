@@ -503,9 +503,23 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 39)
+
+Approved with the recommended options (Q53). The export still does not guess: a note becomes a block or a resource only where the model holds every value it needs, and arguments it does not hold stay input variables or notes.
+
+- **Mapping language** (additions only, so existing mappings keep their output):
+  - nested `blocks` inside a block, up to two levels deep, which see the same item; `requireAny` can name nested blocks, so a block or a resource that would be empty is left out;
+  - `{ "item": true }` for blocks over arrays of plain values, such as regions;
+  - `{ "typeOf": …, "map": … }`: a value chosen by the type of the component a field names, such as an SNS subscription's protocol;
+  - extra resources over arrays of objects (named by position), `index` that counts extra resources, and `where` on extra resources and on blocks without `each` (string or boolean values).
+- **`aws` 0.22.0:** network ACL rules become `ingress` and `egress` blocks numbered 100, 200 and so on in their order (a rule whose peer has no address range is left out with a finding); DynamoDB replica regions become `replica` blocks; an S3 bucket with a KMS key gets an `aws_s3_bucket_server_side_encryption_configuration`, and one with versioning an `aws_s3_bucket_versioning`; a backup plan's rule gets its `lifecycle` (`delete_after`); SNS subscriptions to queues and functions become `aws_sns_topic_subscription` resources.
+- **`azure` 0.13.0:** a Cosmos DB account gets a `geo_location` block for each additional location, with failover priorities in their order, and its main location from the property; Event Grid subscriptions to Service Bus and Event Hubs become `azurerm_eventgrid_event_subscription` resources; forwarding subscriptions of a Service Bus topic become `azurerm_servicebus_subscription` resources, with the new input variable `servicebus_max_delivery_count`; Traffic Manager endpoints that are function apps become `azurerm_traffic_manager_azure_endpoint` resources with priorities in their order and equal weights.
+- **Still notes:** what needs values the model does not hold (schedules, destination vaults, event patterns, function names, host names), policy documents (queue and bucket policies), and resources that would have to refer to each other's extra resources (API Gateway routes and integrations, load balancer pools and listeners, Front Door origins, VPN static routes).
+- **Demo:** no change; the Terraform tab shows the fuller export.
+
 ### Implementation notes (Iteration 40)
 
-Approved with the recommended options (Q54). Packs only: the existing traits express both types, so the trait vocabulary stays at version 18. Done before Iteration 39, which does not touch the `onprem` pack (it has no Terraform mappings).
+Approved with the recommended options (Q54). Packs only: the existing traits express both types, so the trait vocabulary stays at version 18. Done before Iteration 39, which did not touch the `onprem` pack (it has no Terraform mappings).
 
 - **`core` 0.2.8:** ports `amqp` (5672), `amqps` (5671), `kafka` (9092), `ldap` (389) and `ldaps` (636).
 - **`onprem.message-broker`** (category `messaging`; RabbitMQ, ActiveMQ or Kafka on the site's servers): a private endpoint on the AMQP, AMQPS and Kafka ports; it accepts `send`, `receive` and `connect` from compute. A consumer opens the connection and the messages flow to it, as with the cloud queues (`receive`). `locations` are its failure domains, as for the database; `tlsOnly` is the `encryption-in-transit` control and `deadLetterQueue` the `dead-letter-queue` control, both off by default. The broker's own credentials are not modeled, so it has no `access-controlled` trait.
@@ -651,7 +665,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 36, more controls (Q49, done):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
 - **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
 - **Iteration 38, unconnected components (Q52, done):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
-- **Iteration 39, a fuller Terraform export (Q53):** nested blocks and resources that are notes today, where the model holds the values.
+- **Iteration 39, a fuller Terraform export (Q53, done):** nested blocks and resources that are notes today, where the model holds the values.
 - **Iteration 40, more on-premises types (Q54, done):** a message broker and a directory service for the `onprem` pack.
 
 ### Design for Iteration 31 (Q44, Decided)
@@ -915,7 +929,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Approved (Iteration 37) | Proposals for Iterations 27–37 |
 | Q51 | Path constraints in `reachable`: every chain through `via` (`viaEvery`, #87) and no hop through the internet (`private`, #88). | Decided (Iteration 29) | Proposals for Iterations 27–37 |
 | Q52 | Findings for components that nothing reaches or uses. | Decided (Iteration 38, done) | Proposals for Iterations 27–40 |
-| Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Approved (Iteration 39) | Proposals for Iterations 27–40 |
+| Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Decided (Iteration 39, done) | Proposals for Iterations 27–40 |
 | Q54 | More on-premises types: a message broker and a directory service. | Decided (Iteration 40, done) | Proposals for Iterations 27–40 |
 | Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Open (recommended: option A) | Proposal after the check for Iteration 35 |
 | Q56 | Private Google Access: a zone whose components reach provider services without a way out. | Open (recommended: option A) | Proposal after the check for Iteration 35 |

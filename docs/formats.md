@@ -359,21 +359,23 @@ A `reachable` requirement fails when no chain exists, and is `undecidable` when 
 
 The export is a starting point, not a deployable configuration. It does not guess: arguments the model does not hold become input variables (for example `var.ami` or `var.location`) or notes, and items the mapping cannot express are left out with a finding. It does not analyze the solution. Resource names are the component ids, with characters Terraform does not allow replaced by `_`.
 
-**Mappings.** A type's `terraform` has the main `resource` type, its `attributes` (argument name → value), nested `blocks`, `notes`, and `extra` resources (once, or for each id in an array property, named `<component>_<suffix>[_<item>]`). An extra resource or a block with `requireAny` is left out unless one of the named arguments has a value. Values:
+**Mappings.** A type's `terraform` has the main `resource` type, its `attributes` (argument name → value), nested `blocks`, `notes`, and `extra` resources. An extra resource is made once, or for each item of an array property: an id (named `<component>_<suffix>_<id>`) or an object, whose fields `property` and `reference` then read (named `<component>_<suffix>_<position>`). Its `where` makes it only when the component's properties have the given values, for example `{ "versioning": true }`. An extra resource or a block with `requireAny` is left out unless one of the named arguments or nested blocks has a value; an item of `each` that is left out gets a `TERRAFORM_ITEM_SKIPPED` finding. Values:
 
 | Value | Meaning |
 |---|---|
 | `{ "value": … }` | A fixed value. |
 | `{ "id": true }` | The component id. |
+| `{ "item": true }` | The current item of `each` itself, for arrays of plain values such as regions. |
+| `{ "typeOf": "target", "map": { "aws.sqs": "sqs" } }` | The type of the component a property or item field names, replaced with `map`; a type `map` does not list leaves the argument out. |
 | `{ "variable": "ami" }` | An input variable of the pack. |
 | `{ "property": "cidrBlock" }` | A property, or a field of the current item in a block. `map` replaces values (`"internet": "0.0.0.0/0"`), `default` applies when unset, `orVariable` names a declared input variable used when unset, `family` keeps address ranges of one family, `ranges` keeps address ranges and mapped values, `list` makes a list and `first` takes the first element. Unset values leave the argument out. |
 | `{ "reference": "placement", "attribute": "id" }` | An expression that refers to the resource of another component: the ids in a property or item field, `placement`, or `item` (the current id of an extra resource's `each`). `network` refers to the outermost zone instead, `types` keeps references to those types, `list` makes a list. |
 | `{ "referencedBy": { "type": "aws.security-group", "property": "attachedTo" }, "attribute": "id" }` | References to the components of a type whose property lists this component. |
 | `{ "self": "id" }` | An attribute of the component's own main resource, for extra resources. |
 | `{ "port": "from", "property": "ports" }` | From the item's ports: `from` and `to` (0 for all), `range` (`443`, `1024-65535`, `*`), `protocol` (`tcp`, `udp`, `-1`); `map` replaces the result. |
-| `{ "index": { "start": 100, "step": 10 }, "prefix": "rule-" }` | A number that counts the blocks of a block definition, for rule priorities and names. |
+| `{ "index": { "start": 100, "step": 10 }, "prefix": "rule-" }` | A number that counts the blocks of a block definition, or the resources of an extra resource definition, for rule priorities and names. |
 
-A block has a `name`, optional `each` (one block per item of an array property), `where` (item fields that must match), `expand` (one block per entry of an item's array field, such as its ports), `attributes` and `requireAny`. `createRegistry` checks that the properties, item fields, types and variables a mapping names exist.
+A block has a `name`, optional `each` (one block per item of an array property, objects or plain values), `where` (item fields that must match; without `each`, the component's properties), `expand` (one block per entry of an item's array field, such as its ports), `attributes`, `requireAny` and nested `blocks`, up to two levels deep, which see the same item. `createRegistry` checks that the properties, item fields, types and variables a mapping names exist.
 
 The official `aws` and `azure` packs have mappings; CloudFront, Microsoft Entra ID (another provider, `azuread`) and the `onprem` pack have none.
 
