@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "label": "Amazon Web Services",
-  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
-  "vocabulary": 16,
+  "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, gateway and interface VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
+  "vocabulary": 17,
   "requires": {
     "core": "^0.2.5"
   },
@@ -74,7 +74,7 @@
         "routes": {
           "type": "array",
           "title": "Routes",
-          "description": "Each route forwards requests on a path to a target: a function, or a table or bucket through an AWS service integration. A route also grants the API permission to call its target (the integration's execution role).",
+          "description": "Each route forwards requests on a path to a target: a function, or a table or bucket through an AWS service integration. A route also grants the API permission to call its target (the integration's execution role), including the use of the target's customer-managed key.",
           "items": {
             "type": "object",
             "properties": {
@@ -393,7 +393,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the table. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the table. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "region": {
@@ -526,7 +526,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the objects. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the objects. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "region": {
@@ -704,7 +704,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "region": {
@@ -835,7 +835,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the messages. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "region": {
@@ -1025,7 +1025,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the records. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the records. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "region": {
@@ -2421,7 +2421,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the storage. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the storage. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "replicaOf": {
@@ -3007,7 +3007,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the file system. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the file system. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "automaticBackups": {
@@ -3083,7 +3083,8 @@
           "region": {
             "property": "region"
           }
-        }
+        },
+        "key": {}
       },
       "accepts": [
         {
@@ -3166,7 +3167,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the secret. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too.",
+          "description": "The customer-managed KMS key that encrypts the secret. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
           "x-component-ref": true
         },
         "rotation": {
@@ -3435,6 +3436,68 @@
         },
         "notes": [
           "Set service_name for the region, for example com.amazonaws.REGION.dynamodb, and associate the route tables that route to it."
+        ]
+      }
+    },
+    {
+      "id": "aws.interface-endpoint",
+      "label": "Interface VPC endpoint",
+      "description": "Private addresses of an AWS service in a VPC's subnets (AWS PrivateLink), for example for SQS, SNS, Kinesis, KMS, Secrets Manager, Lambda or private API Gateway APIs. With private DNS, the service's names resolve to the endpoint inside the VPC, so the VPC's components reach it without the internet or a NAT gateway. One endpoint serves one AWS service: list the components of that service it reaches. Place it in subnets, one per availability zone, and attach a security group that allows HTTPS from the clients; without one, the VPC's default security group applies.",
+      "category": "network",
+      "traits": {
+        "private-endpoint": {
+          "services": {
+            "property": "services"
+          },
+          "resolves": {
+            "property": "privateDns"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "services": {
+          "type": "array",
+          "title": "Services",
+          "description": "The components of the AWS service the endpoint reaches, such as queues, topics, keys or private APIs.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        },
+        "privateDns": {
+          "type": "boolean",
+          "title": "Private DNS",
+          "description": "The service's public names resolve to the endpoint inside the VPC. Off: clients must use the endpoint's own names, which the model does not follow, so they still use the public address.",
+          "default": true
+        }
+      },
+      "terraform": {
+        "resource": "aws_vpc_endpoint",
+        "attributes": {
+          "vpc_endpoint_type": {
+            "value": "Interface"
+          },
+          "subnet_ids": {
+            "reference": "placement",
+            "attribute": "id",
+            "list": true
+          },
+          "security_group_ids": {
+            "referencedBy": {
+              "type": "aws.security-group",
+              "property": "attachedTo"
+            },
+            "attribute": "id"
+          },
+          "private_dns_enabled": {
+            "property": "privateDns",
+            "default": true
+          }
+        },
+        "notes": [
+          "Set vpc_id and service_name for the AWS service, for example com.amazonaws.REGION.sqs."
         ]
       }
     },
