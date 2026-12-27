@@ -1,0 +1,400 @@
+{
+  "id": "azure-hub",
+  "title": "Azure web tier behind a firewall",
+  "description": "A web tier on Azure: a load balancer in front of a scale set, an AKS cluster and a batch VM, all reading Cosmos DB. A route table sends the subnets' internet traffic through Azure Firewall, a Recovery Services vault backs up VMs, and Microsoft Entra ID signs in the callers of a function app. The firewall has no rule for HTTPS yet, the vault protects nothing, and the function app lets anyone in; fix all three to meet the task.",
+  "packs": ["core", "azure"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "azure"],
+    "components": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "tenant",
+        "type": "azure.entra-id",
+        "meta": {
+          "position": {
+            "x": 0,
+            "y": -100
+          }
+        }
+      },
+      {
+        "id": "api",
+        "type": "azure.function-app",
+        "properties": {
+          "anonymous": true,
+          "zoneRedundant": true,
+          "roleAssignments": [
+            {
+              "resource": "orders",
+              "access": "read"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 300,
+            "y": -100
+          }
+        }
+      },
+      {
+        "id": "vnet",
+        "type": "azure.vnet",
+        "properties": {
+          "addressSpace": "10.2.0.0/16"
+        },
+        "meta": {
+          "position": {
+            "x": 260,
+            "y": 40
+          },
+          "size": {
+            "width": 1020,
+            "height": 680
+          }
+        }
+      },
+      {
+        "id": "firewall-subnet",
+        "type": "azure.subnet",
+        "placement": ["vnet"],
+        "properties": {
+          "addressPrefix": "10.2.0.0/26"
+        },
+        "meta": {
+          "position": {
+            "x": 290,
+            "y": 100
+          },
+          "size": {
+            "width": 960,
+            "height": 160
+          }
+        }
+      },
+      {
+        "id": "app-subnet",
+        "type": "azure.subnet",
+        "placement": ["vnet"],
+        "properties": {
+          "addressPrefix": "10.2.1.0/24"
+        },
+        "meta": {
+          "position": {
+            "x": 290,
+            "y": 290
+          },
+          "size": {
+            "width": 960,
+            "height": 200
+          }
+        }
+      },
+      {
+        "id": "aks-subnet",
+        "type": "azure.subnet",
+        "placement": ["vnet"],
+        "properties": {
+          "addressPrefix": "10.2.2.0/24"
+        },
+        "meta": {
+          "position": {
+            "x": 290,
+            "y": 530
+          },
+          "size": {
+            "width": 960,
+            "height": 160
+          }
+        }
+      },
+      {
+        "id": "firewall",
+        "type": "azure.firewall",
+        "placement": ["firewall-subnet"],
+        "properties": {
+          "zones": ["1", "2", "3"],
+          "rules": []
+        },
+        "meta": {
+          "position": {
+            "x": 340,
+            "y": 160
+          }
+        }
+      },
+      {
+        "id": "egress",
+        "type": "azure.route-table",
+        "properties": {
+          "associations": ["app-subnet", "aks-subnet"],
+          "routes": [
+            {
+              "destination": "internet",
+              "gateway": "firewall"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1340,
+            "y": 40
+          }
+        }
+      },
+      {
+        "id": "lb",
+        "type": "azure.load-balancer",
+        "placement": ["app-subnet"],
+        "properties": {
+          "frontend": "public",
+          "zones": ["1", "2", "3"],
+          "backends": [
+            {
+              "backend": "web"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 340,
+            "y": 360
+          }
+        }
+      },
+      {
+        "id": "web",
+        "type": "azure.vm-scale-set",
+        "placement": ["app-subnet"],
+        "properties": {
+          "endpoint": "private",
+          "zones": ["1", "2", "3"],
+          "roleAssignments": [
+            {
+              "resource": "orders",
+              "access": "read"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 640,
+            "y": 360
+          }
+        }
+      },
+      {
+        "id": "batch",
+        "type": "azure.vm",
+        "placement": ["app-subnet"],
+        "properties": {
+          "endpoint": "private",
+          "zones": ["1"],
+          "roleAssignments": [
+            {
+              "resource": "orders",
+              "access": "read"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 940,
+            "y": 360
+          }
+        }
+      },
+      {
+        "id": "app-nsg",
+        "type": "azure.nsg",
+        "properties": {
+          "associations": ["app-subnet"],
+          "rules": [
+            {
+              "direction": "inbound",
+              "peer": "internet",
+              "ports": ["http"]
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 1340,
+            "y": 200
+          }
+        }
+      },
+      {
+        "id": "cluster",
+        "type": "azure.aks-cluster",
+        "placement": ["aks-subnet"],
+        "properties": {
+          "endpoint": "private",
+          "nodes": 3,
+          "zones": ["1", "2", "3"],
+          "roleAssignments": [
+            {
+              "resource": "orders",
+              "access": "read"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 340,
+            "y": 590
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "azure.cosmos-db",
+        "properties": {
+          "networkAccess": "public",
+          "zoneRedundant": true
+        },
+        "meta": {
+          "position": {
+            "x": 1340,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "vault",
+        "type": "azure.recovery-services-vault",
+        "properties": {
+          "protects": [],
+          "retentionDays": 30,
+          "restoreRegions": ["northeurope"]
+        },
+        "meta": {
+          "position": {
+            "x": 1340,
+            "y": 580
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "users-api",
+        "from": "users",
+        "to": "api",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "api-orders",
+        "from": "api",
+        "to": "orders",
+        "action": "read"
+      },
+      {
+        "id": "users-lb",
+        "from": "users",
+        "to": "lb",
+        "port": "http"
+      },
+      {
+        "id": "lb-web",
+        "from": "lb",
+        "to": "web",
+        "action": "invoke",
+        "port": "http"
+      },
+      {
+        "id": "web-orders",
+        "from": "web",
+        "to": "orders",
+        "action": "read"
+      },
+      {
+        "id": "batch-orders",
+        "from": "batch",
+        "to": "orders",
+        "action": "read"
+      },
+      {
+        "id": "cluster-orders",
+        "from": "cluster",
+        "to": "orders",
+        "action": "read"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "azure-hub",
+    "title": "Web tier behind a firewall",
+    "packs": ["core", "azure"],
+    "provided": [
+      {
+        "id": "users",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Users read the data store through the load balancer.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "category": "data-store"
+        },
+        "action": "read",
+        "via": [
+          {
+            "type": "azure.load-balancer"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "reachable",
+        "description": "The cluster's workloads read the data store.",
+        "from": {
+          "type": "azure.aks-cluster"
+        },
+        "to": {
+          "category": "data-store"
+        },
+        "action": "read"
+      },
+      {
+        "id": "r3",
+        "type": "recoverable",
+        "description": "Every virtual machine is backed up.",
+        "select": {
+          "type": "azure.vm"
+        }
+      },
+      {
+        "id": "r4",
+        "type": "authenticated",
+        "description": "Callers of the function app sign in.",
+        "from": {
+          "id": "users"
+        },
+        "to": {
+          "type": "azure.function-app"
+        },
+        "action": "invoke"
+      }
+    ]
+  }
+}

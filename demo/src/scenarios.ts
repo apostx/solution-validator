@@ -5,6 +5,7 @@ import corePack from "solution-validator/packs/core";
 import onpremPack from "solution-validator/packs/onprem";
 import alternativeDesigns from "./scenarios/alternative-designs.json";
 import azureGlobalRouting from "./scenarios/azure-global-routing.json";
+import azureHub from "./scenarios/azure-hub.json";
 import azureMessaging from "./scenarios/azure-messaging.json";
 import azureServerless from "./scenarios/azure-serverless.json";
 import azureWebTier from "./scenarios/azure-web-tier.json";
@@ -72,6 +73,7 @@ export const SCENARIOS: Scenario[] = [
   hybridConnectivity as Scenario,
   privateEndpoints as Scenario,
   azureMessaging as Scenario,
+  azureHub as Scenario,
   dualStack as Scenario,
   azureServerless as Scenario,
   azureWebTier as Scenario,
