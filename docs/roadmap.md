@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34, 36 and 38–40 are done; Iteration 35 waits for Q55 and Q56; Iteration 37 is approved)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34 and 36–40 are done; Iteration 35 waits for Q55 and Q56; releasing 1.0 is a separate decision, with Q58 and Q59 open)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -69,7 +69,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Done |
 | 35 | Google Cloud pack | later | Q48, Q55, Q56 | Waits for Q55 and Q56 |
 | 36 | More controls | 0.35.0 | Q49 | Done |
-| 37 | API review before 1.0 | 0.39.0 | Q50 | Approved |
+| 37 | API review before 1.0 | 0.39.0 | Q50 | Done |
 | 38 | Unconnected components | 0.36.0 | Q52 | Done |
 | 39 | Fuller Terraform export | 0.38.0 | Q53 | Done |
 | 40 | More on-premises types | 0.37.0 | Q54 | Done |
@@ -379,6 +379,14 @@ Approved with the recommended options (Q52). Done before Iteration 37, so that t
 - **Library:** `connection-validity` reports components that nothing connects to the rest of the solution (`COMPONENT_UNCONNECTED`, a warning): no intent names them and nothing uses them, or, for zones, filters and other network components, they refer to nothing and nothing refers to them.
 - **Demo:** the existing scenarios show it where a component is not yet used.
 
+### Iteration 37 — API review before 1.0 (0.39.0)
+
+Approved with the recommended options (Q50). Done last, so that it covers Iterations 32 to 40. Releasing 1.0 stays a separate decision.
+
+- **Library:** the five requirement schemas that were missing are exported, and a test pins the runtime exports. Searches that ran over every component for each intent run once per model, so large models are analyzed in linear time; results are unchanged.
+- **Docs:** stability rules for every kind of version ([versioning.md](versioning.md)), a migration guide ([migration.md](migration.md)), and two open questions for 1.0: three names that do not follow the pattern (Q58) and the official packs' versions (Q59).
+- **Tests:** a check with large models (up to 1,200 components).
+
 ### Iteration 39 — Fuller Terraform export (0.38.0)
 
 Approved with the recommended options (Q53). Where the model holds every value, notes become blocks and resources.
@@ -398,7 +406,7 @@ Approved with the recommended options (Q54). Packs only; the trait vocabulary is
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Approved:** Iterations 35 and 37 (Q48, Q50). Iteration 35 waits for Q55 and Q56, which its trait check raised; Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0 and Iteration 39 as 0.38.0, before the API review (Iteration 37).
+- **Approved:** Iteration 35 (Q48), which waits for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0 and the API review (Iteration 37) as 0.39.0.
 - **Open:** Q55, Q56 and Q57 (#99), described in [design.md](design.md#proposal-after-the-check-for-iteration-35-q55-q56-open)., listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

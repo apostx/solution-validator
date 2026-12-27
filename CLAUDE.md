@@ -9,6 +9,7 @@ Guidance for AI coding sessions in this repository. Development runs in online s
 3. [docs/component-model.md](docs/component-model.md): traits, component types and packs.
 4. [docs/roadmap.md](docs/roadmap.md): the iterations. Work only within the scope of the current approved iteration.
 5. [docs/formats.md](docs/formats.md) and [docs/finding-codes.md](docs/finding-codes.md): the implemented formats and finding codes (reference).
+6. [docs/versioning.md](docs/versioning.md) and [docs/migration.md](docs/migration.md): what each version number promises, and what consumers change when upgrading. A change that needs action from consumers gets a section in the migration guide.
 
 ## Rules
 

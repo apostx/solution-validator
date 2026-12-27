@@ -503,6 +503,36 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 37)
+
+Approved with the recommended options (Q50). Done last of Iterations 32 to 40, so that the review covers their additions. Releasing 1.0 stays a separate decision; the review's open naming and version questions are Q58 and Q59.
+
+- **Names.** The entry points are verbs (`parseSolution`, `parseTask`, `createRegistry`, `analyze`, `checkRequirements`, `collect`, `exportTerraform`, `listFindings`, `renderMessage`). Their results are `*Result`, `*Report` and `*Fact` types. The format schemas are TypeBox values with the same name as their types (`Solution`, `Task`, `Pack`, `Requirement`). One gap was fixed: five requirement schemas were not exported (`AuthenticatedRequirement`, `FailoverRequirement`, `EncryptedRequirement`, `RecoverableRequirement`, `ConfiguredRequirement`); they are now. A test pins the list of runtime exports, so removing or renaming one fails a test. Three names do not follow the pattern, and renaming them would break consumers; Q58 asks the owner what to do with them.
+- **Stability rules** for the library, the solution and task formats, the trait vocabulary and pack versions are in [versioning.md](versioning.md). They apply from 1.0; until then, the notes there for 0.x apply. A finding of the review: a caret range on a 0.x pack accepts only patch releases, so a custom pack that requires an official pack must raise its `requires` with every minor release of that pack (Q59).
+- **Migration guide:** [migration.md](migration.md) lists the changes since 0.1.0 that need action from consumers or pack authors: result fields that were added, verdicts that fixes changed, the trait vocabulary, and `requires` ranges.
+- **Large models.** `test/large-models.test.ts` copies the web tier fixture up to 60 times. Each copy has 20 components and 9 intents behind one internet. The test checks that the results scale with the copies, that they are the same again for an equal model and for both assumption policies, and that requirements, facts and the Terraform export work at that size. Measured on the development container, the analyses grew quadratically: with 1,521 components and 720 intents, the logical analysis took 1.1 s and the requirement check 0.4 s. Several searches ran over every component again for each intent or zone: the filters and their attachments, routers, implicit gateways, network links, private endpoints, and the components that name a replica. The availability analysis also repeated the access analysis. These searches are now done once per model (or, where the assumption policy matters, once per analysis), and `analyze` shares the access analysis with the availability analysis. The same model now takes 62 ms and 8 ms, and 3,041 components take about 0.1 s. Every golden file and every demo scenario gives exactly the same result as before, evidence included. The test does not measure time, because timings differ between machines.
+
+### Proposal for names before 1.0 (Q58, Open)
+
+Three public names do not follow the pattern of the others. Renaming any of them breaks consumers, so the owner decides.
+
+- `ParseResult`, the result of `parseSolution`, while `parseTask` returns `ParseTaskResult`.
+- `ComponentType`, the registry's view of a type, while the other registry views are `ActionInfo`, `CategoryInfo`, `ControlInfo`, `PackInfo` and `PortInfo`.
+- `TerraformBlock`, a block in a mapping (a schema), next to `TerraformBlockOutput`, a block in the export (data), while a resource in the export is `TerraformResource`.
+
+Options:
+
+- **A (recommended):** add `ParseSolutionResult` now, keep `ParseResult` as a deprecated alias, and remove the alias at 1.0. Keep `ComponentType` and the Terraform names: they are descriptive and documented, and the pattern breaks only slightly.
+- **B:** at 1.0, rename all three (`ParseSolutionResult`, `TypeInfo`, `TerraformBlockMapping`), with deprecated aliases in the last 0.x release.
+- **C:** keep every name as it is.
+
+### Proposal for official pack versions at 1.0 (Q59, Open)
+
+The official packs are 0.x versions. A caret range on a 0.x version accepts only patch releases, so a custom pack that requires `aws` `^0.21.0` stops loading when `aws` 0.22.0 adds types (see [versioning.md](versioning.md#before-10)).
+
+- **A (recommended):** release `core`, `aws`, `azure` and `onprem` as 1.0.0 together with the library's 1.0. Caret ranges then accept the minor releases that add types, and breaking pack changes get a major version.
+- **B:** keep the packs at 0.x after the library's 1.0, and document that custom packs must follow each minor release.
+
 ### Implementation notes (Iteration 39)
 
 Approved with the recommended options (Q53). The export still does not guess: a note becomes a block or a resource only where the model holds every value it needs, and arguments it does not hold stay input variables or notes.
@@ -663,7 +693,7 @@ The owner asked for a proposal for the next ten iterations after Iteration 26 an
 - **Iteration 34, Azure identity, routing and containers (Q47, done):** Entra ID, route tables (UDR), Azure Firewall, Azure Load Balancer, AKS or Container Apps and the Backup vault.
 - **Iteration 35, Google Cloud pack (Q48, waits for Q55 and Q56):** Cloud Run, Cloud Functions, Firestore, Cloud Storage, Pub/Sub, Cloud SQL, VPC networks and firewall rules, Cloud NAT, Cloud Load Balancing and Cloud DNS. A global network with regional subnets and firewall rules that apply by target tags test the provider neutrality of the traits; whether they fit without a new trait is to be checked first.
 - **Iteration 36, more controls (Q49, done):** web application firewalls in front of public entry points, dead-letter queues and key rotation, in packs only.
-- **Iteration 37, API review before 1.0 (Q50):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
+- **Iteration 37, API review before 1.0 (Q50, done):** names of the public API, stability rules for pack, vocabulary and schema versions, a migration guide and a check with large models. Releasing 1.0 stays a separate decision.
 - **Iteration 38, unconnected components (Q52, done):** findings for components that no intent reaches or uses and that no entry point reaches, so that a forgotten component shows up. Library only.
 - **Iteration 39, a fuller Terraform export (Q53, done):** nested blocks and resources that are notes today, where the model holds the values.
 - **Iteration 40, more on-premises types (Q54, done):** a message broker and a directory service for the `onprem` pack.
@@ -926,7 +956,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q47 | Azure identity, routing and container types (Entra ID, UDR, Azure Firewall, Load Balancer, AKS, Backup vault). | Decided (Iteration 34, done) | Proposals for Iterations 27–37 |
 | Q48 | A Google Cloud pack, and whether its networks and firewall rules fit the existing traits. | Approved (Iteration 35) | Proposals for Iterations 27–37 |
 | Q49 | More controls in packs: web application firewalls, dead-letter queues, key rotation. | Decided (Iteration 36, done) | Proposals for Iterations 27–37 |
-| Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Approved (Iteration 37) | Proposals for Iterations 27–37 |
+| Q50 | API review before 1.0: names, version stability rules, migration guide, large models. | Decided (Iteration 37, done) | Proposals for Iterations 27–37 |
 | Q51 | Path constraints in `reachable`: every chain through `via` (`viaEvery`, #87) and no hop through the internet (`private`, #88). | Decided (Iteration 29) | Proposals for Iterations 27–37 |
 | Q52 | Findings for components that nothing reaches or uses. | Decided (Iteration 38, done) | Proposals for Iterations 27–40 |
 | Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Decided (Iteration 39, done) | Proposals for Iterations 27–40 |
@@ -934,3 +964,5 @@ Today traffic between two networks only goes through the internet: a private end
 | Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Open (recommended: option A) | Proposal after the check for Iteration 35 |
 | Q56 | Private Google Access: a zone whose components reach provider services without a way out. | Open (recommended: option A) | Proposal after the check for Iteration 35 |
 | Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Open | Proposal for #99 |
+| Q58 | Three public names that do not follow the pattern (`ParseResult`, `ComponentType`, `TerraformBlock`). | Open | Proposal for names before 1.0 |
+| Q59 | Official packs as 1.0.0 with the library's 1.0, so that caret ranges of custom packs keep working. | Open | Proposal for official pack versions at 1.0 |
