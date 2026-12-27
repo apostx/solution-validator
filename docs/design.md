@@ -503,16 +503,32 @@ These details implement the decisions above. They are not product decisions; ope
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
 
+### Implementation notes (Iteration 41)
+
+The owner approved the recommended options of Q55 to Q59 together. Iteration 41 does the engine work that Iteration 35 (Google Cloud) waited for and the 0.x part of Q58. Iteration 42 does Q57, and Iteration 35 follows. Q59 applies when 1.0 is released.
+
+- **Filters of one type together (Q55, vocabulary 19).** The filters a party's own component has are grouped by type. The zone filters of the zones the traffic crosses are grouped by type and by the innermost crossed zone each one is attached to. A group of one filter is evaluated as before. A larger group is evaluated as one filter (`FILTERS_COMBINED`):
+  - the rules of all its filters, ordered by the new `traffic-filter.priority` (an integer property, lower first), then deny before allow, then by filter id and rule order; the first rule that matches decides;
+  - then the type's base rules and its `default` policy (`FILTERS_DEFAULT_ALLOWS`, `FILTERS_DEFAULT_DENIES`), which are the same for every filter of the type;
+  - filters without a priority have equal priorities, so the rules of AWS security groups form one list and traffic passes when any group allows it;
+  - a group whose priority or rules are unknown is undecidable, as each filter was before.
+
+  A zone's default filter applies only where no filter of its type is attached, so it is never grouped. `self` filters are a component's own filter and are not grouped either. Filters at different places still each have to allow the traffic: a network security group on a subnet and one on a network interface, or a security group and a network ACL.
+- **Results.** Only components with several filters of one type change. Traffic that one of their filters allowed and another did not mention passes now. No golden file and no demo scenario has such a component, so all of them give the same results as 0.39.0, apart from the vocabulary number.
+- **Private service access (Q56, vocabulary 19).** `zone.privateServiceAccess` is a bindable boolean, and the nearest zone of a component's chain that declares it decides, as for `directInternet`. With it, outbound traffic to a component outside every zone needs no route or gateway (`PRIVATE_SERVICE_ACCESS`), and the traffic is private. The filters still apply. A route that names the service still comes first. The service has to be defined by the same pack as the zone, because a zone reaches its own provider's services, not other providers' services or the internet (which is also a component outside every zone, from `core`).
+- **Names (Q58).** `ParseSolutionResult` is the result type of `parseSolution`. `ParseResult` stays as a deprecated alias until 1.0. `ComponentType`, `TerraformBlock` and `TerraformBlockOutput` keep their names.
+- **Pack versions at 1.0 (Q59).** When the library is released as 1.0, the official packs are released as 1.0.0 with it; [versioning.md](versioning.md#before-10) says so.
+
 ### Implementation notes (Iteration 37)
 
-Approved with the recommended options (Q50). Done last of Iterations 32 to 40, so that the review covers their additions. Releasing 1.0 stays a separate decision; the review's open naming and version questions are Q58 and Q59.
+Approved with the recommended options (Q50). Done last of Iterations 32 to 40, so that the review covers their additions. Releasing 1.0 stays a separate decision. The owner then decided the review's naming and version questions, Q58 and Q59, with option A.
 
 - **Names.** The entry points are verbs (`parseSolution`, `parseTask`, `createRegistry`, `analyze`, `checkRequirements`, `collect`, `exportTerraform`, `listFindings`, `renderMessage`). Their results are `*Result`, `*Report` and `*Fact` types. The format schemas are TypeBox values with the same name as their types (`Solution`, `Task`, `Pack`, `Requirement`). One gap was fixed: five requirement schemas were not exported (`AuthenticatedRequirement`, `FailoverRequirement`, `EncryptedRequirement`, `RecoverableRequirement`, `ConfiguredRequirement`); they are now. A test pins the list of runtime exports, so removing or renaming one fails a test. Three names do not follow the pattern, and renaming them would break consumers; Q58 asks the owner what to do with them.
 - **Stability rules** for the library, the solution and task formats, the trait vocabulary and pack versions are in [versioning.md](versioning.md). They apply from 1.0; until then, the notes there for 0.x apply. A finding of the review: a caret range on a 0.x pack accepts only patch releases, so a custom pack that requires an official pack must raise its `requires` with every minor release of that pack (Q59).
 - **Migration guide:** [migration.md](migration.md) lists the changes since 0.1.0 that need action from consumers or pack authors: result fields that were added, verdicts that fixes changed, the trait vocabulary, and `requires` ranges.
 - **Large models.** `test/large-models.test.ts` copies the web tier fixture up to 60 times. Each copy has 20 components and 9 intents behind one internet. The test checks that the results scale with the copies, that they are the same again for an equal model and for both assumption policies, and that requirements, facts and the Terraform export work at that size. Measured on the development container, the analyses grew quadratically: with 1,521 components and 720 intents, the logical analysis took 1.1 s and the requirement check 0.4 s. Several searches ran over every component again for each intent or zone: the filters and their attachments, routers, implicit gateways, network links, private endpoints, and the components that name a replica. The availability analysis also repeated the access analysis. These searches are now done once per model (or, where the assumption policy matters, once per analysis), and `analyze` shares the access analysis with the availability analysis. The same model now takes 62 ms and 8 ms, and 3,041 components take about 0.1 s. Every golden file and every demo scenario gives exactly the same result as before, evidence included. The test does not measure time, because timings differ between machines.
 
-### Proposal for names before 1.0 (Q58, Open)
+### Proposal for names before 1.0 (Q58, Decided: option A)
 
 Three public names do not follow the pattern of the others. Renaming any of them breaks consumers, so the owner decides.
 
@@ -526,7 +542,7 @@ Options:
 - **B:** at 1.0, rename all three (`ParseSolutionResult`, `TypeInfo`, `TerraformBlockMapping`), with deprecated aliases in the last 0.x release.
 - **C:** keep every name as it is.
 
-### Proposal for official pack versions at 1.0 (Q59, Open)
+### Proposal for official pack versions at 1.0 (Q59, Decided: option A)
 
 The official packs are 0.x versions. A caret range on a 0.x version accepts only patch releases, so a custom pack that requires `aws` `^0.21.0` stops loading when `aws` 0.22.0 adds types (see [versioning.md](versioning.md#before-10)).
 
@@ -578,7 +594,7 @@ Approved with the recommended options (Q49). Packs only; Iteration 35 waits for 
 - **Packs:** `core` 0.2.7, `aws` 0.21.0 and `azure` 0.12.0.
 - **Demo:** orders through API Gateway and SQS whose task asks for the three safety nets.
 
-### Proposal after the check for Iteration 35 (Q55, Q56, Open)
+### Proposal after the check for Iteration 35 (Q55, Q56, Decided: option A)
 
 Iteration 35 was to check first whether Google Cloud's networks fit the existing traits. They mostly do: a VPC network is a zone with direct internet access for components with an external address (like an Azure virtual network), subnets are regional zones, Cloud NAT is an implicit outbound-only gateway, Cloud Run and Cloud Functions are reached through the provider and use a network for their outbound traffic when connected to one. Two things do not fit, so the iteration waits for these decisions:
 
@@ -589,7 +605,7 @@ Iteration 35 was to check first whether Google Cloud's networks fit the existing
   - **Option A (recommended):** a bindable `zone.privateServiceAccess`: components placed in the zone reach provider services outside every zone without a route or gateway; filters still apply. Vocabulary 19, with Q55.
   - **Option B:** leave it out; components without an external address then need Cloud NAT in the model, which fails solutions that rely on Private Google Access.
 
-### Proposal for #99 (Q57, Open)
+### Proposal for #99 (Q57, Decided: the recommendation)
 
 ArchitectMate's #99 asks that a task can require every message to reach each of several receivers: a queue gives each message to one receiver (competing consumers), so two functions on one queue each miss messages, while a topic or a stream gives every subscriber or reader all of them. `reachable` cannot tell the two apart. The recommendation is a trait parameter for types whose messages each go to one receiver (`access-controlled` is not the place; for example a new `delivery: "one-receiver"` parameter of a messaging trait), and a `reachable` option, for example `everyMessage: true`, that fails when a chain passes such a component that more than one component receives from. It is a new kind of check, so it needs the owner's approval before it is scheduled.
 
@@ -961,8 +977,8 @@ Today traffic between two networks only goes through the internet: a private end
 | Q52 | Findings for components that nothing reaches or uses. | Decided (Iteration 38, done) | Proposals for Iterations 27–40 |
 | Q53 | A fuller Terraform export: nested blocks and resources that are notes today. | Decided (Iteration 39, done) | Proposals for Iterations 27–40 |
 | Q54 | More on-premises types: a message broker and a directory service. | Decided (Iteration 40, done) | Proposals for Iterations 27–40 |
-| Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Open (recommended: option A) | Proposal after the check for Iteration 35 |
-| Q56 | Private Google Access: a zone whose components reach provider services without a way out. | Open (recommended: option A) | Proposal after the check for Iteration 35 |
-| Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Open | Proposal for #99 |
-| Q58 | Three public names that do not follow the pattern (`ParseResult`, `ComponentType`, `TerraformBlock`). | Open | Proposal for names before 1.0 |
-| Q59 | Official packs as 1.0.0 with the library's 1.0, so that caret ranges of custom packs keep working. | Open | Proposal for official pack versions at 1.0 |
+| Q55 | Several traffic filters of one type on one component: evaluated together, with a priority (AWS security groups, Google Cloud firewall rules). | Decided: option A (Iteration 41, done) | Proposal after the check for Iteration 35 |
+| Q56 | Private Google Access: a zone whose components reach provider services without a way out. | Decided: option A (Iteration 41, done) | Proposal after the check for Iteration 35 |
+| Q57 | Messages that reach each of several receivers (#99): queues with competing consumers. | Decided: the recommendation (Iteration 42) | Proposal for #99 |
+| Q58 | Three public names that do not follow the pattern (`ParseResult`, `ComponentType`, `TerraformBlock`). | Decided: option A (Iteration 41, done) | Proposal for names before 1.0 |
+| Q59 | Official packs as 1.0.0 with the library's 1.0, so that caret ranges of custom packs keep working. | Decided: option A | Proposal for official pack versions at 1.0 |

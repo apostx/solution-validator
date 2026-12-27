@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34 and 36–40 are done; Iteration 35 waits for Q55 and Q56; releasing 1.0 is a separate decision, with Q58 and Q59 open)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–34 and 36–41 are done; Iterations 42 and 35 are approved; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -67,12 +67,14 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 32 | Private endpoints | 0.32.0 | Q45 | Done |
 | 33 | Azure data and messaging | 0.33.0 | Q46 | Done |
 | 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Done |
-| 35 | Google Cloud pack | later | Q48, Q55, Q56 | Waits for Q55 and Q56 |
+| 35 | Google Cloud pack | 0.42.0 | Q48, Q55, Q56 | Approved |
 | 36 | More controls | 0.35.0 | Q49 | Done |
 | 37 | API review before 1.0 | 0.39.0 | Q50 | Done |
 | 38 | Unconnected components | 0.36.0 | Q52 | Done |
 | 39 | Fuller Terraform export | 0.38.0 | Q53 | Done |
 | 40 | More on-premises types | 0.37.0 | Q54 | Done |
+| 41 | Filters of one type together and private service access | 0.40.0 | Q55, Q56, Q58 | Done |
+| 42 | Messages for every receiver | 0.41.0 | Q57 | Approved |
 
 ### Iteration 0 — Foundations
 
@@ -402,11 +404,29 @@ Approved with the recommended options (Q54). Packs only; the trait vocabulary is
 - **Packs:** `core` 0.2.8 adds the AMQP, Kafka and LDAP ports. `onprem` 0.5.0 adds a message broker (`onprem.message-broker`: send and receive, failure domains, TLS only and dead-letter queue as controls) and a directory service (`onprem.directory`: an authenticator that servers look users up in over LDAP). Load balancers and servers can name the directory whose users must sign in.
 - **Demo:** "On-premises messaging and sign-in", where the firewall, the sign-in and the broker's rack and TLS need fixing.
 
+### Iteration 41 — Filters of one type together and private service access (0.40.0)
+
+The owner approved the recommended options of Q55, Q56 and Q58. This iteration does the engine work that the Google Cloud pack (Iteration 35) needs.
+
+- **Library:** trait vocabulary 19 adds `traffic-filter.priority` and `zone.privateServiceAccess`.
+  - **Filters of one type together:** filters of one type attached to the same component, or to the same zone, are evaluated as one filter. Their rules are taken together and ordered by priority. This fixes a wrong `fail`: traffic passes two AWS security groups on one instance when either of them allows it.
+  - **Private service access:** components in a zone with private service access reach their provider's services without a route or gateway, as with Private Google Access.
+  - **Names:** `ParseSolutionResult` replaces `ParseResult`, which stays as a deprecated alias until 1.0.
+- **Packs:** no changes. The official packs keep vocabulary 18; the Google Cloud pack will use vocabulary 19.
+- **Tests:** security groups on one component, priorities, filters on zones, and private service access, with a test pack.
+
+### Iteration 42 — Messages for every receiver (0.41.0, approved)
+
+The owner approved the recommendation for ArchitectMate's #99 (Q57). A queue gives each message to one receiver, while a topic or a stream gives every receiver all of them.
+
+- **Library:** a messaging trait parameter marks types whose messages each go to one receiver. A `reachable` option fails when a chain passes such a component and more than one component receives from it.
+- **Packs:** the queues of the official packs declare it.
+
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
 
-- **Approved:** Iteration 35 (Q48), which waits for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0 and the API review (Iteration 37) as 0.39.0.
-- **Open:** Q55, Q56 and Q57 (#99), described in [design.md](design.md#proposal-after-the-check-for-iteration-35-q55-q56-open)., listed in the table above and described in [design.md](design.md#proposals-for-iterations-2740-q41q54-approved). The owner approved them together, with their recommended options.
+- **Done out of order:** Iteration 35 (Q48) waited for Q55 and Q56, raised by its trait check. Iteration 36 went first and was released as 0.35.0, then Iteration 38 as 0.36.0, Iteration 40 as 0.37.0, Iteration 39 as 0.38.0, the API review (Iteration 37) as 0.39.0 and Iteration 41 as 0.40.0.
+- **Approved:** Iteration 42 (Q57, #99) and then Iteration 35 (Google Cloud, Q48), after the owner decided Q55 to Q59 with the recommended options; Iteration 41 did the engine work for Q55, Q56 and Q58. Q59 applies when 1.0 is released.
 
 - **Closed as not planned (earlier decisions):** cost, operational overhead and latency (#39: no scoring, no cost estimation); capacity and data distribution (#40: no runtime simulation). At most, packs could describe types (for example serverless or self-managed) through `meta`, and a narrow static check of declared capacity against a stated load could be proposed.

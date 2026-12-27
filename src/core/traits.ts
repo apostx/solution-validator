@@ -43,7 +43,7 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  * - 18: `encryption.keyUsedBy`: services that use their customer-managed key with their own
  *   identity, so that their callers need no grant on it, as Azure services do.
  */
-export const TRAIT_VOCABULARY_VERSION = 18;
+export const TRAIT_VOCABULARY_VERSION = 19;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -197,6 +197,12 @@ export const TraitParameters = {
       defaultFilter: Type.Optional(
         Type.Object({ type: TypeId, rules: Type.Array(BaseRule) }, closed),
       ),
+      /**
+       * Components placed in the zone reach the provider services of the zone's own pack
+       * (components outside every zone) without a route or gateway, as with Private Google
+       * Access. Filters still apply. Zones placed in it inherit it.
+       */
+      privateServiceAccess: Type.Optional(bindable(Type.Boolean())),
     },
     closed,
   ),
@@ -327,6 +333,13 @@ export const TraitParameters = {
       baseRules: Type.Optional(Type.Array(BaseRule)),
       /** Array property with the ids of the components or zones the filter is attached to. */
       targets: Type.Optional(Binding),
+      /**
+       * Integer property with the filter's priority, lower first. Filters of one type attached
+       * to the same component, or to the same zone, are evaluated as one: their rules together,
+       * ordered by priority, then deny before allow, then by filter id and rule order. Without
+       * a priority, the filters' priorities are equal.
+       */
+      priority: Type.Optional(Binding),
       /** What happens to traffic no rule matches. Default: deny in both directions. */
       default: Type.Optional(
         Type.Object(
@@ -564,6 +577,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
     add("zone", "failureDomain", t.zone.failureDomain, { kind: "string" });
     add("zone", "directInternet", t.zone.directInternet, { kind: "boolean" });
     add("zone", "region", t.zone.region, { kind: "string" });
+    add("zone", "privateServiceAccess", t.zone.privateServiceAccess, { kind: "boolean" });
   }
   if (t.encryption) {
     add("encryption", "atRest", t.encryption.atRest, { kind: "boolean" });
@@ -632,6 +646,7 @@ export function bindingSlots(traits: Traits): BindingSlot[] {
       ],
     });
     add("traffic-filter", "targets", filter.targets, { kind: "references" });
+    add("traffic-filter", "priority", filter.priority, { kind: "integer" });
   }
   if (t.group) {
     add("group", "members", t.group.members, { kind: "references" });

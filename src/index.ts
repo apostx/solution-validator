@@ -34,7 +34,12 @@ export type {
   Verdict,
 } from "./analysis/verdict";
 export type { Meta } from "./core/ids";
-export { type ParseResult, parseSolution, type SolutionModel } from "./core/model";
+export {
+  type ParseResult,
+  type ParseSolutionResult,
+  parseSolution,
+  type SolutionModel,
+} from "./core/model";
 export {
   AcceptRule,
   ActionDefinition,

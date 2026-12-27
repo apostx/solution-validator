@@ -21,9 +21,13 @@ export interface SolutionModel {
   getType(component: Component): ComponentType | undefined;
 }
 
-export type ParseResult =
+/** The result of `parseSolution`: a model, or the schema findings. */
+export type ParseSolutionResult =
   | { readonly ok: true; readonly model: SolutionModel; readonly findings: readonly Finding[] }
   | { readonly ok: false; readonly findings: readonly Finding[] };
+
+/** @deprecated Use `ParseSolutionResult`. The alias will be removed in 1.0. */
+export type ParseResult = ParseSolutionResult;
 
 /**
  * Checks a solution's structure against the solution schema and returns a model, or the
@@ -32,7 +36,7 @@ export type ParseResult =
  * Semantic checks (unknown types, references, property values) are the `model-validity`
  * analysis.
  */
-export function parseSolution(input: unknown, registry: Registry): ParseResult {
+export function parseSolution(input: unknown, registry: Registry): ParseSolutionResult {
   let value = input;
   if (typeof input === "string") {
     try {
