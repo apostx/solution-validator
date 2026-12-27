@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "onprem",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "label": "On-premises",
-  "description": "A site's own infrastructure: networks and VLANs, firewalls, routers, servers, server clusters, load balancers and database servers.",
-  "vocabulary": 9,
+  "description": "A site's own infrastructure: networks and VLANs, firewalls, routers, WAN links between sites, servers, server clusters, load balancers and database servers.",
+  "vocabulary": 16,
   "requires": {
     "core": "^0.2.0"
   },
@@ -89,7 +89,7 @@
     {
       "id": "onprem.firewall",
       "label": "Firewall",
-      "description": "The network's gateway to the internet and its filter between VLANs. Hosts in the networks it connects use it as their default gateway; it translates their addresses for outbound connections and lets inbound traffic reach published servers only. Its rules apply to traffic through it and to the VLANs it protects.",
+      "description": "The network's gateway to the internet and its filter between VLANs. Hosts in the networks it connects use it as their default gateway; it translates their addresses for outbound connections and lets inbound traffic reach published servers only. Its rules apply to traffic through it and to the VLANs it protects. It can also be the end of a site-to-site VPN or a WAN link; its rules then apply to their traffic.",
       "category": "network",
       "traits": {
         "gateway": {
@@ -187,6 +187,70 @@
             "minLength": 1
           },
           "default": []
+        }
+      }
+    },
+    {
+      "id": "onprem.wan-link",
+      "label": "WAN link",
+      "description": "A leased line, MPLS or SD-WAN connection between the networks of two or more sites. With dynamic routing the sites learn the routes; otherwise each site's router needs a route to the others through the link or the device it ends on. A single line is a single point of failure unless the carrier provides a redundant circuit.",
+      "category": "network",
+      "traits": {
+        "network-link": {
+          "networks": {
+            "property": "networks"
+          },
+          "ends": {
+            "property": "devices"
+          },
+          "implicit": {
+            "property": "dynamicRouting"
+          }
+        },
+        "redundancy": {
+          "managed": {
+            "property": "redundantCircuit"
+          }
+        }
+      },
+      "accepts": [],
+      "properties": {
+        "networks": {
+          "type": "array",
+          "title": "Networks",
+          "description": "The site networks it connects. Their address ranges must not overlap.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        },
+        "devices": {
+          "type": "array",
+          "title": "Devices",
+          "description": "The routers or firewalls it ends on. Their rules apply to its traffic.",
+          "items": {
+            "type": "string",
+            "x-component-ref": true
+          },
+          "default": []
+        },
+        "dynamicRouting": {
+          "type": "boolean",
+          "title": "Dynamic routing",
+          "description": "The sites exchange routes, for example with BGP or OSPF.",
+          "default": true
+        },
+        "redundantCircuit": {
+          "type": "boolean",
+          "title": "Redundant circuit",
+          "description": "The carrier provides a second, independent circuit.",
+          "default": false
+        },
+        "carrier": {
+          "type": "string",
+          "title": "Carrier",
+          "description": "Informational."
         }
       }
     },
