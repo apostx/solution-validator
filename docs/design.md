@@ -507,6 +507,10 @@ These details implement the decisions above. They are not product decisions; ope
 
 The design is in "Design for Iteration 31" below; these notes record what the implementation decided on top of it.
 
+- **Follow-up fixes (released as 0.31.1):**
+  - **Filters on provider endpoints** (#98): a component reached through the provider (`via: provider`) had the traffic filters attached to it applied to traffic it receives, so a function's security group blocked its invocations. They now apply to its own outbound traffic only, as `formats.md` already said of its placement.
+  - **DAX ports** (#101): the `aws` pack (0.19.1) defines the ports `aws.dax` (8111) and `aws.dax-tls` (9111), and a DAX cluster's endpoint lists both. Whether the cluster reaches its tables without a route from its subnets, which the issue also asks, is not changed: the AWS documentation does not say so.
+
 - **Trait vocabulary 16:** `network-link.hub`, `ends`, `overInternet` and `transit`, a bindable `implicit`, a single network in `networks` (or the placement's network without it), `router.propagates`, and a single failure domain in `redundancy.domains`. Two binding kinds were added for the single values (`reference-or-references`, `string-or-strings`).
 - **Groups:** a hub and the links attached to it form one group; a link whose hub has a hub of its own is not attached (`NETWORK_REFERENCE_INVALID`). The evidence `NETWORKS_LINKED_BY_HUB` names the hub and the link each side uses. AWS VPN CloudHub follows: two sites on one virtual private gateway reach each other.
 - **Routes on each side:** a route counts when its gateway is the link that names the side's network or a device the link ends on in that network; a router that `propagates` the link has its routes (`ROUTE_PROPAGATED`). Unset `ends` mean none, so a VPN without a device is not undecidable.

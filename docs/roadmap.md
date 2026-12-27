@@ -63,7 +63,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 28 | Alternatives in tasks | 0.28.0 | Q42 | Done |
 | 29 | Path constraints | 0.29.0 | Q51 | Done |
 | 30 | Network peering and transit | 0.30.0 | Q43 | Done |
-| 31 | Hybrid connectivity | 0.31.0 | Q44 | Done |
+| 31 | Hybrid connectivity | 0.31.0 (0.31.1) | Q44 | Done |
 | 32 | Private endpoints | 0.32.0 | Q45 | Approved |
 | 33 | Azure data and messaging | 0.33.0 | Q46 | Approved |
 | 34 | Azure identity, routing and containers | 0.34.0 | Q47 | Approved |
@@ -339,6 +339,7 @@ The owner approved the detailed design with the recommended decisions (Q44).
 - **Library:** trait vocabulary 16 lets links attach to a hub, end on devices, learn their routes and cross the internet, adds gateway transit and route propagation, and makes links part of the availability analysis.
 - **Packs:** `aws` 0.19.0 adds virtual private gateways, Site-to-Site VPN connections and Direct Connect connections; `azure` 0.8.0 adds virtual network gateways, site-to-site VPN connections, ExpressRoute circuits and gateway transit; `onprem` 0.4.0 adds WAN links between sites.
 - **Demo:** a VPC that reaches a database in the data center, first through a VPN, then through Direct Connect with the VPN as backup.
+- **Follow-up (0.31.1):** a function's security groups no longer filter its invocations (#98), and DAX clusters have their ports (#101).
 ## Backlog (not scheduled; each item needs approval)
 
 From ArchitectMate's issues and the owner's requests; see the issues for details.
