@@ -187,14 +187,14 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `FAILOVER_UNKNOWN` | Whether {forwarder} still has a healthy target if {failure} fails is not known. | Where some targets run is not known. |
 | `FAILOVER_NO_ROUTES` | {forwarder} sends traffic to no target. | The forwarder has no routes. |
 | `NOT_A_FORWARDER` | {component} does not forward traffic to targets. | The component's type has no forwarder trait. |
-| `REDUNDANT_TOGETHER` | Together, {components} run in {domains}. | The matching components together span two or more failure domains. |
-| `NOT_REDUNDANT_TOGETHER` | Together, {components} run in {domains} only. | The matching components together are in fewer than two failure domains. |
-| `REDUNDANCY_TOGETHER_UNKNOWN` | Whether {components} together span two failure domains is not known ({domains}). | Some failure domains of the matching components are not known. |
+| `REDUNDANT_TOGETHER` | Together, the selected components ({components}) run in {domains}. | The matching components together span two or more failure domains. |
+| `NOT_REDUNDANT_TOGETHER` | Together, the selected components ({components}) run in {domains} only. | The matching components together are in fewer than two failure domains. |
+| `REDUNDANCY_TOGETHER_UNKNOWN` | Whether the selected components ({components}) together span two failure domains is not known ({domains}). | Some failure domains of the matching components are not known. |
 | `GLOBAL_SERVICE` | The provider runs {component} in many regions. | The component is a global service; the loss of one region does not stop it. |
 | `REPLICA` | {component} keeps a copy in {replica} ({regions}). | Another component holds a copy of the component, as a replica or replication target. |
 | `REPLICA_REGIONS` | {component} keeps copies in {regions}. | The component replicates itself to these regions, as a multi-region table does. |
 | `REGIONS` | {component} runs or keeps copies in {regions}. | The component, or copies of it, are in two or more regions. |
-| `SINGLE_REGION` | {component} and any copies of it are in one region ({region}). | The component and its copies are all in one region. |
+| `SINGLE_REGION` | Region of {component} and any copies of it: {region}. | The component and its copies are all in one region. |
 | `REGION_UNKNOWN` | The region of {component} is not known. | A network or component has no region, so whether copies are in different regions cannot be decided. |
 | `AUTHENTICATION_REQUIRED` | {component} requires callers to authenticate with {by}. | The component's endpoint only serves callers that signed in with an authenticator. |
 | `PATH_AUTHENTICATED` | Reachable after authentication at {at}: {path}. | A chain of passing intents reaches the target, and every such chain passes an endpoint whose callers must authenticate. |
@@ -281,6 +281,8 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `NO_FAILURE_DOMAIN` | {component} is not assigned to failure domains, so it runs in one. | The component's own list of failure domains is empty, as for a VM without an availability zone. |
 | `NOT_PLACED` | {component} is not placed in any zone, so its failure domains are not known. | Only placed components have failure domains. |
 | `FAILURE_DOMAIN_UNKNOWN` | {zone}, where {component} is placed, has no failure domain. | Neither the zone nor a zone it is placed in declares a failure domain. |
+| `GROUP_ONE_INSTANCE` | {component} runs one instance, in one of: {domains}. | The group's size is 1, so it runs in one of the failure domains it is placed in at a time. |
+| `GROUP_EMPTY` | {component} runs no instances. | The group's size is 0. |
 | `SINGLE_INSTANCE` | {component} runs one instance, in one of the zones it is placed in. | The type's redundancy spread is off, for example a database without a standby. |
 | `FAILURE_DOMAINS` | {component} runs in: {domains}. | The failure domains the component spans. |
 | `REDUNDANT` | {component} survives the loss of a failure domain ({availability}). | The component is managed by the provider or runs in two or more failure domains. |

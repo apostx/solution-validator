@@ -172,6 +172,55 @@ function sharedDomains(
 type ZoneFact = Omit<AvailabilityFact, "regional">;
 
 function factOf(network: Network, component: Component, type: ComponentType): ZoneFact {
+  return withGroupSize(network, component, type, placementFact(network, component, type));
+}
+
+/**
+ * A group's size limits the failure domains it runs in: one instance runs in one of them at a
+ * time, and an empty group runs nowhere. A group with members is described by its members.
+ */
+function withGroupSize(
+  network: Network,
+  component: Component,
+  type: ComponentType,
+  base: ZoneFact,
+): ZoneFact {
+  const group = type.traits.group;
+  // A group in one failure domain stays there whatever its size.
+  if (group?.size === undefined || group.members !== undefined) return base;
+  if (base.availability !== "redundant") return base;
+  const size = network.resolveParameter(component, type, group.size);
+  if (!size.known) {
+    return { ...base, availability: "undecidable", domains: [], evidence: size.step.evidence };
+  }
+  const count = typeof size.value === "number" ? size.value : undefined;
+  if (count === undefined || count >= 2) {
+    return { ...base, evidence: [...size.evidence, ...base.evidence] };
+  }
+  const name = { component: component.id };
+  if (count === 0) {
+    return {
+      ...base,
+      availability: "single",
+      domains: [],
+      evidence: [...size.evidence, createEvidence("GROUP_EMPTY", name)],
+    };
+  }
+  return {
+    ...base,
+    availability: "single",
+    // Which of the failure domains the one instance runs in is not known.
+    domains: [],
+    evidence: [
+      ...size.evidence,
+      ...base.evidence.filter((item) => item.code !== "FAILURE_DOMAINS"),
+      createEvidence("GROUP_ONE_INSTANCE", { ...name, domains: base.domains.join(", ") }),
+    ],
+  };
+}
+
+/** The failure domains a component runs in, from its own setting or from its placement. */
+function placementFact(network: Network, component: Component, type: ComponentType): ZoneFact {
   const fact = (
     availability: AvailabilityFact["availability"],
     domains: string[],
@@ -314,8 +363,8 @@ function locationsOf(
 }
 
 /**
- * The components that name each id as their replica or as the original they copy, in the
- * model's order. The model does not change, so the index is kept per model.
+ * The components that name each id as the original they copy (`replicaOf`), in the model's
+ * order. The model does not change, so the index is kept per model.
  */
 const copiesByModel = new WeakMap<SolutionModel, Map<string, Component[]>>();
 
@@ -331,8 +380,6 @@ function copiesNaming(model: SolutionModel): ReadonlyMap<string, readonly Compon
   };
   for (const other of model.components) {
     const theirs = model.getType(other)?.traits.redundancy;
-    const names = theirs?.replicas && other.properties?.[theirs.replicas.property];
-    if (Array.isArray(names)) for (const name of names) add(name, other);
     add(theirs?.replicaOf && other.properties?.[theirs.replicaOf.property], other);
   }
   copiesByModel.set(model, index);
@@ -388,7 +435,9 @@ function regionalOf(
       copies.push(copy);
     }
   }
-  // Copies go both ways: the original keeps the copy's data too.
+  // A read replica and its primary hold the same data, so `replicaOf` counts both ways.
+  // Replication to the components `replicas` names is one-way: they hold this component's data,
+  // but it does not hold theirs.
   for (const other of copiesNaming(model).get(component.id) ?? []) {
     if (other.id === component.id) continue;
     if (!copies.some((copy) => copy.id === other.id)) copies.push(other);

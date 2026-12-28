@@ -723,15 +723,16 @@ export const EVIDENCE_CODES = {
     description: "The component's type has no forwarder trait.",
   },
   REDUNDANT_TOGETHER: {
-    template: "Together, {components} run in {domains}.",
+    template: "Together, the selected components ({components}) run in {domains}.",
     description: "The matching components together span two or more failure domains.",
   },
   NOT_REDUNDANT_TOGETHER: {
-    template: "Together, {components} run in {domains} only.",
+    template: "Together, the selected components ({components}) run in {domains} only.",
     description: "The matching components together are in fewer than two failure domains.",
   },
   REDUNDANCY_TOGETHER_UNKNOWN: {
-    template: "Whether {components} together span two failure domains is not known ({domains}).",
+    template:
+      "Whether the selected components ({components}) together span two failure domains is not known ({domains}).",
     description: "Some failure domains of the matching components are not known.",
   },
   GLOBAL_SERVICE: {
@@ -752,7 +753,7 @@ export const EVIDENCE_CODES = {
     description: "The component, or copies of it, are in two or more regions.",
   },
   SINGLE_REGION: {
-    template: "{component} and any copies of it are in one region ({region}).",
+    template: "Region of {component} and any copies of it: {region}.",
     description: "The component and its copies are all in one region.",
   },
   REGION_UNKNOWN: {
@@ -1152,6 +1153,15 @@ export const EVIDENCE_CODES = {
   FAILURE_DOMAIN_UNKNOWN: {
     template: "{zone}, where {component} is placed, has no failure domain.",
     description: "Neither the zone nor a zone it is placed in declares a failure domain.",
+  },
+  GROUP_ONE_INSTANCE: {
+    template: "{component} runs one instance, in one of: {domains}.",
+    description:
+      "The group's size is 1, so it runs in one of the failure domains it is placed in at a time.",
+  },
+  GROUP_EMPTY: {
+    template: "{component} runs no instances.",
+    description: "The group's size is 0.",
   },
   SINGLE_INSTANCE: {
     template: "{component} runs one instance, in one of the zones it is placed in.",

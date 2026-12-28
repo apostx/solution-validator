@@ -148,7 +148,7 @@ describe("connection-validity", () => {
     const registry = createRegistry([
       ...officialPacks,
       testPack({
-        requires: { aws: "^0.23.0" },
+        requires: { aws: "^0.24.0" },
         types: [
           {
             id: "acme.sink",
