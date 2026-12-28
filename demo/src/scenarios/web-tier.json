@@ -237,7 +237,8 @@
         "placement": ["private"],
         "properties": {
           "endpoint": "private",
-          "permissions": []
+          "permissions": [],
+          "desiredCapacity": 2
         },
         "label": "App servers",
         "meta": {
