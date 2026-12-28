@@ -523,6 +523,18 @@ ArchitectMate reported seven issues against 0.31.0 to 0.42.0; all of them still 
   - **Option A (recommended):** `reachable` with `survives: "zone"` or `"region"`: for each failure domain (or region) that a component of a working chain runs in, a working chain must remain without the components that its loss takes down. A forwarder keeps only the routes that `failover` counts: a surviving target, and a health check when the route is not the only one left. Evidence: `SURVIVES_FAILURE` per failure, or `CHAIN_LOST` for the failure that leaves no chain.
   - **Option B:** a `failover` option that follows each target's chain to a selector. It would duplicate `reachable`'s path search and its options (`via`, `private`).
 
+### Implementation notes (Iteration 46)
+
+The owner approved the recommended option of Q66 (#134).
+
+- **`survives: "zone"` or `"region"`** on `reachable`. When the requirement would pass, it also looks for a chain after each failure that the `availability` report names: every failure domain (or region) of a `single` or `redundant` fact, in order. A failure takes down the components that are `single` there. `managed`, `global` and `redundant` components survive it; a component that is `undecidable`, or `single` in a domain or region that is not known, may be down.
+- **Each failure** gets `CHAIN_SURVIVES` with the chain that is left, `CHAIN_SURVIVAL_UNKNOWN` when only chains through components that may be down are left, or `CHAIN_LOST`. The requirement fails if any failure loses every chain. The `chain` is still the one without a failure. When no failure is named but some components' domains are not known, one failure "that is not known" is checked. A model that names none passes with `FAILURE_NONE_NAMED`.
+- **Forwarders.** A forwarder that spreads the same traffic over its routes, recognized by a forwarder trait with `healthCheckField`, `healthChecks` or `ordered`, keeps only the routes that `failover` counts as left (`failoverTo`, now shared): an unchecked route to a target that is down takes the traffic there, and an ordered forwarder uses its first healthy target. Other forwarders, such as API routes by path and topic subscriptions, give each route its own traffic, so a target that is down only loses its own route. The `azure` 0.16.0 and `gcp` 0.4.0 DNS records and the `onprem` 0.8.0 load balancer declare `healthChecks: false`: they spread traffic without checking it, which only `survives` reads; `failover` results do not change.
+- **Copies.** A store that is `redundant` across regions survives the loss of one, as in `redundant`. Whether the copy takes writes, and how fast, is not modeled.
+- **The route resolution** of `failover` moved into `forwarderRoutes`, which `survives` uses too.
+- **Results:** no fixture or demo result changes.
+- **Demo:** "Region outage", the issue's shop, whose standby API still calls the function in the other region.
+
 ### Implementation notes (Iteration 45)
 
 The owner approved the recommended option of Q65 (#133).
@@ -1105,4 +1117,4 @@ Today traffic between two networks only goes through the internet: a private end
 | Q63 | The size of a group in the availability analysis (#130). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q64 | One-way replication to the components `replicas` names (#131). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q65 | Allowed targets of a component reference, such as a DNS record's targets (#133). | Decided: option A (Iteration 45, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
-| Q66 | `reachable` chains that survive the loss of a failure domain or region (#134). | Decided: option A (Iteration 46) | Proposals for ArchitectMate's issues #124 and #130–#135 |
+| Q66 | `reachable` chains that survive the loss of a failure domain or region (#134). | Decided: option A (Iteration 46, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
