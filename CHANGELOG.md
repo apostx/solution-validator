@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.45.0](https://github.com/apostx/solution-validator/compare/v0.44.0...v0.45.0) (2026-12-28)
+
+
+### Features
+
+* allowed targets of references (Iteration 45) ([#140](https://github.com/apostx/solution-validator/issues/140)) ([cbb752d](https://github.com/apostx/solution-validator/commit/cbb752d602384c27087ee77d1f39954c13a4be5b))
+
 ## [0.44.0](https://github.com/apostx/solution-validator/compare/v0.43.0...v0.44.0) (2026-12-28)
 
 
