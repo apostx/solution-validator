@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "azure",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "label": "Microsoft Azure",
   "description": "Serverless (Functions, API Management, Cosmos DB, Blob Storage), messaging (Service Bus, Event Hubs, Event Grid), data (Azure SQL Database, Azure Cache for Redis, Azure Files), security (Key Vault keys and secrets, Microsoft Entra ID), web (Application Gateway, Azure Load Balancer, virtual machines, scale sets), containers (AKS), global routing (Traffic Manager, Front Door, DNS records), networking (virtual networks, subnets, route tables, NAT gateways, Azure Firewall, network security groups, private endpoints, peering, VPN and ExpressRoute) and backups (Recovery Services vaults).",
-  "vocabulary": 20,
+  "vocabulary": 22,
   "requires": {
     "core": "^0.2.7"
   },
@@ -3385,7 +3385,16 @@
               "backend": {
                 "type": "string",
                 "title": "Backend",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": [
+                    "azure.aks-cluster",
+                    "azure.api-management",
+                    "azure.function-app",
+                    "azure.vm",
+                    "azure.vm-scale-set"
+                  ]
+                }
               }
             },
             "required": ["backend"]
@@ -3486,7 +3495,10 @@
               "backend": {
                 "type": "string",
                 "title": "Backend",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": ["azure.aks-cluster", "azure.vm", "azure.vm-scale-set"]
+                }
               }
             },
             "required": ["backend"]
@@ -3573,7 +3585,17 @@
               "target": {
                 "type": "string",
                 "title": "Target",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": [
+                    "azure.api-management",
+                    "azure.application-gateway",
+                    "azure.function-app",
+                    "azure.load-balancer",
+                    "azure.traffic-manager-profile",
+                    "azure.vm"
+                  ]
+                }
               }
             },
             "required": ["target"]
@@ -3696,7 +3718,17 @@
               "target": {
                 "type": "string",
                 "title": "Target",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": [
+                    "azure.api-management",
+                    "azure.application-gateway",
+                    "azure.blob-storage",
+                    "azure.function-app",
+                    "azure.load-balancer",
+                    "azure.vm"
+                  ]
+                }
               }
             },
             "required": ["target"]
@@ -3810,7 +3842,19 @@
               "target": {
                 "type": "string",
                 "title": "Target",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": [
+                    "azure.api-management",
+                    "azure.application-gateway",
+                    "azure.blob-storage",
+                    "azure.front-door",
+                    "azure.function-app",
+                    "azure.load-balancer",
+                    "azure.traffic-manager-profile",
+                    "azure.vm"
+                  ]
+                }
               }
             },
             "required": ["target"]

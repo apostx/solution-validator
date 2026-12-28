@@ -9,7 +9,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 21,
+      "vocabulary": 22,
       "packs": [
         {
           "id": "core",
@@ -17,7 +17,7 @@
         },
         {
           "id": "onprem",
-          "version": "0.6.0"
+          "version": "0.7.0"
         }
       ],
       "options": {
@@ -820,7 +820,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 21,
+      "vocabulary": 22,
       "packs": [
         {
           "id": "core",
@@ -828,7 +828,7 @@
         },
         {
           "id": "onprem",
-          "version": "0.6.0"
+          "version": "0.7.0"
         }
       ],
       "options": {
@@ -1631,7 +1631,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 21,
+      "vocabulary": 22,
       "packs": [
         {
           "id": "core",
@@ -1639,7 +1639,7 @@
         },
         {
           "id": "onprem",
-          "version": "0.6.0"
+          "version": "0.7.0"
         }
       ],
       "options": {

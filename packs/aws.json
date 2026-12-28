@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, gateway and interface VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
-  "vocabulary": 20,
+  "vocabulary": 22,
   "requires": {
     "core": "^0.2.7"
   },
@@ -2230,14 +2230,17 @@
         "targets": {
           "type": "array",
           "title": "Targets",
-          "description": "What the name resolves to, in order: load balancers, CloudFront distributions (for example in front of a static site in S3) or API Gateway APIs with a custom domain.",
+          "description": "What the name resolves to, in order: load balancers, CloudFront distributions (for example in front of a static site in S3), API Gateway APIs with a custom domain, EC2 instances with public addresses, or S3 buckets that host a website. Other components cannot be targets.",
           "items": {
             "type": "object",
             "properties": {
               "target": {
                 "type": "string",
                 "title": "Target",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": ["aws.alb", "aws.api-gateway", "aws.cloudfront", "aws.ec2", "aws.s3"]
+                }
               },
               "healthCheck": {
                 "type": "boolean",
@@ -2411,7 +2414,16 @@
               "target": {
                 "type": "string",
                 "title": "Target",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": [
+                    "aws.autoscaling-group",
+                    "aws.ec2",
+                    "aws.ecs-service",
+                    "aws.eks-cluster",
+                    "aws.lambda"
+                  ]
+                }
               }
             },
             "required": ["target"]
