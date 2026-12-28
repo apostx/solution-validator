@@ -46,7 +46,7 @@ The library follows [Semantic Versioning](https://semver.org). The public API is
 
 ## Trait vocabulary
 
-The trait vocabulary version is an integer that grows by one whenever traits or their parameters are added. A pack declares the version it needs (`vocabulary`), and the library loads packs up to its own version. A pack written for an older vocabulary keeps loading as long as the traits it uses still exist; the library never changes what an existing trait parameter means within a major version. Removing a trait or a parameter, or changing its meaning, is a major change of the library. The history of the vocabulary is in [formats.md](formats.md#trait-parameters-vocabulary-20).
+The trait vocabulary version is an integer that grows by one whenever traits or their parameters are added. A pack declares the version it needs (`vocabulary`), and the library loads packs up to its own version. A pack written for an older vocabulary keeps loading as long as the traits it uses still exist; the library never changes what an existing trait parameter means within a major version. Removing a trait or a parameter, or changing its meaning, is a major change of the library. The history of the vocabulary is in [formats.md](formats.md#trait-parameters).
 
 ## Pack versions
 
