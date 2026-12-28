@@ -1471,6 +1471,34 @@
                       "x-component-ref": {
                         "type": "boolean"
                       },
+                      "x-component-types": {
+                        "type": "object",
+                        "properties": {
+                          "types": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "minItems": 1
+                          },
+                          "categories": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "minItems": 1
+                          },
+                          "traits": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "minItems": 1
+                          }
+                        },
+                        "additionalProperties": false,
+                        "minProperties": 1
+                      },
                       "default": {
                         "type": "string"
                       }
@@ -1612,6 +1640,34 @@
                                   },
                                   "x-component-ref": {
                                     "type": "boolean"
+                                  },
+                                  "x-component-types": {
+                                    "type": "object",
+                                    "properties": {
+                                      "types": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "minItems": 1
+                                      },
+                                      "categories": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "minItems": 1
+                                      },
+                                      "traits": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "minItems": 1
+                                      }
+                                    },
+                                    "additionalProperties": false,
+                                    "minProperties": 1
                                   },
                                   "default": {
                                     "type": "string"
@@ -1760,6 +1816,34 @@
                                               "x-component-ref": {
                                                 "type": "boolean"
                                               },
+                                              "x-component-types": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "types": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "string"
+                                                    },
+                                                    "minItems": 1
+                                                  },
+                                                  "categories": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "string"
+                                                    },
+                                                    "minItems": 1
+                                                  },
+                                                  "traits": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "string"
+                                                    },
+                                                    "minItems": 1
+                                                  }
+                                                },
+                                                "additionalProperties": false,
+                                                "minProperties": 1
+                                              },
                                               "default": {
                                                 "type": "string"
                                               }
@@ -1901,6 +1985,34 @@
                                                   },
                                                   "x-component-ref": {
                                                     "type": "boolean"
+                                                  },
+                                                  "x-component-types": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "types": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "string"
+                                                        },
+                                                        "minItems": 1
+                                                      },
+                                                      "categories": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "string"
+                                                        },
+                                                        "minItems": 1
+                                                      },
+                                                      "traits": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "string"
+                                                        },
+                                                        "minItems": 1
+                                                      }
+                                                    },
+                                                    "additionalProperties": false,
+                                                    "minProperties": 1
                                                   },
                                                   "default": {
                                                     "type": "string"
@@ -2112,6 +2224,34 @@
                                       "x-component-ref": {
                                         "type": "boolean"
                                       },
+                                      "x-component-types": {
+                                        "type": "object",
+                                        "properties": {
+                                          "types": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "minItems": 1
+                                          },
+                                          "categories": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "minItems": 1
+                                          },
+                                          "traits": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "minItems": 1
+                                          }
+                                        },
+                                        "additionalProperties": false,
+                                        "minProperties": 1
+                                      },
                                       "default": {
                                         "type": "string"
                                       }
@@ -2253,6 +2393,34 @@
                                           },
                                           "x-component-ref": {
                                             "type": "boolean"
+                                          },
+                                          "x-component-types": {
+                                            "type": "object",
+                                            "properties": {
+                                              "types": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string"
+                                                },
+                                                "minItems": 1
+                                              },
+                                              "categories": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string"
+                                                },
+                                                "minItems": 1
+                                              },
+                                              "traits": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "string"
+                                                },
+                                                "minItems": 1
+                                              }
+                                            },
+                                            "additionalProperties": false,
+                                            "minProperties": 1
                                           },
                                           "default": {
                                             "type": "string"

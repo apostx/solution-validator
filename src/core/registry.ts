@@ -17,7 +17,7 @@ import {
   type PortDefinition,
   type TypeDefinition,
 } from "./pack-schema";
-import type { PropertySchema, PropertySchemas } from "./property-schema";
+import type { AllowedComponents, PropertySchema, PropertySchemas } from "./property-schema";
 import { issuesToFindings, validateSchema } from "./schema-issues";
 import { satisfies } from "./semver";
 import {
@@ -451,6 +451,29 @@ function checkType(
   (type.required ?? []).forEach((name, i) => {
     if (!(name in properties)) unknown(`${base}/required/${i}`, "property", name);
   });
+  // The types, categories and traits that references may name must exist.
+  const checkAllowed = (schema: unknown, path: string): void => {
+    if (typeof schema !== "object" || schema === null) return;
+    const node = schema as Record<string, unknown>;
+    const allowed = node["x-component-types"] as AllowedComponents | undefined;
+    const at = `${path}/x-component-types`;
+    allowed?.types?.forEach((id, i) => {
+      if (!isVisible("type", id)) unknown(`${at}/types/${i}`, "type", id);
+    });
+    allowed?.categories?.forEach((id, i) => {
+      if (!isVisible("category", id)) unknown(`${at}/categories/${i}`, "category", id);
+    });
+    allowed?.traits?.forEach((id, i) => {
+      if (!isTraitId(id)) unknown(`${at}/traits/${i}`, "trait", id);
+    });
+    checkAllowed(node.items, `${path}/items`);
+    for (const [name, child] of Object.entries((node.properties as object | undefined) ?? {})) {
+      checkAllowed(child, `${path}/properties/${name}`);
+    }
+  };
+  for (const [name, schema] of Object.entries(properties)) {
+    checkAllowed(schema, `${base}/properties/${name}`);
+  }
 
   for (const slot of bindingSlots(traits)) {
     const path = `${base}/traits/${slot.trait}/${slot.parameter}`;

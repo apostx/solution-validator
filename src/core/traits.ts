@@ -48,8 +48,10 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  * - 21: `endpoint.privateServiceAccess`, for endpoints that private service access does not
  *   reach, and `traffic-filter.zoneMembers`, for filters that apply to every component of the
  *   zones they target.
+ * - 22: the `x-component-types` property-schema keyword: the types, categories or traits of
+ *   the components a reference may name, such as a DNS record's targets.
  */
-export const TRAIT_VOCABULARY_VERSION = 21;
+export const TRAIT_VOCABULARY_VERSION = 22;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
