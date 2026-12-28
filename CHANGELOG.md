@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.49.0](https://github.com/apostx/solution-validator/compare/v0.48.0...v0.49.0) (2026-12-28)
+
+
+### Features
+
+* encryption in transit along a chain (Iteration 49) ([#149](https://github.com/apostx/solution-validator/issues/149)) ([0ba2bde](https://github.com/apostx/solution-validator/commit/0ba2bde409fac2198d3e0551a91bfad8c011f473))
+
 ## [0.48.0](https://github.com/apostx/solution-validator/compare/v0.47.0...v0.48.0) (2026-12-28)
 
 
