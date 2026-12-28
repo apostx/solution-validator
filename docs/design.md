@@ -558,6 +558,15 @@ After Iteration 46 the owner asked for ten more proposals and approved the recom
   - **Option A (recommended):** a file server (NFS or SMB), a storage array that replicates to another site (`replicas`, one-way), and a backup server that covers other components (the `backup` trait, as AWS Backup does). Existing traits only.
   - **Option B:** no new types.
 
+### Implementation notes (Iteration 51)
+
+The owner approved the recommended option of Q71.
+
+- **`gcp.kms-key`** (Cloud KMS key, category `security`): the `key` trait, managed in the location of its key ring, a `rotation` control (a rotation period is set), and the levels `decrypt` and `encrypt-decrypt`, as for the other providers' keys (the Decrypter and Encrypter/Decrypter roles). Terraform: `google_kms_crypto_key`; the key ring, the rotation period and the service agents' roles are notes.
+- **`gcp.secret`** (Secret Manager secret, category `security`): `read`, `write` and `read-write` levels (Secret Accessor and Secret Version Adder), always encrypted, global with automatic replication (the default) or in one `location`, and a `rotation` control for a rotation schedule. Terraform: `google_secret_manager_secret`.
+- **Customer-managed keys:** Firestore, Cloud Storage, Cloud SQL, Pub/Sub topics and secrets gain a `kmsKey` reference, limited to Cloud KMS keys (`x-component-types`). Their `encryption` uses `keyUsedBy: "service"`: Google's services encrypt and decrypt through their service agents, so callers need no grant on the key, and `least-privilege` counts a caller's grant on it as unused. The service agent's role on the key is not modeled. Terraform: `kms_key_name` on topics, `encryption_key_name` on Cloud SQL, and `encryption` and `cmek_config` blocks on buckets and Firestore databases, only when a key is set.
+- **Results:** no fixture or demo uses the new types or properties; only pack versions change.
+
 ### Implementation notes (Iteration 50)
 
 The owner approved the recommended option of Q70.
@@ -1194,7 +1203,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q68 | A `least-privilege` requirement: grants no broader than the intents need. | Decided: option A (Iteration 48, done) | Proposals for Iterations 47–56 |
 | Q69 | Encryption in transit along a chain: encrypted ports and `reachable` with `encryptedInTransit`. | Decided: option A (Iteration 49, done) | Proposals for Iterations 47–56 |
 | Q70 | `missing` on requirement results: the unset properties that made them undecidable. | Decided: option A (Iteration 50, done) | Proposals for Iterations 47–56 |
-| Q71 | Google Cloud keys and secrets, and customer-managed keys for its stores. | Decided: option A (Iteration 51) | Proposals for Iterations 47–56 |
+| Q71 | Google Cloud keys and secrets, and customer-managed keys for its stores. | Decided: option A (Iteration 51, done) | Proposals for Iterations 47–56 |
 | Q72 | Google Cloud peering, Cloud Router, HA VPN and Cloud Interconnect. | Decided: option A (Iteration 52) | Proposals for Iterations 47–56 |
 | Q73 | Google Cloud GKE, Memorystore and Private Service Connect. | Decided: option A (Iteration 53) | Proposals for Iterations 47–56 |
 | Q74 | AWS Global Accelerator and Aurora. | Decided: option A (Iteration 54) | Proposals for Iterations 47–56 |

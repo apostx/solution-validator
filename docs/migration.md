@@ -27,6 +27,7 @@ So far, results have only gained fields; none has been removed or renamed.
 | 0.48.0 | The `least-privilege` requirement (`GRANTS_MINIMAL`, `GRANT_UNUSED`, `GRANT_BROADER`, `GRANT_USE_UNKNOWN`, `GRANTS_NONE`, `GRANTS_NOT_MODELED`), with `items` per component. | Handle `type: "least-privilege"` if you list requirement types. |
 | 0.49.0 | `reachable` requirements accept `encryptedInTransit` (`CHAIN_ENCRYPTED`, `HOP_NOT_ENCRYPTED`, `HOP_ENCRYPTION_UNKNOWN`). Port definitions may say whether they are `encrypted` (vocabulary 24); the official `core` 0.2.9, `aws` 0.27.0 and `azure` 0.17.0 packs do. | Nothing, unless you use it; no result changed. |
 | 0.50.0 | `undecidable` requirement results and items have `missing`, the unset properties that made them undecidable. `MissingProperty` is exported. | Nothing; read it to ask for the settings that would decide a result. |
+| 0.51.0 | The `gcp` pack 0.5.0 adds `gcp.kms-key` and `gcp.secret`, and a `kmsKey` property on Firestore, Cloud Storage, Cloud SQL and Pub/Sub topics. | Nothing; set `kmsKey` to model customer-managed keys. |
 
 ## Verdicts that fixes changed
 
