@@ -50,8 +50,10 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  *   zones they target.
  * - 22: the `x-component-types` property-schema keyword: the types, categories or traits of
  *   the components a reference may name, such as a DNS record's targets.
+ * - 23: `redundancy.reachedThrough`: managed services that clients reach through the zones they
+ *   are placed in, such as a file system's mount targets.
  */
-export const TRAIT_VOCABULARY_VERSION = 22;
+export const TRAIT_VOCABULARY_VERSION = 23;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });
@@ -401,6 +403,12 @@ export const TraitParameters = {
        * `false`: the provider runs it in one failure domain.
        */
       managed: Type.Optional(bindable(Type.Boolean())),
+      /**
+       * `placement`: clients reach a managed component through the zones it is placed in, as
+       * through a file system's mount targets, so it survives the loss of a failure domain only
+       * when those zones span two or more.
+       */
+      reachedThrough: Type.Optional(Type.Literal("placement")),
       /**
        * Whether instances run in every zone the component is placed in. `false`: one instance
        * runs in one of them, as for a single virtual machine or a database without a standby.

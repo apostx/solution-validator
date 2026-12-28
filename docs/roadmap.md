@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–46 are done; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 48** (Iterations 0–47 are done; 48–56 are approved; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -79,6 +79,16 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 44 | Fixes for ArchitectMate's availability and key issues | 0.44.0 | Q62, Q63, Q64 | Done |
 | 45 | Allowed targets of references | 0.45.0 | Q65 | Done |
 | 46 | Chains that survive a failure | 0.46.0 | Q66 | Done |
+| 47 | Managed services reached through their placement | 0.47.0 | Q67 | Done |
+| 48 | Least privilege | 0.48.0 | Q68 | Approved |
+| 49 | Encryption in transit along a chain | 0.49.0 | Q69 | Approved |
+| 50 | What would decide an undecidable result | 0.50.0 | Q70 | Approved |
+| 51 | Google Cloud security | 0.51.0 | Q71 | Approved |
+| 52 | Google Cloud peering and hybrid connectivity | 0.52.0 | Q72 | Approved |
+| 53 | Google Cloud containers, caching and private endpoints | 0.53.0 | Q73 | Approved |
+| 54 | AWS global services | 0.54.0 | Q74 | Approved |
+| 55 | Azure app hosting | 0.55.0 | Q75 | Approved |
+| 56 | On-premises storage and backups | 0.56.0 | Q76 | Approved |
 
 ### Iteration 0 — Foundations
 
@@ -463,6 +473,21 @@ Approved with the recommended option of Q66 (#134).
 
 - **Library:** `reachable` with `survives: "zone"` or `"region"` requires a working chain after the loss of each failure domain or region that the chains run in.
 - **Demo:** a shop that survives the loss of a region.
+
+### Iterations 47–56 (approved)
+
+The owner approved the recommended option of Q67 to Q76 in advance; [design.md](design.md#proposals-for-iterations-4756-q67q76-approved-option-a) has the details. Each iteration gets its own section here when it is done.
+
+- **47 (done):** a managed type that clients reach through its placement (`redundancy.reachedThrough`); the EFS file system (#142).
+- **48:** the `least-privilege` requirement (`GRANT_UNUSED`, `GRANT_BROADER`).
+- **49:** encrypted ports and `reachable` with `encryptedInTransit`.
+- **50:** `missing` on requirement results.
+- **51:** Cloud KMS keys, Secret Manager and customer-managed keys in the `gcp` pack.
+- **52:** VPC Network Peering, Cloud Router, HA VPN and Cloud Interconnect in the `gcp` pack.
+- **53:** GKE, Memorystore and Private Service Connect in the `gcp` pack.
+- **54:** Global Accelerator and Aurora in the `aws` pack.
+- **55:** App Service and Container Apps in the `azure` pack.
+- **56:** file servers, storage arrays and backup servers in the `onprem` pack.
 
 ## Backlog (not scheduled; each item needs approval)
 

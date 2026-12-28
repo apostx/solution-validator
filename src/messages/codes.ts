@@ -1141,6 +1141,16 @@ export const EVIDENCE_CODES = {
     template: "The provider runs {component} across failure domains.",
     description: "The type, or the component's setting, makes it a managed, multi-domain service.",
   },
+  REACHED_THROUGH: {
+    template: "Clients reach {component} in: {domains}.",
+    description:
+      "The type is reached through the zones it is placed in, as a file system through its mount targets, and they span two or more failure domains.",
+  },
+  REACHED_IN_ONE_DOMAIN: {
+    template: "Clients reach {component} only in {domains}, though it keeps its data in more.",
+    description:
+      "The type is reached through the zones it is placed in, as a file system through its mount targets, and they are all in one failure domain.",
+  },
   NOT_MANAGED: {
     template: "The provider runs {component} in one failure domain.",
     description:

@@ -523,6 +523,49 @@ ArchitectMate reported seven issues against 0.31.0 to 0.42.0; all of them still 
   - **Option A (recommended):** `reachable` with `survives: "zone"` or `"region"`: for each failure domain (or region) that a component of a working chain runs in, a working chain must remain without the components that its loss takes down. A forwarder keeps only the routes that `failover` counts: a surviving target, and a health check when the route is not the only one left. Evidence: `SURVIVES_FAILURE` per failure, or `CHAIN_LOST` for the failure that leaves no chain.
   - **Option B:** a `failover` option that follows each target's chain to a selector. It would duplicate `reachable`'s path search and its options (`via`, `private`).
 
+### Proposals for Iterations 47–56 (Q67–Q76, Approved: option A)
+
+After Iteration 46 the owner asked for ten more proposals and approved the recommended option of each in advance. Each one is an iteration of its own, in this order.
+
+- **Q67, managed services reached through their placement (#142, Iteration 47).** A Regional EFS file system keeps its data in several zones, but clients reach it through mount targets in the subnets it is placed in. `redundant` passes for it with mount targets in one zone, or in none.
+  - **Option A (recommended):** a type-level `redundancy.reachedThrough: "placement"` (vocabulary 23). A managed component of such a type is `managed` only when its placement spans two or more failure domains. With one, it is `single` (`REACHED_IN_ONE_DOMAIN`), and without placement, `undecidable`, as for other components that are not placed. The `aws` pack's EFS file system uses it.
+  - **Option B:** say in the documentation that `redundant` covers the data only.
+- **Q68, least privilege (Iteration 48).** Nothing checks that grants are no broader than the intents need, which is a common security exercise.
+  - **Option A (recommended):** a `least-privilege` requirement for the selected principals. It fails when a grant names a resource that none of the principal's passing or undecidable intents uses (`GRANT_UNUSED`). It also fails when a grant's level allows actions those intents do not perform while a narrower level of the same type would allow all of them (`GRANT_BROADER`). It is `undecidable` when the grants are not known. No new findings, so existing results do not change.
+  - **Option B:** warnings in the `access` analysis. They would change existing results and are noisy for designs that grant broadly on purpose.
+- **Q69, encryption in transit along a chain (Iteration 49).** The `encryption-in-transit` control can be required per component, but not for the hops of a chain.
+  - **Option A (recommended):** port definitions gain `encrypted` (pack format, vocabulary 23; `core` marks `https`, `ssh`, `amqps` and `ldaps`, and `aws.dax-tls` too). `reachable` gains `encryptedInTransit: true`. Every intent of the chain must use an encrypted port, stated or implied by the target's only port, or reach a target whose `encryption-in-transit` control is on. A hop that does neither fails the requirement (`HOP_NOT_ENCRYPTED`); an unknown port or control makes it `undecidable`.
+  - **Option B:** keep checking the control per component with `configured`.
+- **Q70, what would decide an undecidable result (Iteration 50).** An undecidable requirement says why in its evidence, but consumers must collect the unset properties from the evidence's parameters.
+  - **Option A (recommended):** requirement results and their items gain `missing`, the `{ component, property }` pairs whose unset values made the result `undecidable`, sorted and without repeats. Their source is the evidence `PROPERTY_UNSET`. Evidence and verdicts do not change.
+  - **Option B:** document the evidence parameters instead.
+- **Q71, Google Cloud security (Iteration 51).** The `gcp` pack has no keys or secrets, so `encrypted` with `customerManagedKey` cannot pass on Google Cloud.
+  - **Option A (recommended):** `gcp.kms-key` (the `key` trait, IAM roles, rotation) and `gcp.secret` (Secret Manager). Cloud Storage, Firestore, Cloud SQL and Pub/Sub get customer-managed keys (CMEK). Google's services use them with their own service agents (`keyUsedBy: service`), so callers need no grant on the key.
+  - **Option B:** no new types.
+- **Q72, Google Cloud peering and hybrid connectivity (Iteration 52).** The other cloud packs connect networks; the `gcp` pack does not.
+  - **Option A (recommended):** VPC Network Peering (a network link, not transitive), Cloud Router (learned routes), HA VPN tunnels over the internet and Cloud Interconnect attachments, with the existing `network-link` and `router` traits. The engine is unchanged.
+  - **Option B:** leave hybrid designs to the other packs.
+- **Q73, Google Cloud containers, caching and private endpoints (Iteration 53).**
+  - **Option A (recommended):** a GKE cluster (a group whose nodes run in its zones; regional or zonal), Memorystore for Redis (the standard tier with a replica in another zone) and Private Service Connect endpoints (the `private-endpoint` trait). The engine is unchanged.
+  - **Option B:** no new types.
+- **Q74, AWS global services (Iteration 54).** Multi-region designs on AWS need a global entry point other than DNS and a relational database across regions.
+  - **Option A (recommended):** AWS Global Accelerator, a global forwarder with health checks and one endpoint group per region, and an Aurora cluster: writer and readers spread over zones, a global database with secondary regions (`replicaRegions`), backups, encryption and controls. The engine is unchanged.
+  - **Option B:** no new types.
+- **Q75, Azure app hosting (Iteration 55).** `azure.function-app` stands for App Service as well, so a web app is modeled as a function app.
+  - **Option A (recommended):** `azure.app-service`, a web app with VNet integration, private endpoints, zone redundancy and managed identity, and `azure.container-app`, an app in a Container Apps environment placed in a subnet. Existing traits only.
+  - **Option B:** keep the function app for both.
+- **Q76, on-premises storage and backups (Iteration 56).** The `onprem` pack has servers and databases, but no file storage or backup system.
+  - **Option A (recommended):** a file server (NFS or SMB), a storage array that replicates to another site (`replicas`, one-way), and a backup server that covers other components (the `backup` trait, as AWS Backup does). Existing traits only.
+  - **Option B:** no new types.
+
+### Implementation notes (Iteration 47)
+
+The owner approved the recommended option of Q67 (#142).
+
+- **`redundancy.reachedThrough: "placement"`** (vocabulary 23) marks a managed type that clients reach through the zones it is placed in. When `managed` is `true`, the availability analysis also reads the component's placement, as for a component that is not managed. With two or more failure domains the fact stays `managed` and adds `REACHED_THROUGH`. With one it is `single` in that domain (`REACHED_IN_ONE_DOMAIN`), so `redundant` fails and `survives` counts it as down when that domain fails. Without placement it is `undecidable` (`NOT_PLACED`), as for components that are not managed. A domain that is not known keeps it `undecidable` too.
+- **The `aws` pack 0.26.0** uses it for the EFS file system: its placement stands for its mount targets. One Zone storage (`regional: false`) is unchanged.
+- **Results:** the demos and fixtures with a file system place it in two zones, so they only gain `REACHED_THROUGH`.
+
 ### Implementation notes (Iteration 46)
 
 The owner approved the recommended option of Q66 (#134).
@@ -1118,3 +1161,13 @@ Today traffic between two networks only goes through the internet: a private end
 | Q64 | One-way replication to the components `replicas` names (#131). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q65 | Allowed targets of a component reference, such as a DNS record's targets (#133). | Decided: option A (Iteration 45, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q66 | `reachable` chains that survive the loss of a failure domain or region (#134). | Decided: option A (Iteration 46, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
+| Q67 | Managed services that clients reach through their placement, such as EFS mount targets (#142). | Decided: option A (Iteration 47, done) | Proposals for Iterations 47–56 |
+| Q68 | A `least-privilege` requirement: grants no broader than the intents need. | Decided: option A (Iteration 48) | Proposals for Iterations 47–56 |
+| Q69 | Encryption in transit along a chain: encrypted ports and `reachable` with `encryptedInTransit`. | Decided: option A (Iteration 49) | Proposals for Iterations 47–56 |
+| Q70 | `missing` on requirement results: the unset properties that made them undecidable. | Decided: option A (Iteration 50) | Proposals for Iterations 47–56 |
+| Q71 | Google Cloud keys and secrets, and customer-managed keys for its stores. | Decided: option A (Iteration 51) | Proposals for Iterations 47–56 |
+| Q72 | Google Cloud peering, Cloud Router, HA VPN and Cloud Interconnect. | Decided: option A (Iteration 52) | Proposals for Iterations 47–56 |
+| Q73 | Google Cloud GKE, Memorystore and Private Service Connect. | Decided: option A (Iteration 53) | Proposals for Iterations 47–56 |
+| Q74 | AWS Global Accelerator and Aurora. | Decided: option A (Iteration 54) | Proposals for Iterations 47–56 |
+| Q75 | Azure App Service web apps and Container Apps. | Decided: option A (Iteration 55) | Proposals for Iterations 47–56 |
+| Q76 | On-premises file servers, storage arrays and backup servers. | Decided: option A (Iteration 56) | Proposals for Iterations 47–56 |

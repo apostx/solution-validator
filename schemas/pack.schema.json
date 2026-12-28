@@ -1087,6 +1087,10 @@
                       }
                     ]
                   },
+                  "reachedThrough": {
+                    "type": "string",
+                    "const": "placement"
+                  },
                   "spread": {
                     "anyOf": [
                       {
