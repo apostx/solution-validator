@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 51** (Iterations 0–50 are done; 51–56 are approved; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 52** (Iterations 0–51 are done; 52–56 are approved; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -83,7 +83,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 48 | Least privilege | 0.48.0 | Q68 | Done |
 | 49 | Encryption in transit along a chain | 0.49.0 | Q69 | Done |
 | 50 | What would decide an undecidable result | 0.50.0 | Q70 | Done |
-| 51 | Google Cloud security | 0.51.0 | Q71 | Approved |
+| 51 | Google Cloud security | 0.51.0 | Q71 | Done |
 | 52 | Google Cloud peering and hybrid connectivity | 0.52.0 | Q72 | Approved |
 | 53 | Google Cloud containers, caching and private endpoints | 0.53.0 | Q73 | Approved |
 | 54 | AWS global services | 0.54.0 | Q74 | Approved |
@@ -482,7 +482,7 @@ The owner approved the recommended option of Q67 to Q76 in advance; [design.md](
 - **48 (done):** the `least-privilege` requirement (`GRANT_UNUSED`, `GRANT_BROADER`).
 - **49 (done):** encrypted ports and `reachable` with `encryptedInTransit`.
 - **50 (done):** `missing` on requirement results.
-- **51:** Cloud KMS keys, Secret Manager and customer-managed keys in the `gcp` pack.
+- **51 (done):** Cloud KMS keys, Secret Manager and customer-managed keys in the `gcp` pack.
 - **52:** VPC Network Peering, Cloud Router, HA VPN and Cloud Interconnect in the `gcp` pack.
 - **53:** GKE, Memorystore and Private Service Connect in the `gcp` pack.
 - **54:** Global Accelerator and Aurora in the `aws` pack.
