@@ -1,7 +1,7 @@
 {
   "id": "encrypted-orders",
   "title": "Encrypted orders (KMS, Secrets Manager)",
-  "description": "An orders API whose table, audit queue, report bucket and database credentials are encrypted with one customer-managed KMS key. The handler has grants on the data and on the key, and reads the credentials from Secrets Manager instead of keeping them in code. The reporter has grants on the table and the bucket but not on the key, so its reads and writes fail: give it encrypt-decrypt on data-key (Properties tab) and watch the Task tab. The bucket allows public reads, but anonymous callers cannot use the key, so nothing is exposed; remove the bucket's key to see it exposed.",
+  "description": "An orders API whose table, audit queue, report bucket and database credentials are encrypted with one customer-managed KMS key. The handler has grants on the data and on the key, and reads the credentials from Secrets Manager instead of keeping them in code. The reporter has grants on the table and the bucket but not on the key, so its reads and writes fail: give it encrypt-decrypt on data-key (Properties tab) and watch the Task tab. The bucket allows public reads, but anonymous callers cannot use the key, so nothing is exposed; remove the bucket's key to see it exposed. The handler only writes orders but has read-write access to them, which the least-privilege requirement flags: make it write.",
   "packs": ["core", "aws"],
   "solution": {
     "schemaVersion": 1,
@@ -291,6 +291,14 @@
         },
         "to": {
           "category": "data-store"
+        }
+      },
+      {
+        "id": "r7",
+        "type": "least-privilege",
+        "description": "The functions hold only the grants they need.",
+        "select": {
+          "type": "aws.lambda"
         }
       }
     ]

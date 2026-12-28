@@ -589,7 +589,11 @@ export function authenticatorOf(component: Component, type: ComponentType): stri
  * service itself). A component without a key uses a provider-managed one, which needs no
  * permission of its own.
  */
-function encryptionKey(
+/**
+ * The customer-managed key a caller needs a grant on to perform the action on the component,
+ * if any.
+ */
+export function encryptionKey(
   context: AccessContext,
   component: Component,
   type: ComponentType,

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 48** (Iterations 0–47 are done; 48–56 are approved; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 49** (Iterations 0–48 are done; 49–56 are approved; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -80,7 +80,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 45 | Allowed targets of references | 0.45.0 | Q65 | Done |
 | 46 | Chains that survive a failure | 0.46.0 | Q66 | Done |
 | 47 | Managed services reached through their placement | 0.47.0 | Q67 | Done |
-| 48 | Least privilege | 0.48.0 | Q68 | Approved |
+| 48 | Least privilege | 0.48.0 | Q68 | Done |
 | 49 | Encryption in transit along a chain | 0.49.0 | Q69 | Approved |
 | 50 | What would decide an undecidable result | 0.50.0 | Q70 | Approved |
 | 51 | Google Cloud security | 0.51.0 | Q71 | Approved |
@@ -479,7 +479,7 @@ Approved with the recommended option of Q66 (#134).
 The owner approved the recommended option of Q67 to Q76 in advance; [design.md](design.md#proposals-for-iterations-4756-q67q76-approved-option-a) has the details. Each iteration gets its own section here when it is done.
 
 - **47 (done):** a managed type that clients reach through its placement (`redundancy.reachedThrough`); the EFS file system (#142).
-- **48:** the `least-privilege` requirement (`GRANT_UNUSED`, `GRANT_BROADER`).
+- **48 (done):** the `least-privilege` requirement (`GRANT_UNUSED`, `GRANT_BROADER`).
 - **49:** encrypted ports and `reachable` with `encryptedInTransit`.
 - **50:** `missing` on requirement results.
 - **51:** Cloud KMS keys, Secret Manager and customer-managed keys in the `gcp` pack.

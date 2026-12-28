@@ -22,6 +22,7 @@ it("keeps the public runtime exports", () => {
     "FailoverRequirement",
     "Intent",
     "LIBRARY_NAME",
+    "LeastPrivilegeRequirement",
     "NotReachableRequirement",
     "Pack",
     "PortDefinition",

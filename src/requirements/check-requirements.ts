@@ -6,6 +6,7 @@ import {
   checkAuthorization,
   checkConnectivity,
   checkForwarding,
+  encryptionKey,
   endpointPorts,
   routeAllowed,
 } from "../analysis/checks/access-checks";
@@ -33,6 +34,7 @@ import type {
   ConfiguredRequirement,
   EncryptedRequirement,
   FailoverRequirement,
+  LeastPrivilegeRequirement,
   NotReachableRequirement,
   ReachableRequirement,
   RecoverableRequirement,
@@ -69,7 +71,7 @@ export interface RequirementResult {
   chain?: ChainStep[];
   /**
    * For requirements that check each matching component on its own (`redundant` without
-   * `together`, `failover`, `encrypted`, `recoverable` and `configured`): one item per matching
+   * `together`, `failover`, `encrypted`, `recoverable`, `configured` and `least-privilege`): one item per matching
    * component, sorted by id, with its own verdict and evidence; empty when nothing matches.
    * The requirement's verdict combines theirs, and its evidence is theirs in order. Consumers
    * can use them to credit a requirement that some components meet. Absent when the
@@ -318,6 +320,8 @@ function checkRequirement(context: RequirementContext, requirement: SingleRequir
       return checkRecoverable(context, requirement);
     case "encrypted":
       return checkEncrypted(context, requirement);
+    case "least-privilege":
+      return checkLeastPrivilege(context, requirement);
     case "configured":
       return checkConfigured(context, requirement);
   }
@@ -1288,6 +1292,115 @@ function checkConfigured(context: RequirementContext, requirement: ConfiguredReq
       return { component: component.id, verdict: combineVerdicts(verdicts), evidence };
     }),
   );
+}
+
+/** Every selected component holds only the grants its intents need, at the narrowest level. */
+function checkLeastPrivilege(
+  context: RequirementContext,
+  requirement: LeastPrivilegeRequirement,
+): Outcome {
+  const matches = selectComponents(context.model, requirement.select);
+  if (matches.length === 0) return nothingSelected(requirement.select);
+  return fromItems(
+    matches.map((component) => ({ component: component.id, ...privilegeOf(context, component) })),
+  );
+}
+
+function privilegeOf(context: RequirementContext, component: Component): Outcome {
+  const name = { component: component.id };
+  const type = context.model.getType(component);
+  if (!type) {
+    return {
+      verdict: "undecidable",
+      evidence: [createEvidence("GRANTS_NOT_MODELED", { ...name, type: component.type })],
+    };
+  }
+  const principal = type.traits.principal;
+  if (!principal) return { verdict: "pass", evidence: [createEvidence("GRANTS_NONE", name)] };
+  const grants = context.access.resolver.resolve(component, type, principal.grants);
+  if (!grants.known) return { verdict: "undecidable", evidence: grants.evidence };
+  const items = stringFieldItems(grants.value, principal.resourceField ?? "resource");
+  if (!items) {
+    return { verdict: "undecidable", evidence: invalidValue(component, principal.grants).evidence };
+  }
+  if (items.length === 0) {
+    return { verdict: "pass", evidence: [...grants.evidence, createEvidence("GRANTS_NONE", name)] };
+  }
+
+  // What the component's intents do on each resource, and on the keys those resources use.
+  const needs = new Map<string, { actions: Set<string>; unknown: boolean }>();
+  const need = (id: string) => {
+    const entry = needs.get(id) ?? { actions: new Set<string>(), unknown: false };
+    needs.set(id, entry);
+    return entry;
+  };
+  for (const intent of context.model.intents) {
+    if (intent.from !== component.id) continue;
+    const entry = need(intent.to);
+    if (intent.action === undefined) {
+      entry.unknown = true;
+      continue;
+    }
+    entry.actions.add(intent.action);
+    const target = context.model.getComponent(intent.to);
+    const targetType = target ? context.model.getType(target) : undefined;
+    const key =
+      target && targetType
+        ? encryptionKey(context.access, target, targetType, intent.action)
+        : undefined;
+    if (key) need(key.id).actions.add(intent.action);
+  }
+
+  const accessField = principal.accessField ?? "access";
+  const evidence: Evidence[] = [...grants.evidence];
+  const verdicts: Verdict[] = [];
+  for (const { item, field: resource } of items) {
+    const params = { ...name, resource };
+    const used = needs.get(resource);
+    if (!used) {
+      verdicts.push("fail");
+      evidence.push(createEvidence("GRANT_UNUSED", params));
+      continue;
+    }
+    if (used.unknown) {
+      verdicts.push("undecidable");
+      evidence.push(createEvidence("GRANT_USE_UNKNOWN", params));
+      continue;
+    }
+    const target = context.model.getComponent(resource);
+    const targetType = target ? context.model.getType(target) : undefined;
+    const levels = targetType?.traits["access-controlled"]?.levels ?? {};
+    const access = item[accessField];
+    const allowed = typeof access === "string" ? levels[access] : undefined;
+    const actions = [...used.actions].sort(compareStrings);
+    // A level that allows less than the grant's, and still everything the intents do.
+    const narrower = allowed
+      ? Object.entries(levels)
+          .filter(
+            ([, other]) =>
+              other.length < allowed.length &&
+              other.every((action) => allowed.includes(action)) &&
+              actions.every((action) => other.includes(action)),
+          )
+          .sort(([a, x], [b, y]) => x.length - y.length || compareStrings(a, b))[0]
+      : undefined;
+    if (narrower) {
+      verdicts.push("fail");
+      evidence.push(
+        createEvidence("GRANT_BROADER", {
+          ...params,
+          access: String(access),
+          narrower: narrower[0],
+          actions: actions.join(", "),
+        }),
+      );
+      continue;
+    }
+    verdicts.push("pass");
+  }
+  const verdict = combineVerdicts(verdicts);
+  if (verdict === "pass") evidence.push(createEvidence("GRANTS_MINIMAL", name));
+  return { verdict, evidence };
 }
 
 interface AvailabilityView {

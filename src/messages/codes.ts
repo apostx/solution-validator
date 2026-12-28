@@ -859,6 +859,35 @@ export const EVIDENCE_CODES = {
     template: "{from} has no grant on {to} that allows {action}.",
     description: "None of the source's grants allows the action on the target.",
   },
+  GRANTS_NONE: {
+    template: "{component} holds no grants.",
+    description: "The component is not a principal, or its grants are empty.",
+  },
+  GRANTS_MINIMAL: {
+    template: "{component} holds only the grants its intents need, each at the narrowest level.",
+    description:
+      "Every grant names a resource that one of the component's intents uses, and no narrower access level of the resource allows all the actions they perform.",
+  },
+  GRANT_UNUSED: {
+    template: "{component} has a grant on {resource} that none of its intents uses.",
+    description:
+      "No intent of the component goes to the resource, or to a store encrypted with the key, so the grant is not needed.",
+  },
+  GRANT_BROADER: {
+    template:
+      "{component} has {access} access to {resource}, but {narrower} allows what its intents do: {actions}.",
+    description:
+      "A narrower access level of the resource allows every action the component's intents perform on it.",
+  },
+  GRANT_USE_UNKNOWN: {
+    template:
+      "Whether {component} needs its grant on {resource} is not known: an intent to it names no action.",
+    description: "An intent of the component to the resource names no action.",
+  },
+  GRANTS_NOT_MODELED: {
+    template: "The grants of {component} cannot be checked: its type {type} is not known.",
+    description: "The component's type is not known, so neither are its grants.",
+  },
   NOT_PRINCIPAL: {
     template: "{from} has no identity that can be granted access.",
     description: "The source is not a principal, so only public access could allow the action.",

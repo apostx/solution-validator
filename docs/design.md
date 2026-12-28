@@ -531,7 +531,7 @@ After Iteration 46 the owner asked for ten more proposals and approved the recom
   - **Option A (recommended):** a type-level `redundancy.reachedThrough: "placement"` (vocabulary 23). A managed component of such a type is `managed` only when its placement spans two or more failure domains. With one, it is `single` (`REACHED_IN_ONE_DOMAIN`), and without placement, `undecidable`, as for other components that are not placed. The `aws` pack's EFS file system uses it.
   - **Option B:** say in the documentation that `redundant` covers the data only.
 - **Q68, least privilege (Iteration 48).** Nothing checks that grants are no broader than the intents need, which is a common security exercise.
-  - **Option A (recommended):** a `least-privilege` requirement for the selected principals. It fails when a grant names a resource that none of the principal's passing or undecidable intents uses (`GRANT_UNUSED`). It also fails when a grant's level allows actions those intents do not perform while a narrower level of the same type would allow all of them (`GRANT_BROADER`). It is `undecidable` when the grants are not known. No new findings, so existing results do not change.
+  - **Option A (recommended):** a `least-privilege` requirement for the selected principals. It fails when a grant names a resource that none of the principal's intents uses (`GRANT_UNUSED`). It also fails when a grant's level allows actions those intents do not perform while a narrower level of the same type would allow all of them (`GRANT_BROADER`). It is `undecidable` when the grants are not known. No new findings, so existing results do not change.
   - **Option B:** warnings in the `access` analysis. They would change existing results and are noisy for designs that grant broadly on purpose.
 - **Q69, encryption in transit along a chain (Iteration 49).** The `encryption-in-transit` control can be required per component, but not for the hops of a chain.
   - **Option A (recommended):** port definitions gain `encrypted` (pack format, vocabulary 23; `core` marks `https`, `ssh`, `amqps` and `ldaps`, and `aws.dax-tls` too). `reachable` gains `encryptedInTransit: true`. Every intent of the chain must use an encrypted port, stated or implied by the target's only port, or reach a target whose `encryption-in-transit` control is on. A hop that does neither fails the requirement (`HOP_NOT_ENCRYPTED`); an unknown port or control makes it `undecidable`.
@@ -557,6 +557,17 @@ After Iteration 46 the owner asked for ten more proposals and approved the recom
 - **Q76, on-premises storage and backups (Iteration 56).** The `onprem` pack has servers and databases, but no file storage or backup system.
   - **Option A (recommended):** a file server (NFS or SMB), a storage array that replicates to another site (`replicas`, one-way), and a backup server that covers other components (the `backup` trait, as AWS Backup does). Existing traits only.
   - **Option B:** no new types.
+
+### Implementation notes (Iteration 48)
+
+The owner approved the recommended option of Q68.
+
+- **`least-privilege`** takes a `select` and checks each matching component on its own, with `items`. A grant is needed when one of the component's intents goes to its resource, whatever the intent's verdict: an intent that fails for another reason still states what the design needs. This is broader than the proposal's "passing or undecidable intents", which would have called a grant unused because, say, a route is missing.
+- **Keys.** A grant on a customer-managed key is needed when an intent goes to a store that the key encrypts and the caller needs the key (`encryptionKey`, now exported from the access checks, as in the authorization check). With `keyUsedBy: "service"` the caller needs no grant on the key, so one counts as unused.
+- **Broader levels.** The actions a grant's level allows come from the resource's `access-controlled` levels. A level is narrower when it allows a strict subset of them and still every action the intents perform. The narrowest one (fewest actions, then by name) is named in `GRANT_BROADER`. A level the resource does not define allows nothing, so it is not called broader; the access analysis already fails the intent.
+- **Not judged:** several grants on one resource are judged one by one, so a grant that another one covers is not reported. Routes that authorize forwarders are not grants.
+- **No new findings:** the access analysis is unchanged, so existing results stay the same.
+- **Demo:** "Encrypted orders" gains a least-privilege requirement that fails, since the handler only writes orders but has read-write access.
 
 ### Implementation notes (Iteration 47)
 
@@ -1162,7 +1173,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q65 | Allowed targets of a component reference, such as a DNS record's targets (#133). | Decided: option A (Iteration 45, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q66 | `reachable` chains that survive the loss of a failure domain or region (#134). | Decided: option A (Iteration 46, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q67 | Managed services that clients reach through their placement, such as EFS mount targets (#142). | Decided: option A (Iteration 47, done) | Proposals for Iterations 47–56 |
-| Q68 | A `least-privilege` requirement: grants no broader than the intents need. | Decided: option A (Iteration 48) | Proposals for Iterations 47–56 |
+| Q68 | A `least-privilege` requirement: grants no broader than the intents need. | Decided: option A (Iteration 48, done) | Proposals for Iterations 47–56 |
 | Q69 | Encryption in transit along a chain: encrypted ports and `reachable` with `encryptedInTransit`. | Decided: option A (Iteration 49) | Proposals for Iterations 47–56 |
 | Q70 | `missing` on requirement results: the unset properties that made them undecidable. | Decided: option A (Iteration 50) | Proposals for Iterations 47–56 |
 | Q71 | Google Cloud keys and secrets, and customer-managed keys for its stores. | Decided: option A (Iteration 51) | Proposals for Iterations 47–56 |
