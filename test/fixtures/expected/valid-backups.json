@@ -9,11 +9,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 22,
+      "vocabulary": 23,
       "packs": [
         {
           "id": "aws",
-          "version": "0.25.0"
+          "version": "0.26.0"
         },
         {
           "id": "core",
@@ -1224,6 +1224,14 @@
                     "component": "shared"
                   },
                   "message": "The provider runs shared across failure domains."
+                },
+                {
+                  "code": "REACHED_THROUGH",
+                  "params": {
+                    "component": "shared",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "Clients reach shared in: eu-central-1a, eu-central-1b."
                 }
               ],
               "regional": {
@@ -1313,11 +1321,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 22,
+      "vocabulary": 23,
       "packs": [
         {
           "id": "aws",
-          "version": "0.25.0"
+          "version": "0.26.0"
         },
         {
           "id": "core",
@@ -2528,6 +2536,14 @@
                     "component": "shared"
                   },
                   "message": "The provider runs shared across failure domains."
+                },
+                {
+                  "code": "REACHED_THROUGH",
+                  "params": {
+                    "component": "shared",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "Clients reach shared in: eu-central-1a, eu-central-1b."
                 }
               ],
               "regional": {
@@ -2617,11 +2633,11 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 22,
+      "vocabulary": 23,
       "packs": [
         {
           "id": "aws",
-          "version": "0.25.0"
+          "version": "0.26.0"
         },
         {
           "id": "core",
@@ -3856,6 +3872,14 @@
                     "component": "shared"
                   },
                   "message": "The provider runs shared across failure domains."
+                },
+                {
+                  "code": "REACHED_THROUGH",
+                  "params": {
+                    "component": "shared",
+                    "domains": "eu-central-1a, eu-central-1b"
+                  },
+                  "message": "Clients reach shared in: eu-central-1a, eu-central-1b."
                 }
               ],
               "regional": {

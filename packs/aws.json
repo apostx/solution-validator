@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, gateway and interface VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
-  "vocabulary": 22,
+  "vocabulary": 23,
   "requires": {
     "core": "^0.2.7"
   },
@@ -3219,7 +3219,7 @@
     {
       "id": "aws.efs",
       "label": "EFS file system",
-      "description": "A shared file system that several instances, containers or functions mount over NFS. Place it in the subnets that have mount targets and attach security groups to it.",
+      "description": "A shared file system that several instances, containers or functions mount over NFS. Place it in the subnets that have mount targets and attach security groups to it. Clients reach it through its mount targets, so a Regional file system survives the loss of an availability zone only with mount targets in two or more.",
       "category": "data-store",
       "traits": {
         "endpoint": {
@@ -3229,7 +3229,8 @@
         "redundancy": {
           "managed": {
             "property": "regional"
-          }
+          },
+          "reachedThrough": "placement"
         },
         "encryption": {
           "atRest": {
