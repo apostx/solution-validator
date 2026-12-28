@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/apostx/solution-validator/compare/v0.45.0...v0.46.0) (2026-12-28)
+
+
+### Features
+
+* chains that survive a failure (Iteration 46) ([#143](https://github.com/apostx/solution-validator/issues/143)) ([f59f8b9](https://github.com/apostx/solution-validator/commit/f59f8b9a316d2cd0a725e30baf9bdb0201994eb5))
+
 ## [0.45.0](https://github.com/apostx/solution-validator/compare/v0.44.0...v0.45.0) (2026-12-28)
 
 
