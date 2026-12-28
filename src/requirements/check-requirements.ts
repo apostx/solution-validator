@@ -13,7 +13,12 @@ import {
 import type { ResolvedIntent } from "../analysis/checks/intent-context";
 import { samePort } from "../analysis/checks/ports";
 import { qualifiesAsKey } from "../analysis/model-validity";
-import { invalidValue, ParameterResolver, stringFieldItems } from "../analysis/parameters";
+import {
+  invalidValue,
+  type MissingProperty,
+  ParameterResolver,
+  stringFieldItems,
+} from "../analysis/parameters";
 import {
   combineVerdicts,
   createEvidence,
@@ -83,6 +88,13 @@ export interface RequirementResult {
    * no findings of their own; only the group counts towards the task's verdict and summary.
    */
   members?: RequirementResult[];
+  /**
+   * For `undecidable` results: the properties whose unset values made it undecidable (strict
+   * policy), sorted by component and property. Setting them may decide it. They come from the
+   * evidence, from the undecidable intents of the `chain`, and from the undecidable `members`
+   * of an `any-of` group. Empty when other things are not known, such as a failure domain.
+   */
+  missing?: MissingProperty[];
   /** The requirement's `meta`, unchanged, so consumers can weight requirements. */
   meta: Meta;
 }
@@ -92,6 +104,8 @@ export interface RequirementItem {
   component: string;
   verdict: Verdict;
   evidence: Evidence[];
+  /** For `undecidable` items: the properties whose unset values made them undecidable. */
+  missing?: MissingProperty[];
 }
 
 export interface RequirementsResult {
@@ -166,6 +180,17 @@ export function checkRequirements(
           )
         : [],
     ),
+    intentMissing: new Map(
+      access?.id === "access"
+        ? access.intents.map(
+            (intent) =>
+              [
+                intent.intent,
+                unsetProperties(intent.checks.flatMap((check) => check.evidence)),
+              ] as const,
+          )
+        : [],
+    ),
     access: {
       model,
       resolver: new ParameterResolver(analysis.options.assumptions),
@@ -177,7 +202,7 @@ export function checkRequirements(
     const result =
       requirement.type === "any-of"
         ? checkAnyOf(context, requirement)
-        : toResult(requirement, checkRequirement(context, requirement));
+        : toResult(context, requirement, checkRequirement(context, requirement));
     const { verdict } = result;
     if (verdict === "fail") {
       findings.push(
@@ -213,6 +238,8 @@ interface RequirementContext {
   intentVerdicts: Map<string, Verdict> | undefined;
   /** How each intent's traffic goes, from the access analysis. */
   intentNetworks: Map<string, "private" | "internet">;
+  /** The unset properties each intent's checks name, from the access analysis. */
+  intentMissing: Map<string, MissingProperty[]>;
   access: AccessContext;
 }
 
@@ -229,8 +256,47 @@ function fromItems(items: RequirementItem[]): Outcome {
   return {
     verdict: combineVerdicts(items.map((item) => item.verdict)),
     evidence: items.flatMap((item) => item.evidence),
-    items,
+    items: items.map((item) =>
+      item.verdict === "undecidable" ? { ...item, missing: unsetProperties(item.evidence) } : item,
+    ),
   };
+}
+
+/** The properties that `PROPERTY_UNSET` evidence names, sorted and without repeats. */
+function unsetProperties(evidence: readonly Evidence[]): MissingProperty[] {
+  return sortMissing(
+    evidence.flatMap((item) =>
+      item.code === "PROPERTY_UNSET" &&
+      typeof item.params.component === "string" &&
+      typeof item.params.property === "string"
+        ? [{ component: item.params.component, property: item.params.property }]
+        : [],
+    ),
+  );
+}
+
+function sortMissing(pairs: readonly MissingProperty[]): MissingProperty[] {
+  const unique = new Map(pairs.map((pair) => [`${pair.component}\u0000${pair.property}`, pair]));
+  return [...unique.values()].sort(
+    (a, b) => compareStrings(a.component, b.component) || compareStrings(a.property, b.property),
+  );
+}
+
+/** Why an undecidable outcome is undecidable, as far as unset properties go. */
+function missingOf(context: RequirementContext, outcome: Outcome): MissingProperty[] {
+  if (outcome.members) {
+    return sortMissing(
+      outcome.members.flatMap((member) =>
+        member.verdict === "undecidable" ? (member.missing ?? []) : [],
+      ),
+    );
+  }
+  return sortMissing([
+    ...unsetProperties(outcome.evidence),
+    ...(outcome.chain ?? []).flatMap((step) =>
+      step.verdict === "undecidable" ? (context.intentMissing.get(step.intent) ?? []) : [],
+    ),
+  ]);
 }
 
 /** The outcome when a per-component requirement's selector matches nothing. */
@@ -243,9 +309,11 @@ function nothingSelected(selector: Selector): Outcome {
 }
 
 function toResult(
+  context: RequirementContext,
   requirement: Requirement,
-  { verdict, evidence, chain, items, members }: Outcome,
+  outcome: Outcome,
 ): RequirementResult {
+  const { verdict, evidence, chain, items, members } = outcome;
   return {
     requirement: requirement.id,
     type: requirement.type,
@@ -254,6 +322,7 @@ function toResult(
     ...(chain ? { chain } : {}),
     ...(items ? { items } : {}),
     ...(members ? { members } : {}),
+    ...(verdict === "undecidable" ? { missing: missingOf(context, outcome) } : {}),
     meta: requirement.meta ?? {},
   };
 }
@@ -264,7 +333,7 @@ function toResult(
  */
 function checkAnyOf(context: RequirementContext, requirement: AnyOfRequirement): RequirementResult {
   const members = requirement.requirements.map((member) =>
-    toResult(member, checkRequirement(context, member)),
+    toResult(context, member, checkRequirement(context, member)),
   );
   const ids = (verdict?: Verdict) =>
     members
@@ -299,7 +368,7 @@ function checkAnyOf(context: RequirementContext, requirement: AnyOfRequirement):
       ],
     };
   }
-  return toResult(requirement, { ...outcome, members });
+  return toResult(context, requirement, { ...outcome, members });
 }
 
 function checkRequirement(context: RequirementContext, requirement: SingleRequirement): Outcome {
