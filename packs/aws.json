@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, gateway and interface VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
-  "vocabulary": 23,
+  "vocabulary": 24,
   "requires": {
     "core": "^0.2.7"
   },
@@ -13,13 +13,15 @@
       "id": "aws.dax",
       "label": "DAX",
       "protocol": "tcp",
-      "port": 8111
+      "port": 8111,
+      "encrypted": false
     },
     {
       "id": "aws.dax-tls",
       "label": "DAX with encryption in transit",
       "protocol": "tcp",
-      "port": 9111
+      "port": 9111,
+      "encrypted": true
     }
   ],
   "types": [
