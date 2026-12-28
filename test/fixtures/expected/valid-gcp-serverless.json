@@ -9,7 +9,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 21,
+      "vocabulary": 22,
       "packs": [
         {
           "id": "core",
@@ -17,7 +17,7 @@
         },
         {
           "id": "gcp",
-          "version": "0.2.0"
+          "version": "0.3.0"
         }
       ],
       "options": {
@@ -1118,7 +1118,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 21,
+      "vocabulary": 22,
       "packs": [
         {
           "id": "core",
@@ -1126,7 +1126,7 @@
         },
         {
           "id": "gcp",
-          "version": "0.2.0"
+          "version": "0.3.0"
         }
       ],
       "options": {
@@ -2229,7 +2229,7 @@
         "name": "solution-validator",
         "version": "<version>"
       },
-      "vocabulary": 21,
+      "vocabulary": 22,
       "packs": [
         {
           "id": "core",
@@ -2237,7 +2237,7 @@
         },
         {
           "id": "gcp",
-          "version": "0.2.0"
+          "version": "0.3.0"
         }
       ],
       "options": {

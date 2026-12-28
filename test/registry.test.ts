@@ -6,11 +6,11 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.24.0",
-      "azure@0.14.0",
+      "aws@0.25.0",
+      "azure@0.15.0",
       "core@0.2.8",
-      "gcp@0.2.0",
-      "onprem@0.6.0",
+      "gcp@0.3.0",
+      "onprem@0.7.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
       "core.internet",
@@ -162,7 +162,14 @@ describe("createRegistry", () => {
     };
     for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
       let needed = 1;
-      for (const type of (pack.types ?? []) as { traits?: Record<string, object> }[]) {
+      for (const type of (pack.types ?? []) as {
+        traits?: Record<string, object>;
+        properties?: object;
+      }[]) {
+        // Vocabulary 22 added the x-component-types property-schema keyword.
+        if (JSON.stringify(type.properties ?? {}).includes('"x-component-types"')) {
+          needed = Math.max(needed, 22);
+        }
         for (const [trait, parameters] of Object.entries(type.traits ?? {})) {
           needed = Math.max(needed, introduced[trait] ?? 1);
           for (const parameter of Object.keys(parameters)) {
@@ -192,7 +199,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.24.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.25.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });

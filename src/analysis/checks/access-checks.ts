@@ -1,4 +1,5 @@
 import type { SolutionModel } from "../../core/model";
+import { allowedInField, allowsComponent } from "../../core/property-schema";
 import type { ComponentType } from "../../core/registry";
 import type { Component } from "../../core/solution-schema";
 import { VISIBILITIES } from "../../core/traits";
@@ -44,14 +45,26 @@ export interface AccessContext {
   level?: "logical" | "detailed";
 }
 
-type Targets = { known: true; targets: string[]; evidence: Evidence[] } | Unknown;
+type Targets =
+  | {
+      known: true;
+      /** The components the routes lead to. */
+      targets: string[];
+      /** Route targets of a kind the forwarder cannot route to, which count as no route. */
+      excluded: string[];
+      evidence: Evidence[];
+    }
+  | Unknown;
 type Unknown = { known: false; evidence: Evidence[]; missing: MissingProperty[] };
 
 function unknown(value: { evidence: Evidence[]; missing?: MissingProperty }): Unknown {
   return { known: false, evidence: value.evidence, missing: value.missing ? [value.missing] : [] };
 }
 
-/** The components a forwarder's routes lead to, or why they are unknown. */
+/**
+ * The components a forwarder's routes lead to, or why they are unknown. A route to a component
+ * that the pack does not allow as a target (`x-component-types`) leads nowhere.
+ */
 export function routeTargets(
   context: AccessContext,
   component: Component,
@@ -61,9 +74,30 @@ export function routeTargets(
   if (!forwarder) return undefined;
   const routes = context.resolver.resolve(component, type, forwarder.routes);
   if (!routes.known) return unknown(routes);
-  const items = stringFieldItems(routes.value, forwarder.targetField ?? "target");
+  const field = forwarder.targetField ?? "target";
+  const items = stringFieldItems(routes.value, field);
   if (!items) return unknown(invalidValue(component, forwarder.routes));
-  return { known: true, targets: items.map((item) => item.field), evidence: routes.evidence };
+  const targets: string[] = [];
+  const excluded: string[] = [];
+  for (const { field: id } of items) {
+    (routeAllowed(context.model, type, id) ? targets : excluded).push(id);
+  }
+  return { known: true, targets, excluded, evidence: routes.evidence };
+}
+
+/** Whether a forwarder's pack allows a component as the target of its routes. */
+export function routeAllowed(model: SolutionModel, type: ComponentType, id: string): boolean {
+  const forwarder = type.traits.forwarder;
+  if (!forwarder || !("property" in forwarder.routes)) return true;
+  const allowed = allowedInField(
+    type.properties,
+    forwarder.routes.property,
+    forwarder.targetField ?? "target",
+  );
+  const target = model.getComponent(id);
+  const targetType = target ? model.getType(target) : undefined;
+  // A missing component is reported by the property schemas.
+  return !targetType || allowsComponent(allowed, targetType);
 }
 
 /** Check 2, forwarding: if the source is a forwarder, its routes must lead to the target. */
@@ -82,9 +116,14 @@ export function checkForwarding(
     return outcome("forwarding", "undecidable", routes.evidence, routes.missing);
   }
   const found = routes.targets.includes(to.id);
+  const ids = { from: from.id, to: to.id };
   return outcome("forwarding", found ? "pass" : "fail", [
     ...routes.evidence,
-    createEvidence(found ? "ROUTE_FOUND" : "ROUTE_MISSING", { from: from.id, to: to.id }),
+    found
+      ? createEvidence("ROUTE_FOUND", ids)
+      : routes.excluded.includes(to.id)
+        ? createEvidence("ROUTE_TARGET_NOT_ALLOWED", { forwarder: from.id, target: to.id })
+        : createEvidence("ROUTE_MISSING", ids),
   ]);
 }
 

@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "gcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "label": "Google Cloud",
   "description": "Serverless (Cloud Run, Cloud Functions, Firestore, Cloud Storage), messaging (Pub/Sub topics and subscriptions), data (Cloud SQL), web (Compute Engine, Cloud Load Balancing, Cloud DNS) and networking (VPC networks, subnets with Private Google Access, firewall rules with priorities, Cloud NAT).",
-  "vocabulary": 21,
+  "vocabulary": 22,
   "requires": {
     "core": "^0.2.8"
   },
@@ -1410,7 +1410,15 @@
               "target": {
                 "type": "string",
                 "title": "Target",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": [
+                    "gcp.cloud-function",
+                    "gcp.cloud-run-service",
+                    "gcp.compute-instance",
+                    "gcp.storage-bucket"
+                  ]
+                }
               }
             },
             "required": ["target"]
@@ -1522,7 +1530,15 @@
               "target": {
                 "type": "string",
                 "title": "Target",
-                "x-component-ref": true
+                "x-component-ref": true,
+                "x-component-types": {
+                  "types": [
+                    "gcp.cloud-run-service",
+                    "gcp.compute-instance",
+                    "gcp.load-balancer",
+                    "gcp.storage-bucket"
+                  ]
+                }
               }
             },
             "required": ["target"]

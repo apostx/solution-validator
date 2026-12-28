@@ -7,6 +7,7 @@ import {
   checkConnectivity,
   checkForwarding,
   endpointPorts,
+  routeAllowed,
 } from "../analysis/checks/access-checks";
 import type { ResolvedIntent } from "../analysis/checks/intent-context";
 import { samePort } from "../analysis/checks/ports";
@@ -1546,12 +1547,18 @@ function failoverOf(
     return done();
   }
   evidence.push(...routes.evidence);
-  const items = stringFieldItems(routes.value, params.targetField ?? "target");
-  if (!items) {
+  const all = stringFieldItems(routes.value, params.targetField ?? "target");
+  if (!all) {
     verdicts.push("undecidable");
     evidence.push(...invalidValue(component, params.routes).evidence);
     return done();
   }
+  // A route to a component the pack does not allow as a target is no route (#133).
+  const items = all.filter(({ field: target }) => {
+    if (routeAllowed(context.model, type, target)) return true;
+    evidence.push(createEvidence("ROUTE_TARGET_NOT_ALLOWED", { forwarder, target }));
+    return false;
+  });
   if (items.length === 0) {
     add("fail", createEvidence("FAILOVER_NO_ROUTES", { forwarder }));
     return done();

@@ -1,5 +1,10 @@
 import type { SolutionModel } from "../core/model";
-import { findComponentReferences, propertiesValidationSchema } from "../core/property-schema";
+import {
+  allowsComponent,
+  describeAllowed,
+  findComponentReferences,
+  propertiesValidationSchema,
+} from "../core/property-schema";
 import { issuesToFindings, validateSchema } from "../core/schema-issues";
 import type { Component } from "../core/solution-schema";
 import { PEER_KEYWORDS } from "../core/traits";
@@ -87,10 +92,21 @@ function checkComponents(model: SolutionModel): Finding[] {
         }
       }
       for (const reference of findComponentReferences(type.properties, values)) {
-        if (!model.getComponent(reference.id)) {
+        const named = model.getComponent(reference.id);
+        const path = `${base}/properties${reference.path}`;
+        if (!named) {
           findings.push(
-            createFinding("REFERENCE_UNKNOWN", [component.id], {
-              path: `${base}/properties${reference.path}`,
+            createFinding("REFERENCE_UNKNOWN", [component.id], { path, id: reference.id }),
+          );
+          continue;
+        }
+        // The pack limits the components the property may name, as for a DNS record's targets.
+        const namedType = model.getType(named);
+        if (reference.allowed && namedType && !allowsComponent(reference.allowed, namedType)) {
+          findings.push(
+            createFinding("NETWORK_REFERENCE_INVALID", [component.id], {
+              path,
+              expected: describeAllowed(reference.allowed),
               id: reference.id,
             }),
           );

@@ -184,7 +184,7 @@ export const FINDING_CODES = {
     source: "model-validity",
     template: "{path} must refer to {expected}; {id} does not qualify.",
     description:
-      "A router, gateway, traffic filter, rule or encryption key refers to a component of the wrong kind: for example a route to a component that is not a gateway.",
+      "A router, gateway, traffic filter, rule, encryption key, authenticator or other reference names a component of the wrong kind: for example a route to a component that is not a gateway, or a DNS record's target that the pack does not allow.",
   },
   REFERENCE_UNKNOWN: {
     severity: "error",
@@ -611,6 +611,11 @@ export const EVIDENCE_CODES = {
   ROUTE_MISSING: {
     template: "{from} has no route to {to}.",
     description: "None of the forwarder's routes targets the intent's target.",
+  },
+  ROUTE_TARGET_NOT_ALLOWED: {
+    template: "{forwarder} cannot route to {target}, so its route to it counts as none.",
+    description:
+      "A route names a component that the forwarder's pack does not allow as a target, such as a function as a DNS record's target; model-validity reports the reference.",
   },
   ENDPOINT_PUBLIC: {
     template: "{to} has a public endpoint.",

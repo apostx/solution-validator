@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 45** (Iterations 0–44 are done; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 46** (Iterations 0–45 are done; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -77,7 +77,7 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 42 | Messages for every receiver | 0.41.0 | Q57 | Done |
 | 43 | Filters for every component of a zone and private service access limits | 0.43.0 | Q60, Q61 | Done |
 | 44 | Fixes for ArchitectMate's availability and key issues | 0.44.0 | Q62, Q63, Q64 | Done |
-| 45 | Allowed targets of references | 0.45.0 | Q65 | Approved |
+| 45 | Allowed targets of references | 0.45.0 | Q65 | Done |
 | 46 | Chains that survive a failure | 0.46.0 | Q66 | Approved |
 
 ### Iteration 0 — Foundations

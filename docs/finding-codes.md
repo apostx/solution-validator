@@ -47,7 +47,7 @@ Semantic checks of a parsed solution.
 | `TYPE_PACK_NOT_LISTED` | error | Component {component} uses type {type} from pack {pack}, which the solution does not list. | A component's type comes from a pack that is neither listed in the solution's packs nor required by a listed pack. |
 | `PROPERTY_UNKNOWN` | error | Component {component} sets property {property}, which type {type} does not define. | A component sets a property that its type does not declare. |
 | `LINK_NETWORKS_INVALID` | error | {link} names too few networks ({networks}): a link needs two different networks, or one when it attaches to a hub or other links attach to it. | A network link connects networks: it needs the ids of zones in at least two different outermost zones, or one in a hub and its attached links. |
-| `NETWORK_REFERENCE_INVALID` | error | {path} must refer to {expected}; {id} does not qualify. | A router, gateway, traffic filter, rule or encryption key refers to a component of the wrong kind: for example a route to a component that is not a gateway. |
+| `NETWORK_REFERENCE_INVALID` | error | {path} must refer to {expected}; {id} does not qualify. | A router, gateway, traffic filter, rule, encryption key, authenticator or other reference names a component of the wrong kind: for example a route to a component that is not a gateway, or a DNS record's target that the pack does not allow. |
 | `REFERENCE_UNKNOWN` | error | {path} refers to {id}, which is not a component of the solution. | An intent, a placement or a property refers to a component id that does not exist. |
 | `PLACEMENT_NOT_ZONE` | error | Component {component} is placed in {zone}, which is not a zone. | A component can only be placed in components that have the zone trait. |
 | `PLACEMENT_CYCLE` | error | Component {component} is placed inside itself: {chain}. | Placements form a cycle. |
@@ -161,6 +161,7 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PROPERTY_INVALID` | {component} sets {property} to a value the check cannot use. | The value does not match the property's schema; model-validity reports why. |
 | `ROUTE_FOUND` | {from} has a route to {to}. | One of the forwarder's routes targets the intent's target. |
 | `ROUTE_MISSING` | {from} has no route to {to}. | None of the forwarder's routes targets the intent's target. |
+| `ROUTE_TARGET_NOT_ALLOWED` | {forwarder} cannot route to {target}, so its route to it counts as none. | A route names a component that the forwarder's pack does not allow as a target, such as a function as a DNS record's target; model-validity reports the reference. |
 | `ENDPOINT_PUBLIC` | {to} has a public endpoint. | The target can be reached from anywhere. |
 | `ENDPOINT_PRIVATE` | {to} has a private endpoint, and {from} is not inside its network. | A private endpoint can only be reached from inside the same network. |
 | `SERVICE_PRIVATE` | {to} accepts traffic only through private endpoints, and none in {from}'s network reaches it. | The service's public network access is off: only components in a network with a private endpoint for it reach it. |
