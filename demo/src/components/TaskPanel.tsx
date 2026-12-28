@@ -108,6 +108,19 @@ function RequirementView({ result, definition }: RequirementViewProps) {
         )}
       </div>
       {definition?.description && <div>{definition.description}</div>}
+      {result.missing && result.missing.length > 0 && (
+        <div className="hint">
+          To decide it, set:{" "}
+          {result.missing.map((pair, index) => (
+            <span key={`${pair.component}.${pair.property}`}>
+              {index > 0 && ", "}
+              <code>
+                {pair.component}.{pair.property}
+              </code>
+            </span>
+          ))}
+        </div>
+      )}
       {result.members ? (
         <>
           <div className="hint">{result.evidence[0]?.message}</div>
