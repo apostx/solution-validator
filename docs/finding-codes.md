@@ -305,6 +305,9 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PATH_FOUND` | Reachable: {path}. | A chain of intents with a pass verdict leads from a source to a target. |
 | `PATH_UNDECIDABLE` | A chain exists, {path}, but these intents are undecidable: {intents}. | The only chains include intents whose verdict is undecidable. |
 | `PATH_EVERY_MESSAGE` | No component on {path} splits its messages among several receivers. | With everyMessage, every message the chain carries reaches the target. |
+| `CHAIN_ENCRYPTED` | Every intent of {path} is encrypted in transit. | Each intent of the chain uses an encrypted port, or reaches a target that accepts only encrypted connections. |
+| `HOP_NOT_ENCRYPTED` | {path} is not encrypted in transit on: {intents}. | The intents use a port that is not encrypted, or one that may not be, to a target that also accepts connections that are not encrypted. |
+| `HOP_ENCRYPTION_UNKNOWN` | Whether these intents are encrypted in transit is not known: {intents}. | The intents' port is not known or may not be encrypted, and the target does not model whether it accepts only encrypted connections, or its setting is not known. |
 | `CHAIN_SURVIVES` | If {failure} fails, {path} still works. | With `survives`, a chain is left after the loss of the failure domain or region: it avoids the components that run only there, and its forwarders still send the traffic on. |
 | `CHAIN_LOST` | If {failure} fails, no chain is left. | With `survives`, every chain passes a component that runs only in the failure domain or region, or a forwarder that would still send the traffic to one. |
 | `CHAIN_SURVIVAL_UNKNOWN` | Whether a chain is left if {failure} fails is not known. | With `survives`, the chains that may be left pass components whose failure domains or regions are not known, or forwarders whose routes are not known. |

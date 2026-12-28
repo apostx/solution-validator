@@ -124,6 +124,9 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 65535
+          },
+          "encrypted": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

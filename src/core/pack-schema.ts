@@ -93,6 +93,11 @@ export const PortDefinition = Type.Object(
     description: Description,
     protocol: Type.Enum(["tcp", "udp"]),
     port: Type.Integer({ minimum: 1, maximum: 65535 }),
+    /**
+     * Whether traffic on the port is encrypted, as with TLS (vocabulary 24). Unset: it depends
+     * on the server, as for a database port that may or may not require TLS.
+     */
+    encrypted: Type.Optional(Type.Boolean()),
   },
   closed,
 );
