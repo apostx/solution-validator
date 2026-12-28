@@ -238,6 +238,18 @@
                   },
                   "everyMessage": {
                     "type": "boolean"
+                  },
+                  "survives": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "zone"
+                      },
+                      {
+                        "type": "string",
+                        "const": "region"
+                      }
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -998,6 +1010,18 @@
                         },
                         "everyMessage": {
                           "type": "boolean"
+                        },
+                        "survives": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "const": "zone"
+                            },
+                            {
+                              "type": "string",
+                              "const": "region"
+                            }
+                          ]
                         }
                       },
                       "additionalProperties": false

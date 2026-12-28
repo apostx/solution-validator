@@ -7,10 +7,10 @@ describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
       "aws@0.25.0",
-      "azure@0.15.0",
+      "azure@0.16.0",
       "core@0.2.8",
-      "gcp@0.3.0",
-      "onprem@0.7.0",
+      "gcp@0.4.0",
+      "onprem@0.8.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
       "core.internet",

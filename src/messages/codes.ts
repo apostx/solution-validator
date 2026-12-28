@@ -1222,6 +1222,26 @@ export const EVIDENCE_CODES = {
     template: "No component on {path} splits its messages among several receivers.",
     description: "With everyMessage, every message the chain carries reaches the target.",
   },
+  CHAIN_SURVIVES: {
+    template: "If {failure} fails, {path} still works.",
+    description:
+      "With `survives`, a chain is left after the loss of the failure domain or region: it avoids the components that run only there, and its forwarders still send the traffic on.",
+  },
+  CHAIN_LOST: {
+    template: "If {failure} fails, no chain is left.",
+    description:
+      "With `survives`, every chain passes a component that runs only in the failure domain or region, or a forwarder that would still send the traffic to one.",
+  },
+  CHAIN_SURVIVAL_UNKNOWN: {
+    template: "Whether a chain is left if {failure} fails is not known.",
+    description:
+      "With `survives`, the chains that may be left pass components whose failure domains or regions are not known, or forwarders whose routes are not known.",
+  },
+  FAILURE_NONE_NAMED: {
+    template: "The model names no {kind}, so no chain depends on one.",
+    description:
+      "With `survives`, every component is managed, global or redundant without a named failure domain or region.",
+  },
   MESSAGES_SPLIT: {
     template:
       "{component} gives each message to one of {receivers}, so {path} carries only some messages.",

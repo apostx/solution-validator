@@ -79,6 +79,12 @@ export const ReachableRequirement = Type.Object(
      * receives from does (competing consumers). Uses the `messaging` trait's `delivery`.
      */
     everyMessage: Type.Optional(Type.Boolean()),
+    /**
+     * A chain must be left after the loss of each failure domain (`zone`) or region (`region`)
+     * that the model names: without the components that run only there, and through
+     * forwarders that still send the traffic on. Uses the `availability` report.
+     */
+    survives: Type.Optional(Type.Union([Type.Literal("zone"), Type.Literal("region")])),
   },
   closed,
 );
