@@ -1,0 +1,245 @@
+{
+  "id": "region-outage",
+  "title": "Region outage",
+  "description": "A shop in eu-west-1 with a standby in us-east-1: a Route 53 failover record, an API and a function in each region, and a DynamoDB global table. The standby API still calls the function in eu-west-1, so losing eu-west-1 leaves no way to place orders, although DNS failover and the table pass: point the standby API's route and intent to fn-us.",
+  "packs": ["core", "aws"],
+  "solution": {
+    "schemaVersion": 1,
+    "packs": ["core", "aws"],
+    "components": [
+      {
+        "id": "customers",
+        "type": "core.internet",
+        "label": "Customers",
+        "meta": {
+          "position": {
+            "x": -760,
+            "y": 260
+          }
+        }
+      },
+      {
+        "id": "dns",
+        "type": "aws.route53-record",
+        "label": "shop.example.com",
+        "properties": {
+          "domain": "shop.example.com",
+          "failover": true,
+          "targets": [
+            {
+              "target": "api-eu",
+              "healthCheck": true
+            },
+            {
+              "target": "api-us",
+              "healthCheck": true
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": -480,
+            "y": 260
+          }
+        }
+      },
+      {
+        "id": "api-eu",
+        "type": "aws.api-gateway",
+        "label": "Orders API (eu-west-1)",
+        "properties": {
+          "endpoint": "public",
+          "region": "eu-west-1",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "fn-eu"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": -200,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "api-us",
+        "type": "aws.api-gateway",
+        "label": "Orders API (us-east-1)",
+        "properties": {
+          "endpoint": "public",
+          "region": "us-east-1",
+          "routes": [
+            {
+              "path": "/orders",
+              "target": "fn-eu"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": -200,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "fn-eu",
+        "type": "aws.lambda",
+        "label": "Place order (eu-west-1)",
+        "properties": {
+          "region": "eu-west-1",
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 120
+          }
+        }
+      },
+      {
+        "id": "fn-us",
+        "type": "aws.lambda",
+        "label": "Place order (us-east-1)",
+        "properties": {
+          "region": "us-east-1",
+          "permissions": [
+            {
+              "resource": "orders",
+              "access": "write"
+            }
+          ]
+        },
+        "meta": {
+          "position": {
+            "x": 80,
+            "y": 400
+          }
+        }
+      },
+      {
+        "id": "orders",
+        "type": "aws.dynamodb",
+        "label": "Orders (global table)",
+        "roles": ["order-store"],
+        "properties": {
+          "region": "eu-west-1",
+          "replicaRegions": ["us-east-1"]
+        },
+        "meta": {
+          "position": {
+            "x": 360,
+            "y": 260
+          }
+        }
+      }
+    ],
+    "intents": [
+      {
+        "id": "c-dns",
+        "from": "customers",
+        "to": "dns",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "dns-eu",
+        "from": "dns",
+        "to": "api-eu",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "dns-us",
+        "from": "dns",
+        "to": "api-us",
+        "action": "invoke",
+        "port": "https"
+      },
+      {
+        "id": "eu-fn",
+        "from": "api-eu",
+        "to": "fn-eu",
+        "action": "invoke"
+      },
+      {
+        "id": "us-fn",
+        "from": "api-us",
+        "to": "fn-eu",
+        "action": "invoke"
+      },
+      {
+        "id": "fn-eu-o",
+        "from": "fn-eu",
+        "to": "orders",
+        "action": "write"
+      },
+      {
+        "id": "fn-us-o",
+        "from": "fn-us",
+        "to": "orders",
+        "action": "write"
+      }
+    ]
+  },
+  "task": {
+    "schemaVersion": 1,
+    "id": "region-outage",
+    "title": "Take orders through a region outage",
+    "packs": ["core", "aws"],
+    "provided": [
+      {
+        "id": "customers",
+        "type": "core.internet",
+        "locked": true
+      }
+    ],
+    "roles": [
+      {
+        "id": "order-store",
+        "label": "Order store"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "reachable",
+        "description": "Customers can place orders, even when a whole region fails.",
+        "from": {
+          "id": "customers"
+        },
+        "to": {
+          "role": "order-store"
+        },
+        "action": "write",
+        "survives": "region"
+      },
+      {
+        "id": "r2",
+        "type": "failover",
+        "description": "The shop's name sends customers to the other region when one fails.",
+        "select": {
+          "type": "aws.route53-record"
+        },
+        "level": "region"
+      },
+      {
+        "id": "r3",
+        "type": "redundant",
+        "description": "The orders are kept in two regions.",
+        "select": {
+          "role": "order-store"
+        },
+        "level": "region"
+      }
+    ]
+  }
+}

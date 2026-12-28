@@ -29,6 +29,7 @@ import onpremWebTier from "./scenarios/onprem-web-tier.json";
 import pathConstraints from "./scenarios/path-constraints.json";
 import peeredNetworks from "./scenarios/peered-networks.json";
 import privateEndpoints from "./scenarios/private-endpoints.json";
+import regionOutage from "./scenarios/region-outage.json";
 import roleTags from "./scenarios/role-tags.json";
 import safetyNets from "./scenarios/safety-nets.json";
 import serverlessOrders from "./scenarios/serverless-orders.json";
@@ -72,6 +73,7 @@ export const SCENARIOS: Scenario[] = [
   signedInOrders as Scenario,
   multiRegion as Scenario,
   dnsFailover as Scenario,
+  regionOutage as Scenario,
   backups as Scenario,
   hardenedSettings as Scenario,
   safetyNets as Scenario,
