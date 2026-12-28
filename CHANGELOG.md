@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.44.0](https://github.com/apostx/solution-validator/compare/v0.43.0...v0.44.0) (2026-12-28)
+
+
+### Features
+
+* fixes for ArchitectMate's availability and key issues (Iteration 44) ([#138](https://github.com/apostx/solution-validator/issues/138)) ([5a4e555](https://github.com/apostx/solution-validator/commit/5a4e55527890da110c22a3bb14af36a86d5a0f3d))
+
 ## [0.43.0](https://github.com/apostx/solution-validator/compare/v0.42.0...v0.43.0) (2026-12-27)
 
 
