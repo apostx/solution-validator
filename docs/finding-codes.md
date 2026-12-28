@@ -278,6 +278,8 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PUBLIC_ACCESS_ON` | {component} allows public {actions}. | Anonymous callers may perform these actions. |
 | `PUBLIC_ACCESS_OFF` | {component} does not allow public access. | Anonymous callers may not use the component. |
 | `MANAGED_SERVICE` | The provider runs {component} across failure domains. | The type, or the component's setting, makes it a managed, multi-domain service. |
+| `REACHED_THROUGH` | Clients reach {component} in: {domains}. | The type is reached through the zones it is placed in, as a file system through its mount targets, and they span two or more failure domains. |
+| `REACHED_IN_ONE_DOMAIN` | Clients reach {component} only in {domains}, though it keeps its data in more. | The type is reached through the zones it is placed in, as a file system through its mount targets, and they are all in one failure domain. |
 | `NOT_MANAGED` | The provider runs {component} in one failure domain. | The component's setting turns off the provider's redundancy, for example zone redundancy. |
 | `NO_FAILURE_DOMAIN` | {component} is not assigned to failure domains, so it runs in one. | The component's own list of failure domains is empty, as for a VM without an availability zone. |
 | `NOT_PLACED` | {component} is not placed in any zone, so its failure domains are not known. | Only placed components have failure domains. |

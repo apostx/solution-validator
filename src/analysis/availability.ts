@@ -220,7 +220,12 @@ function withGroupSize(
 }
 
 /** The failure domains a component runs in, from its own setting or from its placement. */
-function placementFact(network: Network, component: Component, type: ComponentType): ZoneFact {
+function placementFact(
+  network: Network,
+  component: Component,
+  type: ComponentType,
+  ignoreManaged = false,
+): ZoneFact {
   const fact = (
     availability: AvailabilityFact["availability"],
     domains: string[],
@@ -228,11 +233,34 @@ function placementFact(network: Network, component: Component, type: ComponentTy
   ): ZoneFact => ({ component: component.id, availability, domains, evidence });
   const redundancy = type.traits.redundancy;
   const name = { component: component.id };
-  if (redundancy?.managed !== undefined) {
+  if (redundancy?.managed !== undefined && !ignoreManaged) {
     const managed = network.resolveParameter(component, type, redundancy.managed);
     if (!managed.known) return fact("undecidable", [], managed.step.evidence);
     if (managed.value === true) {
-      return fact("managed", [], [...managed.evidence, createEvidence("MANAGED_SERVICE", name)]);
+      const evidence = [...managed.evidence, createEvidence("MANAGED_SERVICE", name)];
+      if (redundancy.reachedThrough !== "placement") return fact("managed", [], evidence);
+      // Clients reach it only in the zones it is placed in (#142).
+      const reach = placementFact(network, component, type, true);
+      if (reach.availability === "undecidable") {
+        return fact("undecidable", [], [...evidence, ...reach.evidence]);
+      }
+      const domains = reach.domains.join(", ");
+      if (reach.availability === "single") {
+        return fact("single", reach.domains, [
+          ...evidence,
+          ...reach.evidence.filter((item) => item.code !== "FAILURE_DOMAINS"),
+          createEvidence("REACHED_IN_ONE_DOMAIN", { ...name, domains }),
+        ]);
+      }
+      return fact(
+        "managed",
+        [],
+        [
+          ...evidence,
+          ...reach.evidence.filter((item) => item.code !== "FAILURE_DOMAINS"),
+          createEvidence("REACHED_THROUGH", { ...name, domains }),
+        ],
+      );
     }
     if (redundancy.domains === undefined) {
       return fact("single", [], [...managed.evidence, createEvidence("NOT_MANAGED", name)]);
