@@ -218,6 +218,12 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `KEY_NOT_PUBLIC` | {to} is encrypted with the key {key}, which anonymous callers cannot use. | Public access does not reach data encrypted with a customer-managed key. |
 | `GRANT_FOUND` | {from} has {access} access to {to}, which allows {action}. | A grant of the source allows the action on the target. |
 | `GRANT_MISSING` | {from} has no grant on {to} that allows {action}. | None of the source's grants allows the action on the target. |
+| `GRANTS_NONE` | {component} holds no grants. | The component is not a principal, or its grants are empty. |
+| `GRANTS_MINIMAL` | {component} holds only the grants its intents need, each at the narrowest level. | Every grant names a resource that one of the component's intents uses, and no narrower access level of the resource allows all the actions they perform. |
+| `GRANT_UNUSED` | {component} has a grant on {resource} that none of its intents uses. | No intent of the component goes to the resource, or to a store encrypted with the key, so the grant is not needed. |
+| `GRANT_BROADER` | {component} has {access} access to {resource}, but {narrower} allows what its intents do: {actions}. | A narrower access level of the resource allows every action the component's intents perform on it. |
+| `GRANT_USE_UNKNOWN` | Whether {component} needs its grant on {resource} is not known: an intent to it names no action. | An intent of the component to the resource names no action. |
+| `GRANTS_NOT_MODELED` | The grants of {component} cannot be checked: its type {type} is not known. | The component's type is not known, so neither are its grants. |
 | `NOT_PRINCIPAL` | {from} has no identity that can be granted access. | The source is not a principal, so only public access could allow the action. |
 | `PUBLIC_ALLOWED` | {to} allows public {action}. | Public access is on and covers the action. |
 | `PUBLIC_DENIED` | {to} does not allow public {action}. | Public access is off, or it does not cover the action. |

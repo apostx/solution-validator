@@ -116,6 +116,7 @@ export {
   ConfiguredRequirement,
   EncryptedRequirement,
   FailoverRequirement,
+  LeastPrivilegeRequirement,
   NotReachableRequirement,
   ProvidedComponent,
   ReachableRequirement,

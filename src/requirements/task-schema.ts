@@ -238,6 +238,20 @@ export const ConfiguredRequirement = Type.Object(
 );
 export type ConfiguredRequirement = Type.Static<typeof ConfiguredRequirement>;
 
+/**
+ * Every matching component holds only the grants its intents need, each at the narrowest
+ * access level that allows the actions they perform on the resource.
+ */
+export const LeastPrivilegeRequirement = Type.Object(
+  {
+    ...requirementBase,
+    type: Type.Literal("least-privilege"),
+    select: Selector,
+  },
+  closed,
+);
+export type LeastPrivilegeRequirement = Type.Static<typeof LeastPrivilegeRequirement>;
+
 /** A requirement that is not a group: what an `any-of` group may contain. */
 export const SingleRequirement = Type.Union([
   ReachableRequirement,
@@ -249,6 +263,7 @@ export const SingleRequirement = Type.Union([
   EncryptedRequirement,
   RecoverableRequirement,
   ConfiguredRequirement,
+  LeastPrivilegeRequirement,
 ]);
 export type SingleRequirement = Type.Static<typeof SingleRequirement>;
 
