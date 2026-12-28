@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.0](https://github.com/apostx/solution-validator/compare/v0.49.0...v0.50.0) (2026-12-28)
+
+
+### Features
+
+* missing properties on undecidable requirement results (Iteration 50) ([#151](https://github.com/apostx/solution-validator/issues/151)) ([36ed1ad](https://github.com/apostx/solution-validator/commit/36ed1addb8643c0b2761cc47ed4cf75e19b52493))
+
 ## [0.49.0](https://github.com/apostx/solution-validator/compare/v0.48.0...v0.49.0) (2026-12-28)
 
 
