@@ -523,6 +523,21 @@ ArchitectMate reported seven issues against 0.31.0 to 0.42.0; all of them still 
   - **Option A (recommended):** `reachable` with `survives: "zone"` or `"region"`: for each failure domain (or region) that a component of a working chain runs in, a working chain must remain without the components that its loss takes down. A forwarder keeps only the routes that `failover` counts: a surviving target, and a health check when the route is not the only one left. Evidence: `SURVIVES_FAILURE` per failure, or `CHAIN_LOST` for the failure that leaves no chain.
   - **Option B:** a `failover` option that follows each target's chain to a selector. It would duplicate `reachable`'s path search and its options (`via`, `private`).
 
+### Implementation notes (Iteration 45)
+
+The owner approved the recommended option of Q65 (#133).
+
+- **The keyword (vocabulary 22).** `x-component-types` on a string with `x-component-ref: true` lists the `types`, `categories` or `traits` of the components the reference may name; a component that has any of them qualifies. It is a property-schema keyword, not a trait parameter, so any reference can use it. The registry reports types, categories and traits that the pack and the packs it requires do not define (`PACK_REFERENCE_UNKNOWN`). A pack that uses it needs vocabulary 22.
+- **Model validity** reports a reference to another component as `NETWORK_REFERENCE_INVALID`, with the allowed types in the message, as for keys and authenticators.
+- **Forwarders.** A route whose target the forwarder's own route schema does not allow leads nowhere: the forwarding check fails with `ROUTE_TARGET_NOT_ALLOWED` instead of `ROUTE_MISSING`, the route does not authorize the forwarder, and `failover` does not count it as a target (the same evidence), as the requirement checks treat a key that is not a key.
+- **Packs** (all with vocabulary 22):
+  - `aws` 0.25.0: a Route 53 record's targets are load balancers, CloudFront distributions, API Gateway APIs, EC2 instances and S3 buckets (website hosting); an Application Load Balancer's targets are EC2 instances, Auto Scaling groups, ECS services, EKS clusters and Lambda functions. CloudFront origins and the messaging forwarders stay open: they take many kinds of targets.
+  - `azure` 0.15.0: DNS records, Traffic Manager profiles, Front Door, Application Gateway and the load balancer.
+  - `gcp` 0.3.0: Cloud DNS records and the load balancer.
+  - `onprem` 0.7.0: the load balancer's pools are servers and server clusters.
+- **API.** Consumers read the lists from the type's property schemas (`registry.getType(id).properties`), for example to offer only allowed targets in a select. No function was added.
+- **Results:** no fixture or demo result changes, apart from the vocabulary and pack versions.
+
 ### Implementation notes (Iteration 44)
 
 The owner approved the recommended options of Q62 to Q64 and the wording fixes for #132 and #135.
@@ -1089,5 +1104,5 @@ Today traffic between two networks only goes through the internet: a private end
 | Q62 | Keys for data that controls no actions, such as an RDS database (#124). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q63 | The size of a group in the availability analysis (#130). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q64 | One-way replication to the components `replicas` names (#131). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
-| Q65 | Allowed targets of a component reference, such as a DNS record's targets (#133). | Decided: option A (Iteration 45) | Proposals for ArchitectMate's issues #124 and #130–#135 |
+| Q65 | Allowed targets of a component reference, such as a DNS record's targets (#133). | Decided: option A (Iteration 45, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
 | Q66 | `reachable` chains that survive the loss of a failure domain or region (#134). | Decided: option A (Iteration 46) | Proposals for ArchitectMate's issues #124 and #130–#135 |
