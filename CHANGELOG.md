@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/apostx/solution-validator/compare/v0.46.0...v0.47.0) (2026-12-28)
+
+
+### Features
+
+* managed services reached through their placement (Iteration 47) ([#145](https://github.com/apostx/solution-validator/issues/145)) ([125f398](https://github.com/apostx/solution-validator/commit/125f398aadd0e7185e35b0e95316255554a8e36b))
+
 ## [0.46.0](https://github.com/apostx/solution-validator/compare/v0.45.0...v0.46.0) (2026-12-28)
 
 
