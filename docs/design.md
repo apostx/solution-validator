@@ -558,6 +558,14 @@ After Iteration 46 the owner asked for ten more proposals and approved the recom
   - **Option A (recommended):** a file server (NFS or SMB), a storage array that replicates to another site (`replicas`, one-way), and a backup server that covers other components (the `backup` trait, as AWS Backup does). Existing traits only.
   - **Option B:** no new types.
 
+### Implementation notes (Iteration 50)
+
+The owner approved the recommended option of Q70.
+
+- **`missing`** on `undecidable` requirement results and items: `{ component, property }` pairs, sorted and without repeats. It is present on every undecidable result, empty when no unset property explains it (a failure domain that is not known, a role that nobody has), and absent otherwise. Evidence and verdicts do not change.
+- **Sources:** the result's `PROPERTY_UNSET` evidence (items' evidence included), the `PROPERTY_UNSET` evidence of the checks of the chain's undecidable intents, which the requirement's own evidence only names by intent, and the `missing` of an `any-of` group's undecidable alternatives. The alternatives that fail are left out, since setting their properties cannot decide the group.
+- **Demo:** the Task tab lists them under an undecidable requirement ("To decide it, set: ...").
+
 ### Implementation notes (Iteration 49)
 
 The owner approved the recommended option of Q69.
@@ -1185,7 +1193,7 @@ Today traffic between two networks only goes through the internet: a private end
 | Q67 | Managed services that clients reach through their placement, such as EFS mount targets (#142). | Decided: option A (Iteration 47, done) | Proposals for Iterations 47–56 |
 | Q68 | A `least-privilege` requirement: grants no broader than the intents need. | Decided: option A (Iteration 48, done) | Proposals for Iterations 47–56 |
 | Q69 | Encryption in transit along a chain: encrypted ports and `reachable` with `encryptedInTransit`. | Decided: option A (Iteration 49, done) | Proposals for Iterations 47–56 |
-| Q70 | `missing` on requirement results: the unset properties that made them undecidable. | Decided: option A (Iteration 50) | Proposals for Iterations 47–56 |
+| Q70 | `missing` on requirement results: the unset properties that made them undecidable. | Decided: option A (Iteration 50, done) | Proposals for Iterations 47–56 |
 | Q71 | Google Cloud keys and secrets, and customer-managed keys for its stores. | Decided: option A (Iteration 51) | Proposals for Iterations 47–56 |
 | Q72 | Google Cloud peering, Cloud Router, HA VPN and Cloud Interconnect. | Decided: option A (Iteration 52) | Proposals for Iterations 47–56 |
 | Q73 | Google Cloud GKE, Memorystore and Private Service Connect. | Decided: option A (Iteration 53) | Proposals for Iterations 47–56 |
