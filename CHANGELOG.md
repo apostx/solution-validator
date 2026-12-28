@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.48.0](https://github.com/apostx/solution-validator/compare/v0.47.0...v0.48.0) (2026-12-28)
+
+
+### Features
+
+* least-privilege requirement (Iteration 48) ([#147](https://github.com/apostx/solution-validator/issues/147)) ([e86dd5d](https://github.com/apostx/solution-validator/commit/e86dd5dd421fa2340775d72ff3cc12b03e32e0d7))
+
 ## [0.47.0](https://github.com/apostx/solution-validator/compare/v0.46.0...v0.47.0) (2026-12-28)
 
 
