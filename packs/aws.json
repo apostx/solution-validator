@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "aws",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "label": "Amazon Web Services",
   "description": "Serverless (API Gateway, Lambda, DynamoDB, S3), messaging and streams (SQS, SNS, EventBridge, Kinesis, Data Firehose), web (Route 53, CloudFront, Application Load Balancer, EC2, Auto Scaling, RDS), containers (ECS, EKS), caching (ElastiCache, DAX), file storage (EFS), security (KMS keys, Secrets Manager, Cognito), backups (AWS Backup) and networking (VPC, subnets, gateways, gateway and interface VPC endpoints, IPv6, route tables, security groups, network ACLs, peering, transit gateways, Site-to-Site VPN, Direct Connect), with regions and cross-region copies.",
   "vocabulary": 20,
@@ -2613,7 +2613,8 @@
           },
           "key": {
             "property": "kmsKey"
-          }
+          },
+          "keyUsedBy": "service"
         },
         "backup": {
           "enabled": true,
@@ -2672,7 +2673,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the storage. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
+          "description": "The customer-managed KMS key that encrypts the storage. Unset: a key AWS manages. RDS uses the key itself, so its clients need no grant on it.",
           "x-component-ref": true
         },
         "replicaOf": {
@@ -3224,7 +3225,8 @@
           },
           "key": {
             "property": "kmsKey"
-          }
+          },
+          "keyUsedBy": "service"
         },
         "backup": {
           "enabled": {
@@ -3258,7 +3260,7 @@
         "kmsKey": {
           "type": "string",
           "title": "KMS key",
-          "description": "The customer-managed KMS key that encrypts the file system. Unset: a key AWS manages. Whoever uses the data needs a grant on the key too; an API Gateway route stands for its integration role, which may use the key.",
+          "description": "The customer-managed KMS key that encrypts the file system. Unset: a key AWS manages. EFS uses the key itself, so its clients need no grant on it.",
           "x-component-ref": true
         },
         "automaticBackups": {

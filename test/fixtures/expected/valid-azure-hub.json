@@ -861,7 +861,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -900,7 +900,7 @@
                       "component": "batch",
                       "region": "not named"
                     },
-                    "message": "batch and any copies of it are in one region (not named)."
+                    "message": "Region of batch and any copies of it: not named."
                   }
                 ]
               }
@@ -941,7 +941,7 @@
                       "component": "cluster",
                       "region": "not named"
                     },
-                    "message": "cluster and any copies of it are in one region (not named)."
+                    "message": "Region of cluster and any copies of it: not named."
                   }
                 ]
               }
@@ -982,7 +982,7 @@
                       "component": "firewall",
                       "region": "not named"
                     },
-                    "message": "firewall and any copies of it are in one region (not named)."
+                    "message": "Region of firewall and any copies of it: not named."
                   }
                 ]
               }
@@ -1023,7 +1023,7 @@
                       "component": "lb",
                       "region": "not named"
                     },
-                    "message": "lb and any copies of it are in one region (not named)."
+                    "message": "Region of lb and any copies of it: not named."
                   }
                 ]
               }
@@ -1059,7 +1059,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -1127,7 +1127,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }
@@ -2008,7 +2008,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -2047,7 +2047,7 @@
                       "component": "batch",
                       "region": "not named"
                     },
-                    "message": "batch and any copies of it are in one region (not named)."
+                    "message": "Region of batch and any copies of it: not named."
                   }
                 ]
               }
@@ -2088,7 +2088,7 @@
                       "component": "cluster",
                       "region": "not named"
                     },
-                    "message": "cluster and any copies of it are in one region (not named)."
+                    "message": "Region of cluster and any copies of it: not named."
                   }
                 ]
               }
@@ -2129,7 +2129,7 @@
                       "component": "firewall",
                       "region": "not named"
                     },
-                    "message": "firewall and any copies of it are in one region (not named)."
+                    "message": "Region of firewall and any copies of it: not named."
                   }
                 ]
               }
@@ -2170,7 +2170,7 @@
                       "component": "lb",
                       "region": "not named"
                     },
-                    "message": "lb and any copies of it are in one region (not named)."
+                    "message": "Region of lb and any copies of it: not named."
                   }
                 ]
               }
@@ -2206,7 +2206,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -2274,7 +2274,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }
@@ -3185,7 +3185,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -3224,7 +3224,7 @@
                       "component": "batch",
                       "region": "not named"
                     },
-                    "message": "batch and any copies of it are in one region (not named)."
+                    "message": "Region of batch and any copies of it: not named."
                   }
                 ]
               }
@@ -3265,7 +3265,7 @@
                       "component": "cluster",
                       "region": "not named"
                     },
-                    "message": "cluster and any copies of it are in one region (not named)."
+                    "message": "Region of cluster and any copies of it: not named."
                   }
                 ]
               }
@@ -3306,7 +3306,7 @@
                       "component": "firewall",
                       "region": "not named"
                     },
-                    "message": "firewall and any copies of it are in one region (not named)."
+                    "message": "Region of firewall and any copies of it: not named."
                   }
                 ]
               }
@@ -3347,7 +3347,7 @@
                       "component": "lb",
                       "region": "not named"
                     },
-                    "message": "lb and any copies of it are in one region (not named)."
+                    "message": "Region of lb and any copies of it: not named."
                   }
                 ]
               }
@@ -3383,7 +3383,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -3451,7 +3451,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }

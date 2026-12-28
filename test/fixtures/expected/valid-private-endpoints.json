@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -438,7 +438,7 @@
                       "component": "jobs",
                       "region": "not named"
                     },
-                    "message": "jobs and any copies of it are in one region (not named)."
+                    "message": "Region of jobs and any copies of it: not named."
                   }
                 ]
               }
@@ -474,7 +474,7 @@
                       "component": "key",
                       "region": "not named"
                     },
-                    "message": "key and any copies of it are in one region (not named)."
+                    "message": "Region of key and any copies of it: not named."
                   }
                 ]
               }
@@ -507,7 +507,7 @@
                       "component": "kms-endpoint",
                       "region": "eu-west-1"
                     },
-                    "message": "kms-endpoint and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of kms-endpoint and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -541,7 +541,7 @@
                       "component": "sqs-endpoint",
                       "region": "eu-west-1"
                     },
-                    "message": "sqs-endpoint and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of sqs-endpoint and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -571,7 +571,7 @@
                       "component": "worker",
                       "region": "eu-west-1"
                     },
-                    "message": "worker and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of worker and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -604,7 +604,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1029,7 +1029,7 @@
                       "component": "jobs",
                       "region": "not named"
                     },
-                    "message": "jobs and any copies of it are in one region (not named)."
+                    "message": "Region of jobs and any copies of it: not named."
                   }
                 ]
               }
@@ -1065,7 +1065,7 @@
                       "component": "key",
                       "region": "not named"
                     },
-                    "message": "key and any copies of it are in one region (not named)."
+                    "message": "Region of key and any copies of it: not named."
                   }
                 ]
               }
@@ -1098,7 +1098,7 @@
                       "component": "kms-endpoint",
                       "region": "eu-west-1"
                     },
-                    "message": "kms-endpoint and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of kms-endpoint and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1132,7 +1132,7 @@
                       "component": "sqs-endpoint",
                       "region": "eu-west-1"
                     },
-                    "message": "sqs-endpoint and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of sqs-endpoint and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1162,7 +1162,7 @@
                       "component": "worker",
                       "region": "eu-west-1"
                     },
-                    "message": "worker and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of worker and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1195,7 +1195,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1644,7 +1644,7 @@
                       "component": "jobs",
                       "region": "not named"
                     },
-                    "message": "jobs and any copies of it are in one region (not named)."
+                    "message": "Region of jobs and any copies of it: not named."
                   }
                 ]
               }
@@ -1680,7 +1680,7 @@
                       "component": "key",
                       "region": "not named"
                     },
-                    "message": "key and any copies of it are in one region (not named)."
+                    "message": "Region of key and any copies of it: not named."
                   }
                 ]
               }
@@ -1713,7 +1713,7 @@
                       "component": "kms-endpoint",
                       "region": "eu-west-1"
                     },
-                    "message": "kms-endpoint and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of kms-endpoint and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1747,7 +1747,7 @@
                       "component": "sqs-endpoint",
                       "region": "eu-west-1"
                     },
-                    "message": "sqs-endpoint and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of sqs-endpoint and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1777,7 +1777,7 @@
                       "component": "worker",
                       "region": "eu-west-1"
                     },
-                    "message": "worker and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of worker and any copies of it: eu-west-1."
                   }
                 ]
               }

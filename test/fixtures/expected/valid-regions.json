@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1450,7 +1450,7 @@
                       "component": "alb-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "alb-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of alb-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1484,7 +1484,7 @@
                       "component": "alb-us",
                       "region": "us-east-1"
                     },
-                    "message": "alb-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of alb-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -1518,7 +1518,7 @@
                       "component": "app-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "app-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of app-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1552,7 +1552,7 @@
                       "component": "app-us",
                       "region": "us-east-1"
                     },
-                    "message": "app-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of app-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -1611,28 +1611,18 @@
                 }
               ],
               "regional": {
-                "availability": "redundant",
+                "availability": "single",
                 "regions": [
-                  "eu-central-1",
                   "us-east-1"
                 ],
                 "evidence": [
                   {
-                    "code": "REPLICA",
+                    "code": "SINGLE_REGION",
                     "params": {
                       "component": "assets-us",
-                      "replica": "assets",
-                      "regions": "eu-central-1"
+                      "region": "us-east-1"
                     },
-                    "message": "assets-us keeps a copy in assets (eu-central-1)."
-                  },
-                  {
-                    "code": "REGIONS",
-                    "params": {
-                      "component": "assets-us",
-                      "regions": "eu-central-1, us-east-1"
-                    },
-                    "message": "assets-us runs or keeps copies in eu-central-1, us-east-1."
+                    "message": "Region of assets-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -1672,7 +1662,7 @@
                       "component": "batch-a",
                       "region": "eu-central-1"
                     },
-                    "message": "batch-a and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of batch-a and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1712,7 +1702,7 @@
                       "component": "batch-b",
                       "region": "eu-central-1"
                     },
-                    "message": "batch-b and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of batch-b and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1863,7 +1853,7 @@
                       "component": "igw-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "igw-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of igw-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1893,7 +1883,7 @@
                       "component": "igw-us",
                       "region": "us-east-1"
                     },
-                    "message": "igw-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of igw-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -1962,7 +1952,7 @@
                       "component": "sessions",
                       "region": "eu-central-1"
                     },
-                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of sessions and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1995,7 +1985,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -3432,7 +3422,7 @@
                       "component": "alb-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "alb-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of alb-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3466,7 +3456,7 @@
                       "component": "alb-us",
                       "region": "us-east-1"
                     },
-                    "message": "alb-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of alb-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -3500,7 +3490,7 @@
                       "component": "app-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "app-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of app-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3534,7 +3524,7 @@
                       "component": "app-us",
                       "region": "us-east-1"
                     },
-                    "message": "app-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of app-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -3593,28 +3583,18 @@
                 }
               ],
               "regional": {
-                "availability": "redundant",
+                "availability": "single",
                 "regions": [
-                  "eu-central-1",
                   "us-east-1"
                 ],
                 "evidence": [
                   {
-                    "code": "REPLICA",
+                    "code": "SINGLE_REGION",
                     "params": {
                       "component": "assets-us",
-                      "replica": "assets",
-                      "regions": "eu-central-1"
+                      "region": "us-east-1"
                     },
-                    "message": "assets-us keeps a copy in assets (eu-central-1)."
-                  },
-                  {
-                    "code": "REGIONS",
-                    "params": {
-                      "component": "assets-us",
-                      "regions": "eu-central-1, us-east-1"
-                    },
-                    "message": "assets-us runs or keeps copies in eu-central-1, us-east-1."
+                    "message": "Region of assets-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -3654,7 +3634,7 @@
                       "component": "batch-a",
                       "region": "eu-central-1"
                     },
-                    "message": "batch-a and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of batch-a and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3694,7 +3674,7 @@
                       "component": "batch-b",
                       "region": "eu-central-1"
                     },
-                    "message": "batch-b and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of batch-b and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3845,7 +3825,7 @@
                       "component": "igw-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "igw-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of igw-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3875,7 +3855,7 @@
                       "component": "igw-us",
                       "region": "us-east-1"
                     },
-                    "message": "igw-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of igw-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -3944,7 +3924,7 @@
                       "component": "sessions",
                       "region": "eu-central-1"
                     },
-                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of sessions and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3977,7 +3957,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -5479,7 +5459,7 @@
                       "component": "alb-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "alb-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of alb-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -5513,7 +5493,7 @@
                       "component": "alb-us",
                       "region": "us-east-1"
                     },
-                    "message": "alb-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of alb-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -5547,7 +5527,7 @@
                       "component": "app-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "app-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of app-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -5581,7 +5561,7 @@
                       "component": "app-us",
                       "region": "us-east-1"
                     },
-                    "message": "app-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of app-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -5640,28 +5620,18 @@
                 }
               ],
               "regional": {
-                "availability": "redundant",
+                "availability": "single",
                 "regions": [
-                  "eu-central-1",
                   "us-east-1"
                 ],
                 "evidence": [
                   {
-                    "code": "REPLICA",
+                    "code": "SINGLE_REGION",
                     "params": {
                       "component": "assets-us",
-                      "replica": "assets",
-                      "regions": "eu-central-1"
+                      "region": "us-east-1"
                     },
-                    "message": "assets-us keeps a copy in assets (eu-central-1)."
-                  },
-                  {
-                    "code": "REGIONS",
-                    "params": {
-                      "component": "assets-us",
-                      "regions": "eu-central-1, us-east-1"
-                    },
-                    "message": "assets-us runs or keeps copies in eu-central-1, us-east-1."
+                    "message": "Region of assets-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -5701,7 +5671,7 @@
                       "component": "batch-a",
                       "region": "eu-central-1"
                     },
-                    "message": "batch-a and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of batch-a and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -5741,7 +5711,7 @@
                       "component": "batch-b",
                       "region": "eu-central-1"
                     },
-                    "message": "batch-b and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of batch-b and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -5892,7 +5862,7 @@
                       "component": "igw-eu",
                       "region": "eu-central-1"
                     },
-                    "message": "igw-eu and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of igw-eu and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -5922,7 +5892,7 @@
                       "component": "igw-us",
                       "region": "us-east-1"
                     },
-                    "message": "igw-us and any copies of it are in one region (us-east-1)."
+                    "message": "Region of igw-us and any copies of it: us-east-1."
                   }
                 ]
               }
@@ -5991,7 +5961,7 @@
                       "component": "sessions",
                       "region": "eu-central-1"
                     },
-                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of sessions and any copies of it: eu-central-1."
                   }
                 ]
               }

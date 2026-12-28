@@ -87,7 +87,8 @@
             "resource": "orders-table",
             "access": "read"
           }
-        ]
+        ],
+        "desiredCapacity": 2
       }
     },
     {
@@ -114,7 +115,8 @@
       "placement": ["private-a"],
       "properties": {
         "endpoint": "private",
-        "permissions": []
+        "permissions": [],
+        "desiredCapacity": 2
       }
     },
     {

@@ -854,7 +854,7 @@
                       "component": "appgw",
                       "region": "not named"
                     },
-                    "message": "appgw and any copies of it are in one region (not named)."
+                    "message": "Region of appgw and any copies of it: not named."
                   }
                 ]
               }
@@ -890,7 +890,7 @@
                       "component": "batch",
                       "region": "not named"
                     },
-                    "message": "batch and any copies of it are in one region (not named)."
+                    "message": "Region of batch and any copies of it: not named."
                   }
                 ]
               }
@@ -929,7 +929,7 @@
                       "component": "jump",
                       "region": "not named"
                     },
-                    "message": "jump and any copies of it are in one region (not named)."
+                    "message": "Region of jump and any copies of it: not named."
                   }
                 ]
               }
@@ -968,7 +968,7 @@
                       "component": "nat",
                       "region": "not named"
                     },
-                    "message": "nat and any copies of it are in one region (not named)."
+                    "message": "Region of nat and any copies of it: not named."
                   }
                 ]
               }
@@ -1004,7 +1004,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -1045,7 +1045,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }
@@ -1932,7 +1932,7 @@
                       "component": "appgw",
                       "region": "not named"
                     },
-                    "message": "appgw and any copies of it are in one region (not named)."
+                    "message": "Region of appgw and any copies of it: not named."
                   }
                 ]
               }
@@ -1968,7 +1968,7 @@
                       "component": "batch",
                       "region": "not named"
                     },
-                    "message": "batch and any copies of it are in one region (not named)."
+                    "message": "Region of batch and any copies of it: not named."
                   }
                 ]
               }
@@ -2007,7 +2007,7 @@
                       "component": "jump",
                       "region": "not named"
                     },
-                    "message": "jump and any copies of it are in one region (not named)."
+                    "message": "Region of jump and any copies of it: not named."
                   }
                 ]
               }
@@ -2046,7 +2046,7 @@
                       "component": "nat",
                       "region": "not named"
                     },
-                    "message": "nat and any copies of it are in one region (not named)."
+                    "message": "Region of nat and any copies of it: not named."
                   }
                 ]
               }
@@ -2082,7 +2082,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -2123,7 +2123,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }
@@ -3040,7 +3040,7 @@
                       "component": "appgw",
                       "region": "not named"
                     },
-                    "message": "appgw and any copies of it are in one region (not named)."
+                    "message": "Region of appgw and any copies of it: not named."
                   }
                 ]
               }
@@ -3076,7 +3076,7 @@
                       "component": "batch",
                       "region": "not named"
                     },
-                    "message": "batch and any copies of it are in one region (not named)."
+                    "message": "Region of batch and any copies of it: not named."
                   }
                 ]
               }
@@ -3115,7 +3115,7 @@
                       "component": "jump",
                       "region": "not named"
                     },
-                    "message": "jump and any copies of it are in one region (not named)."
+                    "message": "Region of jump and any copies of it: not named."
                   }
                 ]
               }
@@ -3154,7 +3154,7 @@
                       "component": "nat",
                       "region": "not named"
                     },
-                    "message": "nat and any copies of it are in one region (not named)."
+                    "message": "Region of nat and any copies of it: not named."
                   }
                 ]
               }
@@ -3190,7 +3190,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -3231,7 +3231,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }

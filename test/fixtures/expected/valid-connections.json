@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1327,7 +1327,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -1363,7 +1363,7 @@
                       "component": "bucket",
                       "region": "not named"
                     },
-                    "message": "bucket and any copies of it are in one region (not named)."
+                    "message": "Region of bucket and any copies of it: not named."
                   }
                 ]
               }
@@ -1399,7 +1399,7 @@
                       "component": "fn",
                       "region": "not named"
                     },
-                    "message": "fn and any copies of it are in one region (not named)."
+                    "message": "Region of fn and any copies of it: not named."
                   }
                 ]
               }
@@ -1435,7 +1435,7 @@
                       "component": "table",
                       "region": "not named"
                     },
-                    "message": "table and any copies of it are in one region (not named)."
+                    "message": "Region of table and any copies of it: not named."
                   }
                 ]
               }
@@ -1471,7 +1471,7 @@
                       "component": "worker",
                       "region": "not named"
                     },
-                    "message": "worker and any copies of it are in one region (not named)."
+                    "message": "Region of worker and any copies of it: not named."
                   }
                 ]
               }
@@ -1490,7 +1490,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -2999,7 +2999,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -3035,7 +3035,7 @@
                       "component": "bucket",
                       "region": "not named"
                     },
-                    "message": "bucket and any copies of it are in one region (not named)."
+                    "message": "Region of bucket and any copies of it: not named."
                   }
                 ]
               }
@@ -3071,7 +3071,7 @@
                       "component": "fn",
                       "region": "not named"
                     },
-                    "message": "fn and any copies of it are in one region (not named)."
+                    "message": "Region of fn and any copies of it: not named."
                   }
                 ]
               }
@@ -3107,7 +3107,7 @@
                       "component": "table",
                       "region": "not named"
                     },
-                    "message": "table and any copies of it are in one region (not named)."
+                    "message": "Region of table and any copies of it: not named."
                   }
                 ]
               }
@@ -3143,7 +3143,7 @@
                       "component": "worker",
                       "region": "not named"
                     },
-                    "message": "worker and any copies of it are in one region (not named)."
+                    "message": "Region of worker and any copies of it: not named."
                   }
                 ]
               }
@@ -3162,7 +3162,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -4482,7 +4482,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -4518,7 +4518,7 @@
                       "component": "bucket",
                       "region": "not named"
                     },
-                    "message": "bucket and any copies of it are in one region (not named)."
+                    "message": "Region of bucket and any copies of it: not named."
                   }
                 ]
               }
@@ -4554,7 +4554,7 @@
                       "component": "fn",
                       "region": "not named"
                     },
-                    "message": "fn and any copies of it are in one region (not named)."
+                    "message": "Region of fn and any copies of it: not named."
                   }
                 ]
               }
@@ -4590,7 +4590,7 @@
                       "component": "table",
                       "region": "not named"
                     },
-                    "message": "table and any copies of it are in one region (not named)."
+                    "message": "Region of table and any copies of it: not named."
                   }
                 ]
               }
@@ -4626,7 +4626,7 @@
                       "component": "worker",
                       "region": "not named"
                     },
-                    "message": "worker and any copies of it are in one region (not named)."
+                    "message": "Region of worker and any copies of it: not named."
                   }
                 ]
               }

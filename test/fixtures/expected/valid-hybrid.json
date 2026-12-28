@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -266,7 +266,7 @@
                       "component": "app",
                       "region": "eu-west-1"
                     },
-                    "message": "app and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -300,7 +300,7 @@
                       "component": "db",
                       "region": "budapest"
                     },
-                    "message": "db and any copies of it are in one region (budapest)."
+                    "message": "Region of db and any copies of it: budapest."
                   }
                 ]
               }
@@ -333,7 +333,7 @@
                       "component": "fw",
                       "region": "budapest"
                     },
-                    "message": "fw and any copies of it are in one region (budapest)."
+                    "message": "Region of fw and any copies of it: budapest."
                   }
                 ]
               }
@@ -363,7 +363,7 @@
                       "component": "vgw",
                       "region": "eu-west-1"
                     },
-                    "message": "vgw and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of vgw and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -393,7 +393,7 @@
                       "component": "vpn",
                       "region": "eu-west-1"
                     },
-                    "message": "vpn and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of vpn and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -412,7 +412,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -667,7 +667,7 @@
                       "component": "app",
                       "region": "eu-west-1"
                     },
-                    "message": "app and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -701,7 +701,7 @@
                       "component": "db",
                       "region": "budapest"
                     },
-                    "message": "db and any copies of it are in one region (budapest)."
+                    "message": "Region of db and any copies of it: budapest."
                   }
                 ]
               }
@@ -734,7 +734,7 @@
                       "component": "fw",
                       "region": "budapest"
                     },
-                    "message": "fw and any copies of it are in one region (budapest)."
+                    "message": "Region of fw and any copies of it: budapest."
                   }
                 ]
               }
@@ -764,7 +764,7 @@
                       "component": "vgw",
                       "region": "eu-west-1"
                     },
-                    "message": "vgw and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of vgw and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -794,7 +794,7 @@
                       "component": "vpn",
                       "region": "eu-west-1"
                     },
-                    "message": "vpn and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of vpn and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -840,7 +840,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1122,7 +1122,7 @@
                       "component": "app",
                       "region": "eu-west-1"
                     },
-                    "message": "app and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1156,7 +1156,7 @@
                       "component": "db",
                       "region": "budapest"
                     },
-                    "message": "db and any copies of it are in one region (budapest)."
+                    "message": "Region of db and any copies of it: budapest."
                   }
                 ]
               }
@@ -1189,7 +1189,7 @@
                       "component": "fw",
                       "region": "budapest"
                     },
-                    "message": "fw and any copies of it are in one region (budapest)."
+                    "message": "Region of fw and any copies of it: budapest."
                   }
                 ]
               }
@@ -1219,7 +1219,7 @@
                       "component": "vgw",
                       "region": "eu-west-1"
                     },
-                    "message": "vgw and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of vgw and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1249,7 +1249,7 @@
                       "component": "vpn",
                       "region": "eu-west-1"
                     },
-                    "message": "vpn and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of vpn and any copies of it: eu-west-1."
                   }
                 ]
               }

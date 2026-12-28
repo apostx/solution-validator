@@ -735,7 +735,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -771,7 +771,7 @@
                       "component": "orders-db",
                       "region": "not named"
                     },
-                    "message": "orders-db and any copies of it are in one region (not named)."
+                    "message": "Region of orders-db and any copies of it: not named."
                   }
                 ]
               }
@@ -807,7 +807,7 @@
                       "component": "orders-fn",
                       "region": "not named"
                     },
-                    "message": "orders-fn and any copies of it are in one region (not named)."
+                    "message": "Region of orders-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -844,7 +844,7 @@
                       "component": "public-fn",
                       "region": "not named"
                     },
-                    "message": "public-fn and any copies of it are in one region (not named)."
+                    "message": "Region of public-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -872,7 +872,7 @@
                       "component": "uploads",
                       "region": "not named"
                     },
-                    "message": "uploads and any copies of it are in one region (not named)."
+                    "message": "Region of uploads and any copies of it: not named."
                   }
                 ]
               }
@@ -1613,7 +1613,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -1649,7 +1649,7 @@
                       "component": "orders-db",
                       "region": "not named"
                     },
-                    "message": "orders-db and any copies of it are in one region (not named)."
+                    "message": "Region of orders-db and any copies of it: not named."
                   }
                 ]
               }
@@ -1685,7 +1685,7 @@
                       "component": "orders-fn",
                       "region": "not named"
                     },
-                    "message": "orders-fn and any copies of it are in one region (not named)."
+                    "message": "Region of orders-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -1730,7 +1730,7 @@
                       "component": "public-fn",
                       "region": "not named"
                     },
-                    "message": "public-fn and any copies of it are in one region (not named)."
+                    "message": "Region of public-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -1758,7 +1758,7 @@
                       "component": "uploads",
                       "region": "not named"
                     },
-                    "message": "uploads and any copies of it are in one region (not named)."
+                    "message": "Region of uploads and any copies of it: not named."
                   }
                 ]
               }
@@ -2519,7 +2519,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -2555,7 +2555,7 @@
                       "component": "orders-db",
                       "region": "not named"
                     },
-                    "message": "orders-db and any copies of it are in one region (not named)."
+                    "message": "Region of orders-db and any copies of it: not named."
                   }
                 ]
               }
@@ -2591,7 +2591,7 @@
                       "component": "orders-fn",
                       "region": "not named"
                     },
-                    "message": "orders-fn and any copies of it are in one region (not named)."
+                    "message": "Region of orders-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -2628,7 +2628,7 @@
                       "component": "public-fn",
                       "region": "not named"
                     },
-                    "message": "public-fn and any copies of it are in one region (not named)."
+                    "message": "Region of public-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -2656,7 +2656,7 @@
                       "component": "uploads",
                       "region": "not named"
                     },
-                    "message": "uploads and any copies of it are in one region (not named)."
+                    "message": "Region of uploads and any copies of it: not named."
                   }
                 ]
               }

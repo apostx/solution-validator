@@ -105,7 +105,8 @@
             "resource": "orders",
             "access": "read"
           }
-        ]
+        ],
+        "desiredCapacity": 2
       }
     },
     {

@@ -87,7 +87,8 @@
       "placement": ["web-subnet"],
       "properties": {
         "endpoint": "public",
-        "permissions": []
+        "permissions": [],
+        "desiredCapacity": 2
       }
     },
     {
@@ -96,7 +97,8 @@
       "placement": ["app-subnet"],
       "properties": {
         "endpoint": "private",
-        "permissions": []
+        "permissions": [],
+        "desiredCapacity": 2
       }
     },
     {

@@ -907,7 +907,7 @@
                       "component": "api",
                       "region": "europe-west1"
                     },
-                    "message": "api and any copies of it are in one region (europe-west1)."
+                    "message": "Region of api and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -964,7 +964,7 @@
                       "component": "auditor",
                       "region": "europe-west1"
                     },
-                    "message": "auditor and any copies of it are in one region (europe-west1)."
+                    "message": "Region of auditor and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -1076,7 +1076,7 @@
                       "component": "receipts",
                       "region": "europe-west1"
                     },
-                    "message": "receipts and any copies of it are in one region (europe-west1)."
+                    "message": "Region of receipts and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -2016,7 +2016,7 @@
                       "component": "api",
                       "region": "europe-west1"
                     },
-                    "message": "api and any copies of it are in one region (europe-west1)."
+                    "message": "Region of api and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -2073,7 +2073,7 @@
                       "component": "auditor",
                       "region": "europe-west1"
                     },
-                    "message": "auditor and any copies of it are in one region (europe-west1)."
+                    "message": "Region of auditor and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -2103,7 +2103,7 @@
                       "component": "documents",
                       "region": "europe-west1"
                     },
-                    "message": "documents and any copies of it are in one region (europe-west1)."
+                    "message": "Region of documents and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -2187,7 +2187,7 @@
                       "component": "receipts",
                       "region": "europe-west1"
                     },
-                    "message": "receipts and any copies of it are in one region (europe-west1)."
+                    "message": "Region of receipts and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -3133,7 +3133,7 @@
                       "component": "api",
                       "region": "europe-west1"
                     },
-                    "message": "api and any copies of it are in one region (europe-west1)."
+                    "message": "Region of api and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -3190,7 +3190,7 @@
                       "component": "auditor",
                       "region": "europe-west1"
                     },
-                    "message": "auditor and any copies of it are in one region (europe-west1)."
+                    "message": "Region of auditor and any copies of it: europe-west1."
                   }
                 ]
               }
@@ -3302,7 +3302,7 @@
                       "component": "receipts",
                       "region": "europe-west1"
                     },
-                    "message": "receipts and any copies of it are in one region (europe-west1)."
+                    "message": "Region of receipts and any copies of it: europe-west1."
                   }
                 ]
               }
