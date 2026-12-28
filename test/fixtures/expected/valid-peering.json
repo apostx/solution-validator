@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -452,7 +452,7 @@
                       "component": "app",
                       "region": "eu-west-1"
                     },
-                    "message": "app and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -482,7 +482,7 @@
                       "component": "app-shared",
                       "region": "eu-west-1"
                     },
-                    "message": "app-shared and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app-shared and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -513,7 +513,7 @@
                       "component": "db",
                       "region": "eu-west-1"
                     },
-                    "message": "db and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of db and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -553,7 +553,7 @@
                       "component": "dev",
                       "region": "eu-west-1"
                     },
-                    "message": "dev and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of dev and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -583,7 +583,7 @@
                       "component": "dev-shared",
                       "region": "eu-west-1"
                     },
-                    "message": "dev-shared and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of dev-shared and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -616,7 +616,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1061,7 +1061,7 @@
                       "component": "app",
                       "region": "eu-west-1"
                     },
-                    "message": "app and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1091,7 +1091,7 @@
                       "component": "app-shared",
                       "region": "eu-west-1"
                     },
-                    "message": "app-shared and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app-shared and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1140,7 +1140,7 @@
                       "component": "db",
                       "region": "eu-west-1"
                     },
-                    "message": "db and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of db and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1180,7 +1180,7 @@
                       "component": "dev",
                       "region": "eu-west-1"
                     },
-                    "message": "dev and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of dev and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1210,7 +1210,7 @@
                       "component": "dev-shared",
                       "region": "eu-west-1"
                     },
-                    "message": "dev-shared and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of dev-shared and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1256,7 +1256,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1732,7 +1732,7 @@
                       "component": "app",
                       "region": "eu-west-1"
                     },
-                    "message": "app and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1762,7 +1762,7 @@
                       "component": "app-shared",
                       "region": "eu-west-1"
                     },
-                    "message": "app-shared and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of app-shared and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1793,7 +1793,7 @@
                       "component": "db",
                       "region": "eu-west-1"
                     },
-                    "message": "db and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of db and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1833,7 +1833,7 @@
                       "component": "dev",
                       "region": "eu-west-1"
                     },
-                    "message": "dev and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of dev and any copies of it: eu-west-1."
                   }
                 ]
               }
@@ -1863,7 +1863,7 @@
                       "component": "dev-shared",
                       "region": "eu-west-1"
                     },
-                    "message": "dev-shared and any copies of it are in one region (eu-west-1)."
+                    "message": "Region of dev-shared and any copies of it: eu-west-1."
                   }
                 ]
               }

@@ -433,7 +433,7 @@ These details implement the decisions above. They are not product decisions; ope
 ### Implementation notes (Iteration 21)
 
 - **Regions** (#38, Q35): trait vocabulary 9 adds a second level of failure domains. Zones name their region (`zone.region`: an AWS VPC, an Azure virtual network, an on-premises site), and components that are not placed name theirs (`redundancy.region`). Gateways that are not placed are in the region of the zones they are attached to. `redundancy.global` marks services that run in many regions.
-- **Copies:** `redundancy.replicas`, `replicaOf` and `replicaRegions` name copies in other components or regions; copies go both ways, because the original keeps the copy's data too. Unset relations mean no copies, as with keys and authenticators. Copies must be of the same type.
+- **Copies:** `redundancy.replicas`, `replicaOf` and `replicaRegions` name copies in other components or regions. `replicaOf` goes both ways, because a read replica and its primary hold the same data; `replicas` is one-way since Iteration 44 (Q64), because replication does not copy the destination's own writes back. Unset relations mean no copies, as with keys and authenticators. Copies must be of the same type.
 - **Facts:** every availability fact gets `regional` (`global`, `redundant`, `single`, `undecidable`). A network or component without a region counts as one unnamed region, so a solution without regions stays `single`, not `undecidable`; only places whose regions might be the same make it `undecidable`. There are no region-level findings: a single region is normal. `collect` adds `regionalAvailability` and `regions`.
 - **The `redundant` requirement** gets `level: "region"` and `together: true`; the latter also works at zone level (single instances in two zones).
 - **Packs:** `aws` 0.13.0 (VPC and service regions, CloudFront global, S3 replication, RDS cross-region read replicas, DynamoDB global tables), `azure` 0.3.0 (virtual network and service locations, Cosmos DB additional locations) and `onprem` 0.3.0 (network sites), all on vocabulary 9.
@@ -502,6 +502,39 @@ These details implement the decisions above. They are not product decisions; ope
 - **Ids and validation:** alternatives have ids in the task's namespace, so `TASK_ID_DUPLICATE` covers them, and `parseTask` checks their selectors, roles, actions, ports and controls with paths such as `/requirements/0/requirements/1/select/role`.
 - **Not done:** nested groups and an `all-of` group. The task's own requirements are already all required, and "A and B, or C" can be written as two groups until a consumer needs more.
 - **Demo:** an orders API whose task accepts a queue or a stream, and a point-in-time restore or a copy in another region.
+
+### Proposals for ArchitectMate's issues #124 and #130–#135 (Q62–Q66, Decided: option A)
+
+ArchitectMate reported seven issues against 0.31.0 to 0.42.0; all of them still applied to 0.43.0. Two are wording (#132, #135) and need no decision. The owner approved the recommended option of each of the others.
+
+- **Q62, keys for data that does not control access (#124).** A key must control some of the actions the data controls (#97), but an RDS database and an EFS file system control none, so nothing qualified as their key, a KMS key included.
+  - **Option A (recommended):** a component that controls no actions can use any component with the `key` trait. The `aws` pack marks the RDS and EFS keys as used by the service itself (`keyUsedBy: service`), as AWS does: their clients sign in with the database's or the file system's own credentials and need no grant on the key.
+  - **Option B:** an `access-controlled` trait for RDS and EFS. Access to them is network-level, so this would model IAM rights that clients do not need.
+- **Q63, the size of a group (#130).** `group.size` was informational, so a service with one task in two zones was `redundant`.
+  - **Option A (recommended):** a group without members that runs one instance is `single` (`GROUP_ONE_INSTANCE`), and one with none is `single` too (`GROUP_EMPTY`), when its placement would make it `redundant`. Which failure domain the one instance runs in is not known, so the fact has no domains, and `together` is `undecidable` for it. An unset size takes the pack default under `pack-defaults` and is `undecidable` under `strict`. A group with members is described by its members, as before.
+  - **Option B:** an opt-in per type. Every official group type means the number of instances by its size, so an opt-in would only add a parameter.
+- **Q64, one-way replication (#131).** Copies went both ways, which is right for a read replica and its primary (`replicaOf`), and for multi-active replicas (`replicaRegions`), but not for S3 replication (`replicas`): the destination's own writes are not copied back.
+  - **Option A (recommended):** the components `replicas` names hold this component's data, but are not credited with a copy themselves. Only the `aws` pack's S3 bucket binds `replicas`.
+  - **Option B:** a direction parameter on `replicas`. No pack binds two-way replication to `replicas`.
+- **Q65, allowed targets of a reference (#133).** A Route 53 record may name any component as its target, so `failover` passes with a function or a table as the standby. Keys (#86, #97) and authenticators have their own checks; routes have none.
+  - **Option A (recommended):** a property-schema keyword, `x-component-types`, next to `x-component-ref`: the types, categories or traits a referenced component must have (any of them). Model validity reports another component with `NETWORK_REFERENCE_INVALID`, and the forwarder ignores a route to it, as the requirement checks ignore a key that is not a key (`ROUTE_TARGET_NOT_ALLOWED`). Packs use it for DNS records, Traffic Manager, Front Door and load balancers. Vocabulary 22.
+  - **Option B:** a list of allowed targets on the `forwarder` binding only. It would not cover other references.
+- **Q66, chains that survive a failure (#134).** `failover` checks a forwarder and its targets, not what a target depends on, and `reachable` passes through any one chain, so a standby API that calls a function in the failed region passes.
+  - **Option A (recommended):** `reachable` with `survives: "zone"` or `"region"`: for each failure domain (or region) that a component of a working chain runs in, a working chain must remain without the components that its loss takes down. A forwarder keeps only the routes that `failover` counts: a surviving target, and a health check when the route is not the only one left. Evidence: `SURVIVES_FAILURE` per failure, or `CHAIN_LOST` for the failure that leaves no chain.
+  - **Option B:** a `failover` option that follows each target's chain to a selector. It would duplicate `reachable`'s path search and its options (`via`, `private`).
+
+### Implementation notes (Iteration 44)
+
+The owner approved the recommended options of Q62 to Q64 and the wording fixes for #132 and #135.
+
+- **Keys (Q62, #124).** `qualifiesAsKey` accepts any component with the `key` trait for data that controls no actions. `aws` 0.24.0: the RDS database and the EFS file system use their keys themselves (`keyUsedBy: service`). The fix for #97 holds: data that controls actions still needs a key that controls some of them, and a store is still no key.
+- **Group size (Q63, #130).** The availability analysis reads `group.size` of a group without members, when its placement or its own domains would make it `redundant`; a group in one failure domain stays as it was, whatever its size. A size of 1 makes it `single` without domains (`GROUP_ONE_INSTANCE`, which lists the failure domains it may run in), and 0 makes it `single` too (`GROUP_EMPTY`). The vocabulary is unchanged: `size` was there; only its meaning changed from informational.
+- **A single fact without a domain fails (#130).** `redundant` was `undecidable` for a `single` component without a known failure domain or region, for example a storage account without zone redundancy (`NOT_MANAGED`) or a VM without a zone (`NO_FAILURE_DOMAIN`), though its evidence said that it runs in one. It fails now. With `together`, and in `failover`, an unknown domain still makes the result `undecidable`, because which domain fails with it is not known.
+- **One-way replication (Q64, #131).** `copiesNaming` indexes `replicaOf` only. A bucket that names another in `replicateTo` is credited with the other's region; the other is not.
+- **Wording (#132, #135).** `SINGLE_REGION` states the region as a fact, like `FAILURE_DOMAINS`: "Region of orders and any copies of it: eu-west-1." The `together` evidence names the matches as a list with "and" in a form that reads for one match too: "Together, the selected components (fn-eu and fn-us) run in eu-west-1 only." The parameters are unchanged.
+- **Fixtures and demos** set the size of their groups, which `strict` needs now. The Terraform export of those fixtures gains `desired_capacity` and `instances`.
+- **Results:** the multi-region demo's replication target is `single` across regions now, and the Azure serverless demo's storage account fails `redundant` instead of being `undecidable`, as its description says. No other result changes.
+- **Packs:** `aws` 0.24.0. The vocabulary stays at 21.
 
 ### Implementation notes (Iteration 43)
 
@@ -1053,3 +1086,8 @@ Today traffic between two networks only goes through the internet: a private end
 | Q59 | Official packs as 1.0.0 with the library's 1.0, so that caret ranges of custom packs keep working. | Decided: option A | Proposal for official pack versions at 1.0 |
 | Q60 | Firewall rules for every instance of a network: a component filter whose targets name a zone. | Decided: option A (Iteration 43, done) | Proposals after the Google Cloud pack |
 | Q61 | Provider endpoints that private service access does not reach, such as a Cloud SQL public IP address. | Decided: option A (Iteration 43, done) | Proposals after the Google Cloud pack |
+| Q62 | Keys for data that controls no actions, such as an RDS database (#124). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
+| Q63 | The size of a group in the availability analysis (#130). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
+| Q64 | One-way replication to the components `replicas` names (#131). | Decided: option A (Iteration 44, done) | Proposals for ArchitectMate's issues #124 and #130–#135 |
+| Q65 | Allowed targets of a component reference, such as a DNS record's targets (#133). | Decided: option A (Iteration 45) | Proposals for ArchitectMate's issues #124 and #130–#135 |
+| Q66 | `reachable` chains that survive the loss of a failure domain or region (#134). | Decided: option A (Iteration 46) | Proposals for ArchitectMate's issues #124 and #130–#135 |

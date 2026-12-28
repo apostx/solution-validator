@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1318,7 +1318,7 @@
                       "component": "alb",
                       "region": "not named"
                     },
-                    "message": "alb and any copies of it are in one region (not named)."
+                    "message": "Region of alb and any copies of it: not named."
                   }
                 ]
               }
@@ -1354,7 +1354,7 @@
                       "component": "ddb-endpoint",
                       "region": "not named"
                     },
-                    "message": "ddb-endpoint and any copies of it are in one region (not named)."
+                    "message": "Region of ddb-endpoint and any copies of it: not named."
                   }
                 ]
               }
@@ -1390,7 +1390,7 @@
                       "component": "igw",
                       "region": "not named"
                     },
-                    "message": "igw and any copies of it are in one region (not named)."
+                    "message": "Region of igw and any copies of it: not named."
                   }
                 ]
               }
@@ -1426,7 +1426,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -1466,7 +1466,7 @@
                       "component": "orders-cache",
                       "region": "not named"
                     },
-                    "message": "orders-cache and any copies of it are in one region (not named)."
+                    "message": "Region of orders-cache and any copies of it: not named."
                   }
                 ]
               }
@@ -1506,7 +1506,7 @@
                       "component": "sessions",
                       "region": "not named"
                     },
-                    "message": "sessions and any copies of it are in one region (not named)."
+                    "message": "Region of sessions and any copies of it: not named."
                   }
                 ]
               }
@@ -1542,7 +1542,7 @@
                       "component": "uploads",
                       "region": "not named"
                     },
-                    "message": "uploads and any copies of it are in one region (not named)."
+                    "message": "Region of uploads and any copies of it: not named."
                   }
                 ]
               }
@@ -1582,7 +1582,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }
@@ -1601,7 +1601,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -2906,7 +2906,7 @@
                       "component": "alb",
                       "region": "not named"
                     },
-                    "message": "alb and any copies of it are in one region (not named)."
+                    "message": "Region of alb and any copies of it: not named."
                   }
                 ]
               }
@@ -2942,7 +2942,7 @@
                       "component": "ddb-endpoint",
                       "region": "not named"
                     },
-                    "message": "ddb-endpoint and any copies of it are in one region (not named)."
+                    "message": "Region of ddb-endpoint and any copies of it: not named."
                   }
                 ]
               }
@@ -2978,7 +2978,7 @@
                       "component": "igw",
                       "region": "not named"
                     },
-                    "message": "igw and any copies of it are in one region (not named)."
+                    "message": "Region of igw and any copies of it: not named."
                   }
                 ]
               }
@@ -3014,7 +3014,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -3054,7 +3054,7 @@
                       "component": "orders-cache",
                       "region": "not named"
                     },
-                    "message": "orders-cache and any copies of it are in one region (not named)."
+                    "message": "Region of orders-cache and any copies of it: not named."
                   }
                 ]
               }
@@ -3094,7 +3094,7 @@
                       "component": "sessions",
                       "region": "not named"
                     },
-                    "message": "sessions and any copies of it are in one region (not named)."
+                    "message": "Region of sessions and any copies of it: not named."
                   }
                 ]
               }
@@ -3130,7 +3130,7 @@
                       "component": "uploads",
                       "region": "not named"
                     },
-                    "message": "uploads and any copies of it are in one region (not named)."
+                    "message": "Region of uploads and any copies of it: not named."
                   }
                 ]
               }
@@ -3170,7 +3170,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }
@@ -3189,7 +3189,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -4530,7 +4530,7 @@
                       "component": "alb",
                       "region": "not named"
                     },
-                    "message": "alb and any copies of it are in one region (not named)."
+                    "message": "Region of alb and any copies of it: not named."
                   }
                 ]
               }
@@ -4566,7 +4566,7 @@
                       "component": "ddb-endpoint",
                       "region": "not named"
                     },
-                    "message": "ddb-endpoint and any copies of it are in one region (not named)."
+                    "message": "Region of ddb-endpoint and any copies of it: not named."
                   }
                 ]
               }
@@ -4602,7 +4602,7 @@
                       "component": "igw",
                       "region": "not named"
                     },
-                    "message": "igw and any copies of it are in one region (not named)."
+                    "message": "Region of igw and any copies of it: not named."
                   }
                 ]
               }
@@ -4638,7 +4638,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -4678,7 +4678,7 @@
                       "component": "orders-cache",
                       "region": "not named"
                     },
-                    "message": "orders-cache and any copies of it are in one region (not named)."
+                    "message": "Region of orders-cache and any copies of it: not named."
                   }
                 ]
               }
@@ -4718,7 +4718,7 @@
                       "component": "sessions",
                       "region": "not named"
                     },
-                    "message": "sessions and any copies of it are in one region (not named)."
+                    "message": "Region of sessions and any copies of it: not named."
                   }
                 ]
               }
@@ -4754,7 +4754,7 @@
                       "component": "uploads",
                       "region": "not named"
                     },
-                    "message": "uploads and any copies of it are in one region (not named)."
+                    "message": "Region of uploads and any copies of it: not named."
                   }
                 ]
               }
@@ -4794,7 +4794,7 @@
                       "component": "web",
                       "region": "not named"
                     },
-                    "message": "web and any copies of it are in one region (not named)."
+                    "message": "Region of web and any copies of it: not named."
                   }
                 ]
               }

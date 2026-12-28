@@ -137,7 +137,8 @@
       "placement": ["private"],
       "properties": {
         "endpoint": "private",
-        "permissions": []
+        "permissions": [],
+        "desiredCapacity": 2
       }
     },
     {

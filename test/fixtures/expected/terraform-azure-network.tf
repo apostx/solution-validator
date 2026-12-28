@@ -65,6 +65,7 @@ resource "azurerm_linux_virtual_machine_scale_set" "web" {
   location            = var.location
   resource_group_name = var.resource_group_name
   sku                 = var.vm_size
+  instances           = 2
   zones               = ["1", "2", "3"]
 }
 

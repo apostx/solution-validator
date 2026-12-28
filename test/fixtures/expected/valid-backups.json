@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1058,7 +1058,7 @@
                       "component": "db",
                       "region": "eu-central-1"
                     },
-                    "message": "db and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of db and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1088,7 +1088,7 @@
                       "component": "ddb-endpoint",
                       "region": "eu-central-1"
                     },
-                    "message": "ddb-endpoint and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of ddb-endpoint and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1118,7 +1118,7 @@
                       "component": "logs",
                       "region": "eu-central-1"
                     },
-                    "message": "logs and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of logs and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1148,7 +1148,7 @@
                       "component": "orders",
                       "region": "eu-central-1"
                     },
-                    "message": "orders and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of orders and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1178,7 +1178,7 @@
                       "component": "s3-endpoint",
                       "region": "eu-central-1"
                     },
-                    "message": "s3-endpoint and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of s3-endpoint and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1208,7 +1208,7 @@
                       "component": "sessions",
                       "region": "eu-central-1"
                     },
-                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of sessions and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1238,7 +1238,7 @@
                       "component": "shared",
                       "region": "eu-central-1"
                     },
-                    "message": "shared and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of shared and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1268,7 +1268,7 @@
                       "component": "uploads",
                       "region": "eu-central-1"
                     },
-                    "message": "uploads and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of uploads and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1298,7 +1298,7 @@
                       "component": "worker",
                       "region": "eu-central-1"
                     },
-                    "message": "worker and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of worker and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -1317,7 +1317,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -2362,7 +2362,7 @@
                       "component": "db",
                       "region": "eu-central-1"
                     },
-                    "message": "db and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of db and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2392,7 +2392,7 @@
                       "component": "ddb-endpoint",
                       "region": "eu-central-1"
                     },
-                    "message": "ddb-endpoint and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of ddb-endpoint and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2422,7 +2422,7 @@
                       "component": "logs",
                       "region": "eu-central-1"
                     },
-                    "message": "logs and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of logs and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2452,7 +2452,7 @@
                       "component": "orders",
                       "region": "eu-central-1"
                     },
-                    "message": "orders and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of orders and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2482,7 +2482,7 @@
                       "component": "s3-endpoint",
                       "region": "eu-central-1"
                     },
-                    "message": "s3-endpoint and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of s3-endpoint and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2512,7 +2512,7 @@
                       "component": "sessions",
                       "region": "eu-central-1"
                     },
-                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of sessions and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2542,7 +2542,7 @@
                       "component": "shared",
                       "region": "eu-central-1"
                     },
-                    "message": "shared and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of shared and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2572,7 +2572,7 @@
                       "component": "uploads",
                       "region": "eu-central-1"
                     },
-                    "message": "uploads and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of uploads and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2602,7 +2602,7 @@
                       "component": "worker",
                       "region": "eu-central-1"
                     },
-                    "message": "worker and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of worker and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -2621,7 +2621,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -3690,7 +3690,7 @@
                       "component": "db",
                       "region": "eu-central-1"
                     },
-                    "message": "db and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of db and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3720,7 +3720,7 @@
                       "component": "ddb-endpoint",
                       "region": "eu-central-1"
                     },
-                    "message": "ddb-endpoint and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of ddb-endpoint and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3750,7 +3750,7 @@
                       "component": "logs",
                       "region": "eu-central-1"
                     },
-                    "message": "logs and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of logs and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3780,7 +3780,7 @@
                       "component": "orders",
                       "region": "eu-central-1"
                     },
-                    "message": "orders and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of orders and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3810,7 +3810,7 @@
                       "component": "s3-endpoint",
                       "region": "eu-central-1"
                     },
-                    "message": "s3-endpoint and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of s3-endpoint and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3840,7 +3840,7 @@
                       "component": "sessions",
                       "region": "eu-central-1"
                     },
-                    "message": "sessions and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of sessions and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3870,7 +3870,7 @@
                       "component": "shared",
                       "region": "eu-central-1"
                     },
-                    "message": "shared and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of shared and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3900,7 +3900,7 @@
                       "component": "uploads",
                       "region": "eu-central-1"
                     },
-                    "message": "uploads and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of uploads and any copies of it: eu-central-1."
                   }
                 ]
               }
@@ -3930,7 +3930,7 @@
                       "component": "worker",
                       "region": "eu-central-1"
                     },
-                    "message": "worker and any copies of it are in one region (eu-central-1)."
+                    "message": "Region of worker and any copies of it: eu-central-1."
                   }
                 ]
               }

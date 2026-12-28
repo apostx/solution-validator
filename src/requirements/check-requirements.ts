@@ -1234,7 +1234,8 @@ function survivesAlone(
       ],
     };
   }
-  if (view.availability === "single" && !view.unknown) {
+  // One failure domain, even one whose name is not known, does not survive its loss.
+  if (view.availability === "single") {
     return {
       verdict: "fail",
       evidence: [
@@ -1276,7 +1277,7 @@ function checkRedundant(context: RequirementContext, requirement: RedundantRequi
   if (requirement.together === true) {
     const survivor = views.find((view) => view.alone);
     const domains = sortedUnique(views.flatMap((view) => view.domains));
-    const components = views.map((view) => view.component).join(", ");
+    const components = listText(views.map((view) => view.component));
     if (survivor || domains.length >= 2) {
       return {
         verdict: "pass",
@@ -1651,4 +1652,10 @@ function failoverOf(
     if (result.verdict !== "pass") verdicts.push("undecidable");
   }
   return done();
+}
+
+/** Items as text: `a`, `a and b`, `a, b and c`. */
+function listText(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }

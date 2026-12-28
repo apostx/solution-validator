@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1107,7 +1107,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -1143,7 +1143,7 @@
                       "component": "archive",
                       "region": "not named"
                     },
-                    "message": "archive and any copies of it are in one region (not named)."
+                    "message": "Region of archive and any copies of it: not named."
                   }
                 ]
               }
@@ -1179,7 +1179,7 @@
                       "component": "archiver",
                       "region": "not named"
                     },
-                    "message": "archiver and any copies of it are in one region (not named)."
+                    "message": "Region of archiver and any copies of it: not named."
                   }
                 ]
               }
@@ -1215,7 +1215,7 @@
                       "component": "audit",
                       "region": "not named"
                     },
-                    "message": "audit and any copies of it are in one region (not named)."
+                    "message": "Region of audit and any copies of it: not named."
                   }
                 ]
               }
@@ -1251,7 +1251,7 @@
                       "component": "audit-stream",
                       "region": "not named"
                     },
-                    "message": "audit-stream and any copies of it are in one region (not named)."
+                    "message": "Region of audit-stream and any copies of it: not named."
                   }
                 ]
               }
@@ -1287,7 +1287,7 @@
                       "component": "intake",
                       "region": "not named"
                     },
-                    "message": "intake and any copies of it are in one region (not named)."
+                    "message": "Region of intake and any copies of it: not named."
                   }
                 ]
               }
@@ -1323,7 +1323,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -1359,7 +1359,7 @@
                       "component": "orders-queue",
                       "region": "not named"
                     },
-                    "message": "orders-queue and any copies of it are in one region (not named)."
+                    "message": "Region of orders-queue and any copies of it: not named."
                   }
                 ]
               }
@@ -1395,7 +1395,7 @@
                       "component": "orders-topic",
                       "region": "not named"
                     },
-                    "message": "orders-topic and any copies of it are in one region (not named)."
+                    "message": "Region of orders-topic and any copies of it: not named."
                   }
                 ]
               }
@@ -1431,7 +1431,7 @@
                       "component": "worker",
                       "region": "not named"
                     },
-                    "message": "worker and any copies of it are in one region (not named)."
+                    "message": "Region of worker and any copies of it: not named."
                   }
                 ]
               }
@@ -1450,7 +1450,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -2544,7 +2544,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -2580,7 +2580,7 @@
                       "component": "archive",
                       "region": "not named"
                     },
-                    "message": "archive and any copies of it are in one region (not named)."
+                    "message": "Region of archive and any copies of it: not named."
                   }
                 ]
               }
@@ -2616,7 +2616,7 @@
                       "component": "archiver",
                       "region": "not named"
                     },
-                    "message": "archiver and any copies of it are in one region (not named)."
+                    "message": "Region of archiver and any copies of it: not named."
                   }
                 ]
               }
@@ -2652,7 +2652,7 @@
                       "component": "audit",
                       "region": "not named"
                     },
-                    "message": "audit and any copies of it are in one region (not named)."
+                    "message": "Region of audit and any copies of it: not named."
                   }
                 ]
               }
@@ -2688,7 +2688,7 @@
                       "component": "audit-stream",
                       "region": "not named"
                     },
-                    "message": "audit-stream and any copies of it are in one region (not named)."
+                    "message": "Region of audit-stream and any copies of it: not named."
                   }
                 ]
               }
@@ -2724,7 +2724,7 @@
                       "component": "intake",
                       "region": "not named"
                     },
-                    "message": "intake and any copies of it are in one region (not named)."
+                    "message": "Region of intake and any copies of it: not named."
                   }
                 ]
               }
@@ -2760,7 +2760,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -2796,7 +2796,7 @@
                       "component": "orders-queue",
                       "region": "not named"
                     },
-                    "message": "orders-queue and any copies of it are in one region (not named)."
+                    "message": "Region of orders-queue and any copies of it: not named."
                   }
                 ]
               }
@@ -2832,7 +2832,7 @@
                       "component": "orders-topic",
                       "region": "not named"
                     },
-                    "message": "orders-topic and any copies of it are in one region (not named)."
+                    "message": "Region of orders-topic and any copies of it: not named."
                   }
                 ]
               }
@@ -2868,7 +2868,7 @@
                       "component": "worker",
                       "region": "not named"
                     },
-                    "message": "worker and any copies of it are in one region (not named)."
+                    "message": "Region of worker and any copies of it: not named."
                   }
                 ]
               }
@@ -2887,7 +2887,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -3987,7 +3987,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -4023,7 +4023,7 @@
                       "component": "archive",
                       "region": "not named"
                     },
-                    "message": "archive and any copies of it are in one region (not named)."
+                    "message": "Region of archive and any copies of it: not named."
                   }
                 ]
               }
@@ -4059,7 +4059,7 @@
                       "component": "archiver",
                       "region": "not named"
                     },
-                    "message": "archiver and any copies of it are in one region (not named)."
+                    "message": "Region of archiver and any copies of it: not named."
                   }
                 ]
               }
@@ -4095,7 +4095,7 @@
                       "component": "audit",
                       "region": "not named"
                     },
-                    "message": "audit and any copies of it are in one region (not named)."
+                    "message": "Region of audit and any copies of it: not named."
                   }
                 ]
               }
@@ -4131,7 +4131,7 @@
                       "component": "audit-stream",
                       "region": "not named"
                     },
-                    "message": "audit-stream and any copies of it are in one region (not named)."
+                    "message": "Region of audit-stream and any copies of it: not named."
                   }
                 ]
               }
@@ -4167,7 +4167,7 @@
                       "component": "intake",
                       "region": "not named"
                     },
-                    "message": "intake and any copies of it are in one region (not named)."
+                    "message": "Region of intake and any copies of it: not named."
                   }
                 ]
               }
@@ -4203,7 +4203,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -4239,7 +4239,7 @@
                       "component": "orders-queue",
                       "region": "not named"
                     },
-                    "message": "orders-queue and any copies of it are in one region (not named)."
+                    "message": "Region of orders-queue and any copies of it: not named."
                   }
                 ]
               }
@@ -4275,7 +4275,7 @@
                       "component": "orders-topic",
                       "region": "not named"
                     },
-                    "message": "orders-topic and any copies of it are in one region (not named)."
+                    "message": "Region of orders-topic and any copies of it: not named."
                   }
                 ]
               }
@@ -4311,7 +4311,7 @@
                       "component": "worker",
                       "region": "not named"
                     },
-                    "message": "worker and any copies of it are in one region (not named)."
+                    "message": "Region of worker and any copies of it: not named."
                   }
                 ]
               }

@@ -1105,7 +1105,7 @@
                       "component": "apim-ne",
                       "region": "northeurope"
                     },
-                    "message": "apim-ne and any copies of it are in one region (northeurope)."
+                    "message": "Region of apim-ne and any copies of it: northeurope."
                   }
                 ]
               }
@@ -1135,7 +1135,7 @@
                       "component": "apim-we",
                       "region": "westeurope"
                     },
-                    "message": "apim-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of apim-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -1219,7 +1219,7 @@
                       "component": "orders-ne",
                       "region": "northeurope"
                     },
-                    "message": "orders-ne and any copies of it are in one region (northeurope)."
+                    "message": "Region of orders-ne and any copies of it: northeurope."
                   }
                 ]
               }
@@ -1249,7 +1249,7 @@
                       "component": "orders-we",
                       "region": "westeurope"
                     },
-                    "message": "orders-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of orders-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -1277,7 +1277,7 @@
                       "component": "site",
                       "region": "not named"
                     },
-                    "message": "site and any copies of it are in one region (not named)."
+                    "message": "Region of site and any copies of it: not named."
                   }
                 ]
               }
@@ -1335,7 +1335,7 @@
                       "component": "web-we",
                       "region": "westeurope"
                     },
-                    "message": "web-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of web-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -2446,7 +2446,7 @@
                       "component": "apim-ne",
                       "region": "northeurope"
                     },
-                    "message": "apim-ne and any copies of it are in one region (northeurope)."
+                    "message": "Region of apim-ne and any copies of it: northeurope."
                   }
                 ]
               }
@@ -2476,7 +2476,7 @@
                       "component": "apim-we",
                       "region": "westeurope"
                     },
-                    "message": "apim-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of apim-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -2560,7 +2560,7 @@
                       "component": "orders-ne",
                       "region": "northeurope"
                     },
-                    "message": "orders-ne and any copies of it are in one region (northeurope)."
+                    "message": "Region of orders-ne and any copies of it: northeurope."
                   }
                 ]
               }
@@ -2590,7 +2590,7 @@
                       "component": "orders-we",
                       "region": "westeurope"
                     },
-                    "message": "orders-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of orders-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -2618,7 +2618,7 @@
                       "component": "site",
                       "region": "not named"
                     },
-                    "message": "site and any copies of it are in one region (not named)."
+                    "message": "Region of site and any copies of it: not named."
                   }
                 ]
               }
@@ -2684,7 +2684,7 @@
                       "component": "web-we",
                       "region": "westeurope"
                     },
-                    "message": "web-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of web-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -3815,7 +3815,7 @@
                       "component": "apim-ne",
                       "region": "northeurope"
                     },
-                    "message": "apim-ne and any copies of it are in one region (northeurope)."
+                    "message": "Region of apim-ne and any copies of it: northeurope."
                   }
                 ]
               }
@@ -3845,7 +3845,7 @@
                       "component": "apim-we",
                       "region": "westeurope"
                     },
-                    "message": "apim-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of apim-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -3929,7 +3929,7 @@
                       "component": "orders-ne",
                       "region": "northeurope"
                     },
-                    "message": "orders-ne and any copies of it are in one region (northeurope)."
+                    "message": "Region of orders-ne and any copies of it: northeurope."
                   }
                 ]
               }
@@ -3959,7 +3959,7 @@
                       "component": "orders-we",
                       "region": "westeurope"
                     },
-                    "message": "orders-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of orders-we and any copies of it: westeurope."
                   }
                 ]
               }
@@ -3987,7 +3987,7 @@
                       "component": "site",
                       "region": "not named"
                     },
-                    "message": "site and any copies of it are in one region (not named)."
+                    "message": "Region of site and any copies of it: not named."
                   }
                 ]
               }
@@ -4045,7 +4045,7 @@
                       "component": "web-we",
                       "region": "westeurope"
                     },
-                    "message": "web-we and any copies of it are in one region (westeurope)."
+                    "message": "Region of web-we and any copies of it: westeurope."
                   }
                 ]
               }

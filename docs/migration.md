@@ -38,6 +38,7 @@ These patch releases and fixes change verdicts that were wrong before. Results s
 | 0.32.0 | A store or function no longer counts as an encryption key; only types with the `key` trait do (#97). |
 | 0.40.0 | Filters of one type on the same component or zone are evaluated together (Q55). Traffic that one of an instance's AWS security groups allows and another does not mention passes now; it failed before. |
 | 0.43.0 | Private Google Access no longer reaches a Cloud SQL public IP address, a load balancer or a Cloud DNS record (Q61). Such traffic from a subnet without another way out passed with the `gcp` 0.1.0 pack; it fails now. |
+| 0.44.0 | A KMS key qualifies as the key of an RDS database or EFS file system (#124). A group without members that runs one instance, or none, is `single`, wherever it is placed (#130); under `strict`, a group in several zones without a size is `undecidable`, so set `desiredCount`, `desiredCapacity`, `nodes`, `capacity` or `servers`. S3 replication is one-way: a bucket that only receives replication is no longer redundant across regions (#131). A component that is `single` without a known failure domain or region, such as a storage account without zone redundancy, fails `redundant` instead of being `undecidable`. The texts of `SINGLE_REGION` (#132) and the `together` evidence (#135) changed; their parameters did not. |
 
 ## Your own packs
 

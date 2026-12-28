@@ -170,7 +170,8 @@
               "resource": "orders-table",
               "access": "read"
             }
-          ]
+          ],
+          "desiredCapacity": 2
         },
         "label": "Web servers",
         "meta": {
@@ -211,7 +212,8 @@
         "placement": ["private-a"],
         "properties": {
           "endpoint": "private",
-          "permissions": []
+          "permissions": [],
+          "desiredCapacity": 2
         },
         "label": "App servers",
         "meta": {

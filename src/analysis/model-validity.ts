@@ -234,8 +234,10 @@ function checkEncryptionKeys(model: SolutionModel): Finding[] {
 
 /**
  * Whether a component can be the customer-managed key of another: its type has the `key` trait
- * and it controls access to some of the actions on the data, so that the data's users need a
- * grant on it too. A store or a function that controls access to the same actions is not a key.
+ * and, when the data controls access to actions, it controls some of them too, so that the
+ * data's users need a grant on it. Data that does not control access, such as a database whose
+ * clients sign in with credentials of its own, can use any key. A store or a function that
+ * controls access to the same actions is not a key.
  */
 export function qualifiesAsKey(model: SolutionModel, component: Component, id: string): boolean {
   const key = model.getComponent(id);
@@ -243,6 +245,7 @@ export function qualifiesAsKey(model: SolutionModel, component: Component, id: s
   const actions = (levels: Record<string, string[]> | undefined) =>
     new Set(Object.values(levels ?? {}).flat());
   const dataActions = actions(model.getType(component)?.traits["access-controlled"]?.levels);
+  if (dataActions.size === 0) return true;
   const keyActions = actions(model.getType(key)?.traits["access-controlled"]?.levels);
   return [...keyActions].some((action) => dataActions.has(action));
 }

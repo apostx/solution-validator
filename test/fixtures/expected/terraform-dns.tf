@@ -125,6 +125,7 @@ resource "aws_security_group" "alb-sg-eu" {
 resource "aws_autoscaling_group" "app-eu" {
   name                = "app-eu"
   vpc_zone_identifier = [aws_subnet.public-eu-a.id, aws_subnet.public-eu-b.id]
+  desired_capacity    = 2
 }
 
 resource "aws_security_group" "app-sg-eu" {
@@ -209,6 +210,7 @@ resource "aws_security_group" "alb-sg-us" {
 resource "aws_autoscaling_group" "app-us" {
   name                = "app-us"
   vpc_zone_identifier = [aws_subnet.public-us-a.id, aws_subnet.public-us-b.id]
+  desired_capacity    = 2
 }
 
 resource "aws_security_group" "app-sg-us" {

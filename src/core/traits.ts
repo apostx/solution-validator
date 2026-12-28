@@ -486,7 +486,10 @@ export const TraitParameters = {
        * in.
        */
       members: Type.Optional(Binding),
-      /** Number of instances; informational. */
+      /**
+       * Number of instances. A group without members that runs one instance runs in one
+       * failure domain at a time, and one with none runs nowhere (the availability analysis).
+       */
       size: Type.Optional(bindable(Type.Integer({ minimum: 0 }))),
     },
     closed,

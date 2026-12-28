@@ -96,6 +96,7 @@ resource "aws_security_group" "alb-sg" {
 resource "aws_autoscaling_group" "app" {
   name                = "app"
   vpc_zone_identifier = [aws_subnet.private.id]
+  desired_capacity    = 2
 }
 
 resource "aws_security_group" "app-sg" {

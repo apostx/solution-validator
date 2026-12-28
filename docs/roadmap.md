@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: none** (Iterations 0–43 are done; releasing 1.0 is a separate decision)
+> **Status:** Approved (initial) · 2026-11-10 · **Current iteration: 45** (Iterations 0–44 are done; releasing 1.0 is a separate decision)
 >
 > Iterations 0–4 are approved. Only the current iteration is a commitment. The scope of later iterations may still change and is confirmed before each one starts. Open questions (Q1, Q2, …) are listed in [design.md](design.md#12-open-questions).
 
@@ -76,6 +76,9 @@ Trade-off: the vision's own example (network placement, Security Group and ACL r
 | 41 | Filters of one type together and private service access | 0.40.0 | Q55, Q56, Q58 | Done |
 | 42 | Messages for every receiver | 0.41.0 | Q57 | Done |
 | 43 | Filters for every component of a zone and private service access limits | 0.43.0 | Q60, Q61 | Done |
+| 44 | Fixes for ArchitectMate's availability and key issues | 0.44.0 | Q62, Q63, Q64 | Done |
+| 45 | Allowed targets of references | 0.45.0 | Q65 | Approved |
+| 46 | Chains that survive a failure | 0.46.0 | Q66 | Approved |
 
 ### Iteration 0 — Foundations
 
@@ -439,6 +442,27 @@ The owner approved the recommended options of Q60 and Q61.
 
 - **Library:** trait vocabulary 21 adds `traffic-filter.zoneMembers`, with which a filter that targets a zone applies to every component in it, together with the component's own filters, and `endpoint.privateServiceAccess`, with which a type opts out of private service access (`PRIVATE_SERVICE_ACCESS_EXCLUDED`).
 - **Packs:** `gcp` 0.2.0: firewall rules may target subnets, and the Cloud SQL instance, the load balancer and the DNS record are not reached through Private Google Access.
+
+### Iteration 44 — Fixes for ArchitectMate's availability and key issues (0.44.0)
+
+The owner approved the recommended options of Q62 to Q64.
+
+- **Library:** a key qualifies for data that controls no actions (#124); a group's size counts in the availability analysis (`GROUP_ONE_INSTANCE`, `GROUP_EMPTY`, #130); a `single` component without a known failure domain fails `redundant`; replication to the components `replicas` names is one-way (#131); clearer `SINGLE_REGION` (#132) and `together` (#135) evidence.
+- **Packs:** `aws` 0.24.0: the RDS database and the EFS file system use their KMS keys themselves.
+
+### Iteration 45 — Allowed targets of references (0.45.0)
+
+Approved with the recommended option of Q65 (#133).
+
+- **Library:** a property-schema keyword names the types, categories or traits that a referenced component must have; model validity checks it, and forwarders ignore routes to other components (`ROUTE_TARGET_NOT_ALLOWED`).
+- **Packs:** DNS records, Traffic Manager, Front Door and load balancers name their allowed targets.
+
+### Iteration 46 — Chains that survive a failure (0.46.0)
+
+Approved with the recommended option of Q66 (#134).
+
+- **Library:** `reachable` with `survives: "zone"` or `"region"` requires a working chain after the loss of each failure domain or region that the chains run in.
+- **Demo:** a shop that survives the loss of a region.
 
 ## Backlog (not scheduled; each item needs approval)
 

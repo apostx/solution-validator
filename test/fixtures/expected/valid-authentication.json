@@ -13,7 +13,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -781,7 +781,7 @@
                       "component": "admin-api",
                       "region": "not named"
                     },
-                    "message": "admin-api and any copies of it are in one region (not named)."
+                    "message": "Region of admin-api and any copies of it: not named."
                   }
                 ]
               }
@@ -817,7 +817,7 @@
                       "component": "admin-fn",
                       "region": "not named"
                     },
-                    "message": "admin-fn and any copies of it are in one region (not named)."
+                    "message": "Region of admin-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -853,7 +853,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -889,7 +889,7 @@
                       "component": "customers",
                       "region": "not named"
                     },
-                    "message": "customers and any copies of it are in one region (not named)."
+                    "message": "Region of customers and any copies of it: not named."
                   }
                 ]
               }
@@ -925,7 +925,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -961,7 +961,7 @@
                       "component": "orders-fn",
                       "region": "not named"
                     },
-                    "message": "orders-fn and any copies of it are in one region (not named)."
+                    "message": "Region of orders-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -997,7 +997,7 @@
                       "component": "staff-check",
                       "region": "not named"
                     },
-                    "message": "staff-check and any copies of it are in one region (not named)."
+                    "message": "Region of staff-check and any copies of it: not named."
                   }
                 ]
               }
@@ -1016,7 +1016,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -1784,7 +1784,7 @@
                       "component": "admin-api",
                       "region": "not named"
                     },
-                    "message": "admin-api and any copies of it are in one region (not named)."
+                    "message": "Region of admin-api and any copies of it: not named."
                   }
                 ]
               }
@@ -1820,7 +1820,7 @@
                       "component": "admin-fn",
                       "region": "not named"
                     },
-                    "message": "admin-fn and any copies of it are in one region (not named)."
+                    "message": "Region of admin-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -1856,7 +1856,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -1892,7 +1892,7 @@
                       "component": "customers",
                       "region": "not named"
                     },
-                    "message": "customers and any copies of it are in one region (not named)."
+                    "message": "Region of customers and any copies of it: not named."
                   }
                 ]
               }
@@ -1928,7 +1928,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -1964,7 +1964,7 @@
                       "component": "orders-fn",
                       "region": "not named"
                     },
-                    "message": "orders-fn and any copies of it are in one region (not named)."
+                    "message": "Region of orders-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -2000,7 +2000,7 @@
                       "component": "staff-check",
                       "region": "not named"
                     },
-                    "message": "staff-check and any copies of it are in one region (not named)."
+                    "message": "Region of staff-check and any copies of it: not named."
                   }
                 ]
               }
@@ -2019,7 +2019,7 @@
       "packs": [
         {
           "id": "aws",
-          "version": "0.23.0"
+          "version": "0.24.0"
         },
         {
           "id": "core",
@@ -2793,7 +2793,7 @@
                       "component": "admin-api",
                       "region": "not named"
                     },
-                    "message": "admin-api and any copies of it are in one region (not named)."
+                    "message": "Region of admin-api and any copies of it: not named."
                   }
                 ]
               }
@@ -2829,7 +2829,7 @@
                       "component": "admin-fn",
                       "region": "not named"
                     },
-                    "message": "admin-fn and any copies of it are in one region (not named)."
+                    "message": "Region of admin-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -2865,7 +2865,7 @@
                       "component": "api",
                       "region": "not named"
                     },
-                    "message": "api and any copies of it are in one region (not named)."
+                    "message": "Region of api and any copies of it: not named."
                   }
                 ]
               }
@@ -2901,7 +2901,7 @@
                       "component": "customers",
                       "region": "not named"
                     },
-                    "message": "customers and any copies of it are in one region (not named)."
+                    "message": "Region of customers and any copies of it: not named."
                   }
                 ]
               }
@@ -2937,7 +2937,7 @@
                       "component": "orders",
                       "region": "not named"
                     },
-                    "message": "orders and any copies of it are in one region (not named)."
+                    "message": "Region of orders and any copies of it: not named."
                   }
                 ]
               }
@@ -2973,7 +2973,7 @@
                       "component": "orders-fn",
                       "region": "not named"
                     },
-                    "message": "orders-fn and any copies of it are in one region (not named)."
+                    "message": "Region of orders-fn and any copies of it: not named."
                   }
                 ]
               }
@@ -3009,7 +3009,7 @@
                       "component": "staff-check",
                       "region": "not named"
                     },
-                    "message": "staff-check and any copies of it are in one region (not named)."
+                    "message": "Region of staff-check and any copies of it: not named."
                   }
                 ]
               }

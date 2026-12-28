@@ -168,7 +168,8 @@
       "roles": ["web"],
       "properties": {
         "endpoint": "private",
-        "permissions": []
+        "permissions": [],
+        "desiredCapacity": 2
       }
     },
     {
@@ -329,7 +330,8 @@
       "roles": ["web"],
       "properties": {
         "endpoint": "private",
-        "permissions": []
+        "permissions": [],
+        "desiredCapacity": 2
       }
     },
     {
