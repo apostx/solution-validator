@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "gcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "label": "Google Cloud",
   "description": "Serverless (Cloud Run, Cloud Functions, Firestore, Cloud Storage), messaging (Pub/Sub topics and subscriptions), data (Cloud SQL), web (Compute Engine, Cloud Load Balancing, Cloud DNS) and networking (VPC networks, subnets with Private Google Access, firewall rules with priorities, Cloud NAT).",
   "vocabulary": 22,
@@ -1499,6 +1499,7 @@
           "privateServiceAccess": false
         },
         "forwarder": {
+          "healthChecks": false,
           "routes": {
             "property": "targets"
           }

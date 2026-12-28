@@ -297,6 +297,10 @@ Evidence explains an intent's verdict: each check lists the evidence it used. Ev
 | `PATH_FOUND` | Reachable: {path}. | A chain of intents with a pass verdict leads from a source to a target. |
 | `PATH_UNDECIDABLE` | A chain exists, {path}, but these intents are undecidable: {intents}. | The only chains include intents whose verdict is undecidable. |
 | `PATH_EVERY_MESSAGE` | No component on {path} splits its messages among several receivers. | With everyMessage, every message the chain carries reaches the target. |
+| `CHAIN_SURVIVES` | If {failure} fails, {path} still works. | With `survives`, a chain is left after the loss of the failure domain or region: it avoids the components that run only there, and its forwarders still send the traffic on. |
+| `CHAIN_LOST` | If {failure} fails, no chain is left. | With `survives`, every chain passes a component that runs only in the failure domain or region, or a forwarder that would still send the traffic to one. |
+| `CHAIN_SURVIVAL_UNKNOWN` | Whether a chain is left if {failure} fails is not known. | With `survives`, the chains that may be left pass components whose failure domains or regions are not known, or forwarders whose routes are not known. |
+| `FAILURE_NONE_NAMED` | The model names no {kind}, so no chain depends on one. | With `survives`, every component is managed, global or redundant without a named failure domain or region. |
 | `MESSAGES_SPLIT` | {component} gives each message to one of {receivers}, so {path} carries only some messages. | With everyMessage, the chain passes a component whose messages each go to one of several receivers. |
 | `MESSAGES_MAY_SPLIT` | {component} may give each message to only one of {receivers}. | With everyMessage: the component's delivery is not known, or some of its receivers' intents are undecidable. |
 | `PATH_BYPASSES_VIA` | Reachable, but not through {via}: {path}. | A chain of passing intents leads to a target, but not through the components the requirement names in `via`. |

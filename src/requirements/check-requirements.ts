@@ -22,6 +22,7 @@ import {
 } from "../analysis/verdict";
 import type { Meta } from "../core/ids";
 import type { SolutionModel } from "../core/model";
+import type { ComponentType } from "../core/registry";
 import type { Component, Intent } from "../core/solution-schema";
 import { isTraitId } from "../core/traits";
 import { createFinding, type Finding, sortFindings } from "../messages/finding";
@@ -462,6 +463,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     mode: "via" | "any" | "bypass",
     checkPrivate: boolean,
     checkMessages = splits !== undefined && mode === "via",
+    avoid?: (intent: Intent) => boolean,
   ): Intent[] | undefined => {
     const need = mode === "any" ? 0 : via.length;
     const skipPrivate = (intent: Intent) =>
@@ -479,10 +481,12 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       advance: (intent, passed) =>
         passed < need && via[passed]?.has(flow(intent).to) ? passed + 1 : passed,
       bypass: mode === "bypass",
-      ...(checkPrivate || checkMessages
+      ...(checkPrivate || checkMessages || avoid
         ? {
             skip: (intent: Intent) =>
-              (checkPrivate && skipPrivate(intent)) || (checkMessages && skipSplit(intent)),
+              (checkPrivate && skipPrivate(intent)) ||
+              (checkMessages && skipSplit(intent)) ||
+              (avoid?.(intent) ?? false),
           }
         : {}),
     });
@@ -535,6 +539,23 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     if (bypass) return { verdict: "fail", evidence: [bypassing(bypass)], chain: steps(bypass) };
   }
   const passing = search(true, "via", privately);
+  // With `survives`, a chain must also be left after each failure (#134).
+  const survival =
+    passing && requirement.survives !== undefined
+      ? survivalOf(context, requirement.survives, (sure, avoid) =>
+          search(sure, "via", privately, undefined, avoid),
+        )
+      : undefined;
+  if (passing && survival && survival.verdict !== "pass") {
+    return {
+      verdict: survival.verdict,
+      evidence: [
+        createEvidence("PATH_FOUND", { path: describeChain(model, passing) }),
+        ...survival.evidence,
+      ],
+      chain: steps(passing),
+    };
+  }
   if (passing) {
     if (every) {
       const maybe = search(false, "bypass", false);
@@ -562,6 +583,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
         ...(every ? [createEvidence("PATH_ONLY_VIA", { via: viaText })] : []),
         ...(splits ? [createEvidence("PATH_EVERY_MESSAGE", { path })] : []),
         ...portEvidence(passing),
+        ...(survival?.evidence ?? []),
       ],
       chain: steps(passing),
     };
@@ -627,6 +649,105 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       }),
     ],
   };
+}
+
+/**
+ * Whether a chain is left after the loss of each failure domain or region (`survives`, #134).
+ * A failure takes down the components that run only there; one whose domain or region is not
+ * known may be down. A forwarder that spreads the same traffic over its routes (one that can
+ * check its targets' health or prefers the first healthy one) keeps only the routes that
+ * `failover` counts as left; other forwarders, such as an API's routes or a topic's
+ * subscriptions, give each route its own traffic.
+ */
+function survivalOf(
+  context: RequirementContext,
+  level: "zone" | "region",
+  find: (sure: boolean, avoid: (intent: Intent) => boolean) => Intent[] | undefined,
+): { verdict: Verdict; evidence: Evidence[] } {
+  const { model } = context;
+  if (!context.availability) {
+    return {
+      verdict: "undecidable",
+      evidence: [createEvidence("ANALYSIS_MISSING", { analysis: "availability" })],
+    };
+  }
+  const region = level === "region";
+  const where = new Map<string, readonly string[]>();
+  const unknown = new Set<string>();
+  const named = new Set<string>();
+  for (const [id, fact] of context.availability) {
+    const domains = region ? (fact.regional?.regions ?? []) : fact.domains;
+    for (const domain of domains) named.add(domain);
+    const view = availabilityView(context, id, region);
+    if (view.alone) continue;
+    if (view.availability === "single" && view.domains.length > 0) where.set(id, view.domains);
+    else unknown.add(id);
+  }
+  // Whether a failure takes a component down: true, false, or undefined when not known.
+  const fails = (id: string, failure: string | undefined): boolean | undefined => {
+    if (unknown.has(id)) return undefined;
+    const domains = where.get(id);
+    return domains !== undefined && failure !== undefined && domains.includes(failure);
+  };
+  const routesOf = new Map<string, ReturnType<typeof forwarderRoutes> | undefined>();
+  const spreads = (type: ComponentType) => {
+    const params = type.traits.forwarder;
+    return (
+      params !== undefined &&
+      (params.healthCheckField !== undefined ||
+        params.healthChecks !== undefined ||
+        params.ordered !== undefined)
+    );
+  };
+  // Whether a hop is usable after the failure: surely, possibly or not.
+  const usable = (intent: Intent, failure: string | undefined): boolean | undefined => {
+    const { from, to, reverse } = dataFlow(model, intent);
+    const ends = [fails(from, failure), fails(to, failure)];
+    if (ends.includes(true)) return false;
+    let result: boolean | undefined = ends.includes(undefined) ? undefined : true;
+    const component = model.getComponent(intent.from);
+    const type = component ? model.getType(component) : undefined;
+    if (reverse || !component || !type || !spreads(type)) return result;
+    if (!routesOf.has(component.id))
+      routesOf.set(component.id, forwarderRoutes(context, component, type));
+    const routes = routesOf.get(component.id);
+    if (!routes?.known) return undefined;
+    const left = failoverTo(
+      routes.routes.map((route) => ({ ...route, fails: fails(route.target, failure) })),
+      routes.ordered,
+    );
+    if (left.verdict === "fail") return false;
+    if (left.verdict === "undecidable" || !left.targets.includes(intent.to)) {
+      result = left.verdict === "pass" ? false : undefined;
+    }
+    return result;
+  };
+  const failures: (string | undefined)[] = [...named].sort(compareStrings);
+  // A component whose domain is not known may fail where no named failure is.
+  if (failures.length === 0 && unknown.size > 0) failures.push(undefined);
+  const kind = region ? "region" : "failure domain";
+  if (failures.length === 0) {
+    return { verdict: "pass", evidence: [createEvidence("FAILURE_NONE_NAMED", { kind })] };
+  }
+  const verdicts: Verdict[] = [];
+  const evidence: Evidence[] = [];
+  for (const failure of failures) {
+    const label = failure ?? `a ${kind} that is not known`;
+    const sure = find(true, (intent) => usable(intent, failure) !== true);
+    if (sure) {
+      verdicts.push("pass");
+      evidence.push(
+        createEvidence("CHAIN_SURVIVES", { failure: label, path: describeChain(model, sure) }),
+      );
+      continue;
+    }
+    const possible = find(false, (intent) => usable(intent, failure) === false);
+    verdicts.push(possible ? "undecidable" : "fail");
+    evidence.push(
+      createEvidence(possible ? "CHAIN_SURVIVAL_UNKNOWN" : "CHAIN_LOST", { failure: label }),
+    );
+  }
+  return { verdict: combineVerdicts(verdicts), evidence };
 }
 
 function checkAuthenticated(
@@ -1509,6 +1630,67 @@ function checkFailover(context: RequirementContext, requirement: FailoverRequire
   );
 }
 
+/**
+ * A forwarder's routes that lead to allowed targets, whether it checks each target's health, and
+ * whether it sends traffic to the first healthy one (`ordered`).
+ */
+function forwarderRoutes(
+  context: RequirementContext,
+  component: Component,
+  type: ComponentType,
+):
+  | {
+      known: true;
+      routes: { target: string; checked: boolean }[];
+      ordered: boolean;
+      evidence: Evidence[];
+    }
+  | { known: false; evidence: Evidence[] } {
+  const params = type.traits.forwarder;
+  if (!params) return { known: true, routes: [], ordered: false, evidence: [] };
+  const { resolver } = context.access;
+  const forwarder = component.id;
+  const evidence: Evidence[] = [];
+  const routes = resolver.resolve(component, type, params.routes);
+  evidence.push(...routes.evidence);
+  if (!routes.known) return { known: false, evidence };
+  const all = stringFieldItems(routes.value, params.targetField ?? "target");
+  if (!all) {
+    return {
+      known: false,
+      evidence: [...evidence, ...invalidValue(component, params.routes).evidence],
+    };
+  }
+  // A route to a component the pack does not allow as a target is no route (#133).
+  const items = all.filter(({ field: target }) => {
+    if (routeAllowed(context.model, type, target)) return true;
+    evidence.push(createEvidence("ROUTE_TARGET_NOT_ALLOWED", { forwarder, target }));
+    return false;
+  });
+  const field = params.healthCheckField;
+  const targets = items.map(({ item, field: target }) => ({
+    target,
+    checked: field !== undefined && item[field] === true,
+  }));
+  // A forwarder that checks every target makes the routes' own flags irrelevant.
+  if (params.healthChecks !== undefined && targets.some((route) => !route.checked)) {
+    const value = resolver.resolve(component, type, params.healthChecks);
+    evidence.push(...value.evidence);
+    if (!value.known) return { known: false, evidence };
+    if (value.value === true) {
+      for (const route of targets) route.checked = true;
+    }
+  }
+  let ordered = false;
+  if (targets.length >= 2 && params.ordered !== undefined) {
+    const value = resolver.resolve(component, type, params.ordered);
+    evidence.push(...value.evidence);
+    if (!value.known) return { known: false, evidence };
+    ordered = value.value === true;
+  }
+  return { known: true, routes: targets, ordered, evidence };
+}
+
 function failoverOf(
   context: RequirementContext,
   component: Component,
@@ -1539,57 +1721,16 @@ function failoverOf(
     evidence.push(...own.evidence);
   }
 
-  const { resolver } = context.access;
-  const routes = resolver.resolve(component, type, params.routes);
-  if (!routes.known) {
+  const found = forwarderRoutes(context, component, type);
+  evidence.push(...found.evidence);
+  if (!found.known) {
     verdicts.push("undecidable");
-    evidence.push(...routes.evidence);
     return done();
   }
-  evidence.push(...routes.evidence);
-  const all = stringFieldItems(routes.value, params.targetField ?? "target");
-  if (!all) {
-    verdicts.push("undecidable");
-    evidence.push(...invalidValue(component, params.routes).evidence);
-    return done();
-  }
-  // A route to a component the pack does not allow as a target is no route (#133).
-  const items = all.filter(({ field: target }) => {
-    if (routeAllowed(context.model, type, target)) return true;
-    evidence.push(createEvidence("ROUTE_TARGET_NOT_ALLOWED", { forwarder, target }));
-    return false;
-  });
-  if (items.length === 0) {
+  const { routes: targets, ordered } = found;
+  if (targets.length === 0) {
     add("fail", createEvidence("FAILOVER_NO_ROUTES", { forwarder }));
     return done();
-  }
-  const field = params.healthCheckField;
-  const targets = items.map(({ item, field: target }) => ({
-    target,
-    checked: field !== undefined && item[field] === true,
-  }));
-  // A forwarder that checks every target makes the routes' own flags irrelevant.
-  if (params.healthChecks !== undefined && targets.some((route) => !route.checked)) {
-    const value = resolver.resolve(component, type, params.healthChecks);
-    evidence.push(...value.evidence);
-    if (!value.known) {
-      verdicts.push("undecidable");
-      return done();
-    }
-    if (value.value === true) {
-      for (const route of targets) route.checked = true;
-    }
-  }
-
-  let ordered = false;
-  if (targets.length >= 2 && params.ordered !== undefined) {
-    const value = resolver.resolve(component, type, params.ordered);
-    evidence.push(...value.evidence);
-    if (!value.known) {
-      verdicts.push("undecidable");
-      return done();
-    }
-    ordered = value.value === true;
   }
 
   // The failures to consider, and whether each one takes a target down.

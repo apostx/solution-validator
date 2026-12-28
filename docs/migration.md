@@ -23,6 +23,7 @@ So far, results have only gained fields; none has been removed or renamed.
 | 0.28.0 | `any-of` requirement groups, with their alternatives in `members`. | Handle `type: "any-of"` when walking requirement results. |
 | 0.36.0 | `COMPONENT_UNCONNECTED` warnings in `connection-validity`. | See step 4 above. |
 | 0.38.0 | Terraform blocks can hold nested `blocks` (`TerraformBlockOutput.blocks`). | Walk nested blocks if you read the export as data; `hcl` and `json` already contain them. |
+| 0.46.0 | `reachable` requirements accept `survives` (#134), with the new evidence codes `CHAIN_SURVIVES`, `CHAIN_LOST`, `CHAIN_SURVIVAL_UNKNOWN` and `FAILURE_NONE_NAMED`. The Azure and Google Cloud DNS records and the on-premises load balancer declare `healthChecks: false`, which only `survives` reads. | Nothing, unless you use it; no result changed. |
 
 ## Verdicts that fixes changed
 
