@@ -21,7 +21,7 @@
         },
         {
           "id": "onprem",
-          "version": "0.7.0"
+          "version": "0.8.0"
         }
       ],
       "options": {
@@ -420,7 +420,7 @@
         },
         {
           "id": "onprem",
-          "version": "0.7.0"
+          "version": "0.8.0"
         }
       ],
       "options": {
@@ -848,7 +848,7 @@
         },
         {
           "id": "onprem",
-          "version": "0.7.0"
+          "version": "0.8.0"
         }
       ],
       "options": {

@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "onprem",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "label": "On-premises",
   "description": "A site's own infrastructure: networks and VLANs, firewalls, routers, WAN links between sites, servers, server clusters, load balancers, database servers, message brokers and directory services.",
   "vocabulary": 22,
@@ -442,6 +442,7 @@
           }
         },
         "forwarder": {
+          "healthChecks": false,
           "routes": {
             "property": "pools"
           },
