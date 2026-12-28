@@ -164,7 +164,7 @@ describe("delivery bound to a property", () => {
     ...officialPacks,
     testPack({
       vocabulary: 20,
-      requires: { core: "^0.2.0", aws: "^0.26.0" },
+      requires: { core: "^0.2.0", aws: "^0.27.0" },
       types: [
         {
           id: "acme.bus",

@@ -250,6 +250,9 @@
                         "const": "region"
                       }
                     ]
+                  },
+                  "encryptedInTransit": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -1078,6 +1081,9 @@
                               "const": "region"
                             }
                           ]
+                        },
+                        "encryptedInTransit": {
+                          "type": "boolean"
                         }
                       },
                       "additionalProperties": false

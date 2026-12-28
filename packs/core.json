@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "core",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "label": "Core",
   "description": "Provider-neutral basics: common categories, actions, ports, configuration controls and the internet.",
-  "vocabulary": 14,
+  "vocabulary": 24,
   "categories": [
     {
       "id": "compute",
@@ -85,19 +85,22 @@
       "id": "http",
       "label": "HTTP",
       "protocol": "tcp",
-      "port": 80
+      "port": 80,
+      "encrypted": false
     },
     {
       "id": "https",
       "label": "HTTPS",
       "protocol": "tcp",
-      "port": 443
+      "port": 443,
+      "encrypted": true
     },
     {
       "id": "ssh",
       "label": "SSH",
       "protocol": "tcp",
-      "port": 22
+      "port": 22,
+      "encrypted": true
     },
     {
       "id": "mysql",
@@ -145,13 +148,15 @@
       "id": "amqp",
       "label": "AMQP",
       "protocol": "tcp",
-      "port": 5672
+      "port": 5672,
+      "encrypted": false
     },
     {
       "id": "amqps",
       "label": "AMQP over TLS",
       "protocol": "tcp",
-      "port": 5671
+      "port": 5671,
+      "encrypted": true
     },
     {
       "id": "kafka",
@@ -169,7 +174,8 @@
       "id": "ldaps",
       "label": "LDAP over TLS",
       "protocol": "tcp",
-      "port": 636
+      "port": 636,
+      "encrypted": true
     }
   ],
   "controls": [

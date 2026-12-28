@@ -52,8 +52,9 @@ import { LevelName, Name, PropertyName, TypeId } from "./ids";
  *   the components a reference may name, such as a DNS record's targets.
  * - 23: `redundancy.reachedThrough`: managed services that clients reach through the zones they
  *   are placed in, such as a file system's mount targets.
+ * - 24: `encrypted` on port definitions: whether traffic on the port is encrypted in transit.
  */
-export const TRAIT_VOCABULARY_VERSION = 23;
+export const TRAIT_VOCABULARY_VERSION = 24;
 
 /** Binds a trait parameter to a property of the component, for example its endpoint type. */
 export const Binding = Type.Object({ property: PropertyName }, { additionalProperties: false });

@@ -85,6 +85,11 @@ export const ReachableRequirement = Type.Object(
      * forwarders that still send the traffic on. Uses the `availability` report.
      */
     survives: Type.Optional(Type.Union([Type.Literal("zone"), Type.Literal("region")])),
+    /**
+     * Every intent of the chain is encrypted in transit: its port is encrypted, or its target
+     * accepts only encrypted connections (the `encryption-in-transit` control).
+     */
+    encryptedInTransit: Type.Optional(Type.Boolean()),
   },
   closed,
 );

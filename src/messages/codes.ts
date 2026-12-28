@@ -1261,6 +1261,21 @@ export const EVIDENCE_CODES = {
     template: "No component on {path} splits its messages among several receivers.",
     description: "With everyMessage, every message the chain carries reaches the target.",
   },
+  CHAIN_ENCRYPTED: {
+    template: "Every intent of {path} is encrypted in transit.",
+    description:
+      "Each intent of the chain uses an encrypted port, or reaches a target that accepts only encrypted connections.",
+  },
+  HOP_NOT_ENCRYPTED: {
+    template: "{path} is not encrypted in transit on: {intents}.",
+    description:
+      "The intents use a port that is not encrypted, or one that may not be, to a target that also accepts connections that are not encrypted.",
+  },
+  HOP_ENCRYPTION_UNKNOWN: {
+    template: "Whether these intents are encrypted in transit is not known: {intents}.",
+    description:
+      "The intents' port is not known or may not be encrypted, and the target does not model whether it accepts only encrypted connections, or its setting is not known.",
+  },
   CHAIN_SURVIVES: {
     template: "If {failure} fails, {path} still works.",
     description:

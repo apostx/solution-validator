@@ -414,6 +414,34 @@ function impliedPort(model: SolutionModel, id: string): string | undefined {
   return ports.length === 1 ? ports[0] : undefined;
 }
 
+/** The `core` pack's control for components that accept only encrypted connections. */
+const ENCRYPTION_IN_TRANSIT = "encryption-in-transit";
+
+interface HopEncryption {
+  state: "yes" | "no" | "unknown";
+  evidence: Evidence[];
+}
+
+/**
+ * Whether an intent's traffic is encrypted in transit: by its port, stated or implied by the
+ * target's only port, or by a target that accepts only encrypted connections. A port that may
+ * or may not be encrypted counts as not encrypted when the target accepts both.
+ */
+function hopEncryption(context: RequirementContext, intent: Intent): HopEncryption {
+  const { model } = context;
+  const port = intent.port ?? impliedPort(model, intent.to);
+  const definition = typeof port === "string" ? model.registry.getPort(port) : undefined;
+  if (definition?.encrypted === true) return { state: "yes", evidence: [] };
+  if (definition?.encrypted === false) return { state: "no", evidence: [] };
+  const target = model.getComponent(intent.to);
+  const type = target ? model.getType(target) : undefined;
+  const binding = type?.traits.controls?.[ENCRYPTION_IN_TRANSIT];
+  if (!target || !type || binding === undefined) return { state: "unknown", evidence: [] };
+  const value = context.access.resolver.resolve(target, type, binding);
+  if (!value.known) return { state: "unknown", evidence: value.evidence };
+  return { state: value.value === true ? "yes" : "no", evidence: value.evidence };
+}
+
 function checkReachable(context: RequirementContext, requirement: ReachableRequirement): Outcome {
   const { model, intentVerdicts } = context;
   const sources = selectComponents(model, requirement.from);
@@ -457,6 +485,22 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
     const network = context.intentNetworks.get(intent.id);
     return network === "private" ? "yes" : network === "internet" ? "no" : "unknown";
   };
+  // With `encryptedInTransit`, an intent counts only when its traffic is encrypted.
+  const encrypting = requirement.encryptedInTransit === true;
+  const encryptions = new Map<string, HopEncryption>();
+  const encryptedHop = (intent: Intent): HopEncryption => {
+    const known = encryptions.get(intent.id);
+    if (known) return known;
+    const found = hopEncryption(context, intent);
+    encryptions.set(intent.id, found);
+    return found;
+  };
+  // The constraints on each intent of the chain: `private` and `encryptedInTransit`.
+  const constrained = privately || encrypting;
+  const hopStates = (intent: Intent): ("yes" | "no" | "unknown")[] => [
+    ...(privately ? [privateHop(intent)] : []),
+    ...(encrypting ? [encryptedHop(intent).state] : []),
+  ];
 
   // First through passing intents only, then also through undecidable ones and last intents
   // whose port is not known. A stage counts the `via` selectors the chain has passed; the target
@@ -471,7 +515,9 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
   ): Intent[] | undefined => {
     const need = mode === "any" ? 0 : via.length;
     const skipPrivate = (intent: Intent) =>
-      sure ? privateHop(intent) !== "yes" : privateHop(intent) === "no";
+      sure
+        ? hopStates(intent).some((state) => state !== "yes")
+        : hopStates(intent).some((state) => state === "no");
     const skipSplit = splitting(sure);
     return findChain({
       model,
@@ -536,18 +582,31 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
   };
   const bypassing = (found: readonly Intent[]): Evidence =>
     createEvidence("PATH_BYPASSES_VIA", { path: describeChain(model, found), via: viaText });
+  // The intents of a chain whose encryption is not known, and why.
+  const encryptionUnknown = (found: readonly Intent[]): Evidence[] => {
+    if (!encrypting) return [];
+    const unknown = found.filter((intent) => encryptedHop(intent).state === "unknown");
+    return unknown.length > 0
+      ? [
+          ...uniqueEvidence(unknown.flatMap((intent) => encryptedHop(intent).evidence)),
+          createEvidence("HOP_ENCRYPTION_UNKNOWN", {
+            intents: unknown.map((intent) => intent.id).join(", "),
+          }),
+        ]
+      : [];
+  };
 
   // With `viaEvery`, one chain that bypasses `via` is enough to fail.
   if (every) {
     const bypass = search(true, "bypass", false);
     if (bypass) return { verdict: "fail", evidence: [bypassing(bypass)], chain: steps(bypass) };
   }
-  const passing = search(true, "via", privately);
+  const passing = search(true, "via", constrained);
   // With `survives`, a chain must also be left after each failure (#134).
   const survival =
     passing && requirement.survives !== undefined
       ? survivalOf(context, requirement.survives, (sure, avoid) =>
-          search(sure, "via", privately, undefined, avoid),
+          search(sure, "via", constrained, undefined, avoid),
         )
       : undefined;
   if (passing && survival && survival.verdict !== "pass") {
@@ -584,6 +643,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       evidence: [
         createEvidence("PATH_FOUND", { path }),
         ...(privately ? [createEvidence("PATH_PRIVATE", { path })] : []),
+        ...(encrypting ? [createEvidence("CHAIN_ENCRYPTED", { path })] : []),
         ...(every ? [createEvidence("PATH_ONLY_VIA", { via: viaText })] : []),
         ...(splits ? [createEvidence("PATH_EVERY_MESSAGE", { path })] : []),
         ...portEvidence(passing),
@@ -592,7 +652,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
       chain: steps(passing),
     };
   }
-  const possible = search(false, "via", privately);
+  const possible = search(false, "via", constrained);
   if (possible) {
     const unknownNetwork = privately
       ? possible.filter(
@@ -611,29 +671,36 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
               }),
             ]
           : []),
+        ...encryptionUnknown(possible),
         ...portEvidence(possible),
       ],
       chain: steps(possible),
     };
   }
   if (splits) {
-    const split = search(true, "via", privately, false);
+    const split = search(true, "via", constrained, false);
     const evidence = split ? splitsOn(split, true) : [];
     if (split && evidence.length > 0) return { verdict: "fail", evidence, chain: steps(split) };
   }
-  if (privately) {
+  if (constrained) {
     const open = search(true, "via", false);
     if (open) {
+      const path = describeChain(model, open);
+      const ids = (hops: readonly Intent[]) => hops.map((intent) => intent.id).join(", ");
+      const internet = privately ? open.filter((intent) => privateHop(intent) === "no") : [];
+      const plain = encrypting ? open.filter((intent) => encryptedHop(intent).state === "no") : [];
       return {
         verdict: "fail",
         evidence: [
-          createEvidence("PATH_THROUGH_INTERNET", {
-            path: describeChain(model, open),
-            intents: open
-              .filter((intent) => privateHop(intent) === "no")
-              .map((intent) => intent.id)
-              .join(", "),
-          }),
+          ...(internet.length > 0
+            ? [createEvidence("PATH_THROUGH_INTERNET", { path, intents: ids(internet) })]
+            : []),
+          ...(plain.length > 0
+            ? [
+                ...plain.flatMap((intent) => encryptedHop(intent).evidence),
+                createEvidence("HOP_NOT_ENCRYPTED", { path, intents: ids(plain) }),
+              ]
+            : []),
         ],
         chain: steps(open),
       };
@@ -649,7 +716,7 @@ function checkReachable(context: RequirementContext, requirement: ReachableRequi
         to: describeSelector(requirement.to),
         purpose: `${describePurpose(requirement.action, requirement.port)}${
           viaText ? ` through ${viaText}` : ""
-        }${privately ? " without the internet" : ""}`,
+        }${privately ? " without the internet" : ""}${encrypting ? ", encrypted in transit" : ""}`,
       }),
     ],
   };

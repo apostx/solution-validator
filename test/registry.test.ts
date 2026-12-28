@@ -6,9 +6,9 @@ import { officialPacks, officialRegistry, registryErrorCodes, testPack } from ".
 describe("createRegistry", () => {
   it("loads the official packs", () => {
     expect(officialRegistry.packs.map((pack) => `${pack.id}@${pack.version}`)).toEqual([
-      "aws@0.26.0",
-      "azure@0.16.0",
-      "core@0.2.8",
+      "aws@0.27.0",
+      "azure@0.17.0",
+      "core@0.2.9",
       "gcp@0.4.0",
       "onprem@0.8.0",
     ]);
@@ -161,8 +161,14 @@ describe("createRegistry", () => {
       "traffic-filter.zoneMembers": 21,
       "redundancy.reachedThrough": 23,
     };
-    for (const pack of officialPacks as { id: string; vocabulary: number; types?: unknown[] }[]) {
-      let needed = 1;
+    for (const pack of officialPacks as {
+      id: string;
+      vocabulary: number;
+      types?: unknown[];
+      ports?: { encrypted?: boolean }[];
+    }[]) {
+      // Vocabulary 24 added encrypted ports.
+      let needed = (pack.ports ?? []).some((port) => port.encrypted !== undefined) ? 24 : 1;
       for (const type of (pack.types ?? []) as {
         traits?: Record<string, object>;
         properties?: object;
@@ -200,7 +206,7 @@ describe("createRegistry", () => {
   });
 
   it("resolves required packs transitively", () => {
-    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.26.0" } })]);
+    const registry = createRegistry([...officialPacks, testPack({ requires: { aws: "^0.27.0" } })]);
     expect(registry.resolvePacks(["acme"])).toEqual(["acme", "aws", "core"]);
     expect(registry.resolvePacks(["unknown"])).toEqual([]);
   });
