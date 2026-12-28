@@ -25,7 +25,7 @@ export {
 } from "./analysis/analyze";
 export type { AvailabilityFact, RegionalFact } from "./analysis/availability";
 export type { ExposureFact } from "./analysis/checks/access-checks";
-export type { Assumption, AssumptionPolicy } from "./analysis/parameters";
+export type { Assumption, AssumptionPolicy, MissingProperty } from "./analysis/parameters";
 export type {
   CheckId,
   CheckResult,
