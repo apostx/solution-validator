@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "id": "gcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "label": "Google Cloud",
   "description": "Serverless (Cloud Run, Cloud Functions, Firestore, Cloud Storage), messaging (Pub/Sub topics and subscriptions), data (Cloud SQL), web (Compute Engine, Cloud Load Balancing, Cloud DNS) and networking (VPC networks, subnets with Private Google Access, firewall rules with priorities, Cloud NAT).",
   "vocabulary": 22,
@@ -750,7 +750,11 @@
           }
         },
         "encryption": {
-          "atRest": true
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          },
+          "keyUsedBy": "service"
         },
         "backup": {
           "enabled": {
@@ -799,6 +803,15 @@
           "title": "Delete protection",
           "description": "The database cannot be deleted until delete protection is turned off.",
           "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "Cloud KMS key",
+          "description": "The customer-managed Cloud KMS key (CMEK) that encrypts the data. Unset: a key Google manages. The service uses it through its service agent, so callers need no grant on the key.",
+          "x-component-ref": true,
+          "x-component-types": {
+            "types": ["gcp.kms-key"]
+          }
         }
       },
       "terraform": {
@@ -828,7 +841,20 @@
               "false": "DELETE_PROTECTION_DISABLED"
             }
           }
-        }
+        },
+        "blocks": [
+          {
+            "name": "cmek_config",
+            "attributes": {
+              "kms_key_name": {
+                "reference": "kmsKey",
+                "attribute": "id",
+                "types": ["gcp.kms-key"]
+              }
+            },
+            "requireAny": ["kms_key_name"]
+          }
+        ]
       }
     },
     {
@@ -862,7 +888,11 @@
           }
         },
         "encryption": {
-          "atRest": true
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          },
+          "keyUsedBy": "service"
         },
         "backup": {
           "enabled": false
@@ -926,6 +956,15 @@
           "title": "Data access logs",
           "description": "Cloud Audit Logs record reads and writes of its objects.",
           "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "Cloud KMS key",
+          "description": "The customer-managed Cloud KMS key (CMEK) that encrypts the data. Unset: a key Google manages. The service uses it through its service agent, so callers need no grant on the key.",
+          "x-component-ref": true,
+          "x-component-types": {
+            "types": ["gcp.kms-key"]
+          }
         }
       },
       "terraform": {
@@ -953,6 +992,17 @@
                 "value": true
               }
             }
+          },
+          {
+            "name": "encryption",
+            "attributes": {
+              "default_kms_key_name": {
+                "reference": "kmsKey",
+                "attribute": "id",
+                "types": ["gcp.kms-key"]
+              }
+            },
+            "requireAny": ["default_kms_key_name"]
           }
         ],
         "extra": [
@@ -1006,7 +1056,11 @@
           "global": true
         },
         "encryption": {
-          "atRest": true
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          },
+          "keyUsedBy": "service"
         },
         "messaging": {
           "delivery": "every-receiver"
@@ -1037,6 +1091,15 @@
             "required": ["target"]
           },
           "default": []
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "Cloud KMS key",
+          "description": "The customer-managed Cloud KMS key (CMEK) that encrypts the data. Unset: a key Google manages. The service uses it through its service agent, so callers need no grant on the key.",
+          "x-component-ref": true,
+          "x-component-types": {
+            "types": ["gcp.kms-key"]
+          }
         }
       },
       "terraform": {
@@ -1044,6 +1107,11 @@
         "attributes": {
           "name": {
             "id": true
+          },
+          "kms_key_name": {
+            "reference": "kmsKey",
+            "attribute": "id",
+            "types": ["gcp.kms-key"]
           }
         }
       }
@@ -1162,7 +1230,11 @@
           }
         },
         "encryption": {
-          "atRest": true
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          },
+          "keyUsedBy": "service"
         },
         "backup": {
           "enabled": {
@@ -1254,6 +1326,15 @@
           "title": "Deletion protection",
           "description": "The instance cannot be deleted until deletion protection is turned off.",
           "default": false
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "Cloud KMS key",
+          "description": "The customer-managed Cloud KMS key (CMEK) that encrypts the data. Unset: a key Google manages. The service uses it through its service agent, so callers need no grant on the key.",
+          "x-component-ref": true,
+          "x-component-types": {
+            "types": ["gcp.kms-key"]
+          }
         }
       },
       "terraform": {
@@ -1281,6 +1362,11 @@
           },
           "deletion_protection": {
             "property": "deletionProtection"
+          },
+          "encryption_key_name": {
+            "reference": "kmsKey",
+            "attribute": "id",
+            "types": ["gcp.kms-key"]
           }
         },
         "blocks": [
@@ -1351,6 +1437,155 @@
         "notes": [
           "A private IP address needs private services access: a google_compute_global_address range and a google_service_networking_connection for the network; they are not exported.",
           "For MySQL, point-in-time recovery is binary_log_enabled instead of point_in_time_recovery_enabled."
+        ]
+      }
+    },
+    {
+      "id": "gcp.kms-key",
+      "label": "Cloud KMS key",
+      "description": "A customer-managed encryption key (CMEK) in a key ring. Cloud Storage, Firestore, Cloud SQL, Pub/Sub and Secret Manager encrypt with it through their service agents, which need the Encrypter/Decrypter role on the key; callers that read or write the data do not. An application that encrypts or decrypts with the key itself needs a grant: decrypt for reading and receiving, encrypt-decrypt also for writing and sending.",
+      "category": "security",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "decrypt": ["read", "receive"],
+            "encrypt-decrypt": ["read", "write", "send", "receive"]
+          }
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "location"
+          }
+        },
+        "key": {},
+        "controls": {
+          "rotation": {
+            "property": "rotation"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The Cloud KMS location of its key ring, such as europe-west1. A region is the failure domain above the zones."
+        },
+        "rotation": {
+          "type": "boolean",
+          "title": "Automatic rotation",
+          "description": "A rotation period is set, so Cloud KMS creates a new key version on that schedule.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_kms_crypto_key",
+        "attributes": {
+          "name": {
+            "id": true
+          }
+        },
+        "notes": [
+          "The key ring (google_kms_key_ring, key_ring), the rotation period (rotation_period) and the service agents' roles on the key (google_kms_crypto_key_iam_member) are not exported."
+        ]
+      }
+    },
+    {
+      "id": "gcp.secret",
+      "label": "Secret Manager secret",
+      "description": "A stored secret, such as database credentials. Applications read it at run time with a grant (Secret Accessor for read), instead of keeping it in code or configuration. It is always encrypted, with a key Google manages or a customer-managed Cloud KMS key that Secret Manager uses through its service agent.",
+      "category": "security",
+      "traits": {
+        "endpoint": {
+          "visibility": "public",
+          "ports": ["https"]
+        },
+        "access-controlled": {
+          "levels": {
+            "read": ["read"],
+            "write": ["write"],
+            "read-write": ["read", "write"]
+          }
+        },
+        "encryption": {
+          "atRest": true,
+          "key": {
+            "property": "kmsKey"
+          },
+          "keyUsedBy": "service"
+        },
+        "redundancy": {
+          "managed": true,
+          "region": {
+            "property": "location"
+          },
+          "global": {
+            "property": "automaticReplication"
+          }
+        },
+        "controls": {
+          "rotation": {
+            "property": "rotation"
+          }
+        }
+      },
+      "accepts": [
+        {
+          "from": {
+            "category": "compute"
+          },
+          "actions": ["read", "write"]
+        }
+      ],
+      "properties": {
+        "automaticReplication": {
+          "type": "boolean",
+          "title": "Automatic replication",
+          "description": "Google chooses where to replicate the secret, in many regions. false: user-managed replication in the location set.",
+          "default": true
+        },
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "The region of a secret with user-managed replication, such as europe-west1."
+        },
+        "kmsKey": {
+          "type": "string",
+          "title": "Cloud KMS key",
+          "description": "The customer-managed Cloud KMS key that encrypts the secret. Unset: a key Google manages. Secret Manager uses it through its service agent, so readers need no grant on it.",
+          "x-component-ref": true,
+          "x-component-types": {
+            "types": ["gcp.kms-key"]
+          }
+        },
+        "rotation": {
+          "type": "boolean",
+          "title": "Rotation schedule",
+          "description": "A rotation schedule is set, so Secret Manager notifies a Pub/Sub topic when the secret is due for rotation.",
+          "default": false
+        }
+      },
+      "terraform": {
+        "resource": "google_secret_manager_secret",
+        "attributes": {
+          "secret_id": {
+            "id": true
+          }
+        },
+        "notes": [
+          "The replication block (replication), the customer-managed key of each replica, the secret's versions (google_secret_manager_secret_version) and the rotation schedule (rotation) are not exported."
         ]
       }
     },

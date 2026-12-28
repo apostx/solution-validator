@@ -9,7 +9,7 @@ describe("createRegistry", () => {
       "aws@0.27.0",
       "azure@0.17.0",
       "core@0.2.9",
-      "gcp@0.4.0",
+      "gcp@0.5.0",
       "onprem@0.8.0",
     ]);
     expect(officialRegistry.types.map((type) => type.id)).toEqual([
@@ -110,6 +110,8 @@ describe("createRegistry", () => {
       "gcp.pubsub-topic",
       "gcp.pubsub-subscription",
       "gcp.cloud-sql",
+      "gcp.kms-key",
+      "gcp.secret",
       "gcp.load-balancer",
       "gcp.dns-record",
     ]);
